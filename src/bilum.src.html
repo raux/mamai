@@ -110,6 +110,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rivalrow .rn { white-space: nowrap; }
 .rivalrow .rbar { flex: 1 1 auto; height: 9px; border-radius: 6px; background: var(--ground); border: 1px solid var(--line); overflow: hidden; min-width: 30px; }
 .rivalrow .rbar i { display: block; height: 100%; background: linear-gradient(90deg, #1e6b74, #8fd8e0); transition: width .6s ease; }
+.mkn { display: inline-flex; align-items: baseline; margin-right: 7px; padding: 1px 7px 0; border-radius: 8px; background: var(--ink); color: var(--ground); font-family: var(--f-big); font-size: .72em; line-height: 1.25; vertical-align: 3px; }
+.mkn small { font-size: .7em; opacity: .7; }
+.rgap { display: flex; align-items: center; gap: 8px; padding: 4px 9px; border-radius: 10px; font-size: 12px; font-weight: 800; border: 1px solid var(--line); background: var(--ground); }
+.rgap .gn { font-family: var(--f-big); font-weight: 400; font-size: 17px; min-width: 42px; }
+.rgap.ahead { border-color: var(--leaf); } .rgap.ahead .gn { color: var(--leaf); }
+.rgap.behind { border-color: #1e6b74; background: rgba(30,107,116,.12); } .rgap.behind .gn, .rgap.behind .gt { color: var(--teal-text); }
+.rgap.level .gn { color: var(--muted); }
 .rivalrow b { font-family: var(--f-big); font-weight: 400; font-size: 15px; color: var(--teal-text); min-width: 34px; text-align: right; }
 .turnb { position: absolute; left: 50%; top: 2px; transform: translate(-50%, -50%) translateY(4px); z-index: 260; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
   display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 999px; font-family: var(--f-display); font-size: 14px; letter-spacing: .03em; white-space: nowrap; }
@@ -131,7 +138,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rivalpick { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; font-weight: 800; font-size: 14px; }
 .rivalpick button { background: var(--ground-2); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-weight: 800; font-size: 13px; color: var(--muted); }
 .rivalpick button.on { background: #1e6b74; border-color: #8fd8e0; color: #fff; }
-@media (max-width: 760px) { #aside .rivalbox { grid-column: 1 / -1; gap: 3px; } #aside .rc { width: 22px; height: 22px; border-radius: 6px; border-width: 1.5px; } #aside .rchiefs .rl { font-size: 9px; } #aside .rivalrow { grid-column: 1 / -1; font-size: 11px; } #aside .rivalrow .rf { width: 20px; height: 20px; } .rtally { font-size: 13px; padding: 6px 10px; gap: 8px; } .rtally .rs { font-size: 22px; } .turnb { font-size: 12px; padding: 2px 10px; } }
+@media (max-width: 760px) { #aside .rivalbox { grid-column: 1 / -1; gap: 3px; } #aside .rc { width: 22px; height: 22px; border-radius: 6px; border-width: 1.5px; } #aside .rchiefs .rl { font-size: 9px; } #aside .rivalrow { grid-column: 1 / -1; font-size: 11px; } #aside .rgap { padding: 2px 8px; font-size: 11px; } #aside .rgap .gn { font-size: 14px; min-width: 34px; } #aside .rivalrow .rf { width: 20px; height: 20px; } .rtally { font-size: 13px; padding: 6px 10px; gap: 8px; } .rtally .rs { font-size: 22px; } .turnb { font-size: 12px; padding: 2px 10px; } }
 /* the Kina Masin */
 .masin { position: relative; border-radius: 22px 22px 16px 16px; padding: 14px 54px 14px 14px; cursor: pointer; user-select: none;
   background: linear-gradient(180deg, #8a1424, #5a0c17); border: 4px solid #c99a0a; box-shadow: inset 0 0 0 3px #3a0a10, 0 12px 26px -12px rgba(0,0,0,.9); display: grid; gap: 8px; }
@@ -1146,7 +1153,7 @@ function asideHTML() {
   const pct = Math.min(100, Math.round(100 * S.score / target));
   const tw = S.twist, boss = curBoss();
   return `
-    <div class="rhead" title="${esc(t('marketOf', { n: S.round, max: MAX_ROUND, line: MARKETS[S.round - 1].line }))}"><div class="round-name">${MARKETS[S.round - 1].name}</div>${dayHTML()}</div>
+    <div class="rhead" title="${esc(t('marketOf', { n: S.round, max: MAX_ROUND, line: MARKETS[S.round - 1].line }))}"><div class="round-name"><span class="mkn" aria-label="${esc(t('marketNum', { n: S.round, max: MAX_ROUND }))}">${S.round}<small>/${MAX_ROUND}</small></span>${MARKETS[S.round - 1].name}</div>${dayHTML()}</div>
     ${tw ? bossHTML(tw) : stallHTML()}
     <div class="target" title="${t('salesTarget')}"><div class="big"><span>${S.score}</span><span class="of">/</span><span class="goal">${IC('target', 'tg')}${target}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>
     <div class="stats">
@@ -1162,7 +1169,14 @@ function rivalRowHTML() {
   const tg = targetOf(R), shown = Math.min(ui.rShown, tg), pct = Math.min(100, Math.round(100 * shown / tg));
   const chiefs = R.wantok.map(id => { const w = WANTOK[id]; return `<button class="rc${ui.talking === id ? ' talking' : ''}" style="--tint:${w.tint}" data-act="rchief" data-id="${id}" title="${esc(bubuName(R, id))}: ${esc(w.text)}" aria-label="${esc(t('rivalBubu', { name: R.name, bubu: bubuName(R, id) }))}">${chiefArt(w.art, genderOf(R, id), '')}</button>`; }).join('');
   return `<div class="rivalbox">${chiefs ? `<div class="rchiefs" aria-label="${esc(t('rivalBubus', { name: R.name }))}">${chiefs}</div>` : ''}
-    <div class="rivalrow" title="${esc(t('rivalRacing', { name: R.name }))}" aria-label="${esc(R.name)}: ${shown}"><span class="rf">${chiefArt('rival', R.g, '')}</span><div class="rbar"><i style="width:${pct}%"></i></div><b>${shown}</b></div></div>`;
+    <div class="rivalrow" title="${esc(t('rivalRacing', { name: R.name }))}" aria-label="${esc(R.name)}: ${shown}"><span class="rf">${chiefArt('rival', R.g, '')}</span><div class="rbar"><i style="width:${pct}%"></i></div><b>${shown}</b></div>
+    ${rivalGapHTML(shown)}</div>`;
+}
+/* how far you are ahead of or behind your cousin: same target, so it is just the two scores */
+function rivalGapHTML(shown) {
+  const d = S.score - shown, cls = d > 0 ? 'ahead' : d < 0 ? 'behind' : 'level';
+  const txt = d > 0 ? t('gapAhead', { n: d }) : d < 0 ? t('gapBehind', { n: -d, name: R.name }) : t('gapLevel');
+  return `<div class="rgap ${cls}" title="${esc(t('gapTip', { name: R.name }))}"><span class="gn">${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d)}</span><span class="gt">${esc(txt)}</span></div>`;
 }
 // The button row is gone: the table is the controls (tap the middle to play, the red pile to discard,
 // the draw pile to sort). Kept as a function so the layout code still has an #actions box to measure.
