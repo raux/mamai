@@ -562,11 +562,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .card .cs { position: absolute; right: 7cqw; top: 8cqw; width: 26cqw; height: 26cqw; }
 .card .pips { position: absolute; inset: 0; width: 100%; height: 100%; }
 .card .tat { position: absolute; inset: 0; width: 100%; height: 100%; color: #233042; opacity: .72; pointer-events: none; }
-.card .mk { position: absolute; left: 4cqw; bottom: 5cqw; width: 22cqw; height: 22cqw; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+.card .mk { position: absolute; left: 2cqw; bottom: 3cqw; width: 30cqw; height: 30cqw; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
 .card .cb { position: absolute; left: 50%; top: 64%; width: 56cqw; height: 56cqw; transform: translate(-50%, -50%); opacity: .95; }
-.card { background: var(--tapaband) left bottom 4% / 20% auto repeat-x, repeating-linear-gradient(0deg, rgba(122,74,42,.035) 0 1px, transparent 1px 5px), var(--card); }
+.card { background: var(--tapaband) left bottom 4% / 20% auto repeat-x, repeating-linear-gradient(0deg, rgba(122,74,42,.035) 0 1px, transparent 1px 5px), var(--card-face, var(--card)); }
 .bc.fd .card { background: var(--cardback); }
-.card.s0 { color: var(--s-pis); } .card.s1 { color: var(--s-hanta); } .card.s2 { color: var(--s-pik); } .card.s3 { color: var(--s-gaden); }
+/* Soft suit-tinted paper keeps the dark suit ink readable in either theme. */
+.card.s0 { color: var(--s-pis); --card-face: #fbe3db; } .card.s1 { color: var(--s-hanta); --card-face: #f9e6c7; }
+.card.s2 { color: var(--s-pik); --card-face: #eadff0; } .card.s3 { color: var(--s-gaden); --card-face: #e0eddb; }
 .card .cr { color: inherit; }
 .card.sel { transform: translateY(-16px); box-shadow: 0 0 0 3px var(--gold), 0 14px 18px -8px rgba(0,0,0,.8); }
 .card:hover:not(.static) { transform: translateY(-6px); }
@@ -1367,11 +1369,11 @@ const markPay = S => 1 + sumPassive(S, 'kinaMark');
 let luck = Math.random;
 const setLuck = fn => { const old = luck; luck = fn || Math.random; return old; };
 /* what a mark adds when its card scores (Olkala works in evaluate instead) */
-function markEffect(c, S) {
+function markEffect(c, S, ignoreLuck = false) {
   if (c.mod === 'bilas') return { c: 30 };
   if (c.mod === 'paia') return { m: 4 };
   if (c.mod === 'kina') return { earn: markPay(S) };
-  if (c.mod === 'laki') { const e = {}; if (luck() < 1 / 4) e.m = 20; if (luck() < 1 / 12) e.earn = 10; return e.m || e.earn ? { ...e, lucky: true } : null; }
+  if (c.mod === 'laki' && !ignoreLuck) { const e = {}; if (luck() < 1 / 4) e.m = 20; if (luck() < 1 / 12) e.earn = 10; return e.m || e.earn ? { ...e, lucky: true } : null; }
   return null;
 }
 
@@ -1476,7 +1478,7 @@ function derived(S) {
 }
 
 /* Score a played set. Returns every step, so the screen can tick through them. */
-function computeScore(played, S) {
+function computeScore(played, S, { ignoreLuck = false } = {}) {
   const ev = evaluate(played);
   const level = S.levels[ev.type] || 1;
   const hs = handStats(ev.type, level);
@@ -1500,7 +1502,7 @@ function computeScore(played, S) {
       const cv = chipVal(c.rank);
       chips += cv;
       steps.push({ k: 'card', id: c.id, c: cv, chips, mult });
-      const me = markEffect(c, S);
+      const me = markEffect(c, S, ignoreLuck);
       if (me) {
         if (me.c || me.m) apply({ c: me.c, m: me.m }, { k: 'mark', id: c.id, mark: c.mod, lucky: me.lucky });
         if (me.earn) { earn += me.earn; steps.push({ k: 'mark', id: c.id, mark: c.mod, earn: me.earn, lucky: me.lucky, chips, mult }); }
@@ -1529,13 +1531,11 @@ function computeScore(played, S) {
   return { type: ev.type, level, scoring: ev.scoring, steps, chips, mult, total: Math.floor(chips * mult), earn };
 }
 
-/* Quick preview with no Wantok, for the readout under the hand. */
+/* Use the real scoring path without rolling Laki: previews must not consume or predict luck. */
 function previewScore(played, S) {
-  const ev = evaluate(played);
-  const hs = handStats(ev.type, S.levels[ev.type] || 1);
-  let chips = hs.chips, mult = hs.mult;
-  for (const c of ev.scoring) if (!isDebuffed(S, c)) { chips += chipVal(c.rank) + (c.mod === 'bilas' ? 30 : 0); mult += c.mod === 'paia' ? 4 : 0; }
-  return { type: ev.type, chips, mult };
+  const result = computeScore(played, S, { ignoreLuck: true });
+  const uncertain = result.scoring.some(c => c.mod === 'laki' && !isDebuffed(S, c));
+  return { type: result.type, chips: result.chips, mult: result.mult, total: result.total, uncertain };
 }
 
 /* ---- game flow ---- */
@@ -2191,8 +2191,13 @@ function layoutBoard() {
   const zl = $('#zlabel');
   if (zl) {
     const sel = S.hand.filter(c => S.sel.has(c.id));
+    zl.removeAttribute('title');
     if (a) zl.textContent = t('handLevelDot', { hand: HANDS[a.res.type].name, n: a.res.level });
-    else if (sel.length) { const pv = previewScore(sel, S); zl.innerHTML = `${HANDS[pv.type].name} <span class="zc">${pv.chips}</span><span class="zx">x</span><span class="zm">${pv.mult}</span>`; }
+    else if (sel.length) {
+      const pv = previewScore(sel, S), mult = Number.isInteger(pv.mult) ? pv.mult : pv.mult.toFixed(1);
+      zl.innerHTML = `${HANDS[pv.type].name} <span class="zc">${pv.chips}</span><span class="zx">x</span><span class="zm">${mult}</span>${pv.uncertain ? ` <small>${esc(t('previewLuckShort'))}</small>` : ''}`;
+      if (pv.uncertain) zl.title = t('previewLuck');
+    }
     else zl.textContent = '';
     board.zone.classList.toggle('live', !!a);
   }
@@ -2719,7 +2724,7 @@ let LANG = (() => {
 
 const STR = {};
 STR.en = {
-  specialRare: 'Special Rare',
+  specialRare: 'Special Rare', previewLuck: 'Laki chance not included', previewLuckShort: '+ possible Laki',
   // top bar
   moneyTip: 'Pig tusks: your money', soundOn: 'Sound on', soundOff: 'Sound off', soundFx: 'Sound effects',
   handsTip: 'Poker hands', newGame: 'New game', toLight: 'Light background', toDark: 'Dark background', language: 'Language',
@@ -2808,7 +2813,7 @@ STR.en = {
 };
 
 STR.ja = {
-  specialRare: 'スペシャルレア',
+  specialRare: 'スペシャルレア', previewLuck: 'Lakiの抽選結果は含まれません', previewLuckShort: '＋Laki抽選',
   moneyTip: '豚の牙：お金', soundOn: '音：オン', soundOff: '音：オフ', soundFx: '効果音',
   handsTip: 'ポーカーの役', newGame: '新しいゲーム', toLight: '明るい背景', toDark: '暗い背景', language: '言語',
   marketOf: '市場 {n}/{max}：{line}', salesTarget: '売上目標',
@@ -2884,7 +2889,7 @@ STR.ja = {
 };
 
 STR.zh = {
-  specialRare: '特别稀有',
+  specialRare: '特别稀有', previewLuck: '不含 Laki 随机效果', previewLuckShort: '＋Laki随机',
   moneyTip: '猪牙：你的钱', soundOn: '声音：开', soundOff: '声音：关', soundFx: '音效',
   handsTip: '扑克牌型', newGame: '新游戏', toLight: '浅色背景', toDark: '深色背景', language: '语言',
   marketOf: '第 {n}/{max} 个市场：{line}', salesTarget: '销售目标',
@@ -3280,7 +3285,12 @@ function pipsSvg(c) {
   const lay = PIP_LAYOUT[c.rank];
   if (!lay) return faceSvg(c);
   const size = c.rank >= 9 ? 18 : c.rank >= 6 ? 20 : 22, top = 50 + size / 2, bottom = 131 - size / 2, id = SUITS[c.suit].id;
-  const uses = lay.map(([col, f]) => `<use href="#suit-${id}" x="${PIP_X[col] - size / 2}" y="${(top + f * (bottom - top) - size / 2).toFixed(1)}" width="${size}" height="${size}"/>`).join('');
+  // Leave room for the larger mark badge without hiding lower-left pips.
+  const uses = lay.map(([col, f]) => {
+    const pipBottom = top + f * (bottom - top) + size / 2;
+    const x = c.mod && col === 'L' && pipBottom > 106 ? 45 : PIP_X[col];
+    return `<use href="#suit-${id}" x="${x - size / 2}" y="${(top + f * (bottom - top) - size / 2).toFixed(1)}" width="${size}" height="${size}"/>`;
+  }).join('');
   return `<svg class="pips" viewBox="0 0 100 140" aria-hidden="true">${uses}</svg>`;
 }
 const cardFace = c => `<span class="cr">${rankLabel(c.rank)}</span>${suitSvg(c.suit, 'cs')}${pipsSvg(c)}${c.mod ? markBadge(c.mod) : ''}`;
@@ -3345,7 +3355,7 @@ function readoutHTML() {
   if (sel.length) {
     const pv = previewScore(sel, S);
     return `<div class="readout"><div class="ro-name">${HANDS[pv.type].name}<small>${HANDS[pv.type].tp}</small></div>
-      <div class="ro-sum"><span class="c">${pv.chips}</span><span class="x">x</span><span class="m">${pv.mult}</span></div></div>`;
+      <div class="ro-sum"><span class="c">${pv.chips}</span><span class="x">x</span><span class="m">${Number.isInteger(pv.mult) ? pv.mult : pv.mult.toFixed(1)}</span></div>${pv.uncertain ? `<div class="ro-note">${esc(t('previewLuck'))}</div>` : ''}</div>`;
   }
   const l = S.last;
   return l ? `<div class="readout quiet" title="${t('lastHand')}"><div class="ro-name">${HANDS[l.type].name}</div><div class="ro-sum">+${l.total}</div></div>` : '';

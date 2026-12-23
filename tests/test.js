@@ -189,6 +189,30 @@ t('Laki: +20 mult on a 1-in-4 roll, $10 on a 1-in-12 roll, nothing otherwise', (
   L.setLuck(old);
 });
 t('the bot never counts on luck when it picks a hand', () => { const S = L.newGame(); L.startRound(S); S.hand.forEach(c => { c.mod = 'laki'; }); const old = L.setLuck(() => 0); const b = L.botBest(S); L.setLuck(old); assert.ok(!b.res.steps.some(s => s.lucky)); });
+console.log('score preview');
+t('preview matches deterministic scoring with upgrades, marks, retriggers, held cards, regions and feast', () => {
+  const S = S0(); S.wantok = ['kundu_f', 'kaukau_f', 'famili_f', 'mumu_f']; S.levels.pair = 3; S.feast = true;
+  const played = [M(5,0,'bilas'), M(5,1,'paia')]; S.hand = [...played, M(2,2), M(3,3)];
+  const before = JSON.stringify(S), preview = L.previewScore(played, S), actual = L.computeScore(played, S);
+  assert.deepEqual([preview.type, preview.chips, preview.mult, preview.total], [actual.type, actual.chips, actual.mult, actual.total]);
+  assert.equal(preview.uncertain, false); assert.equal(JSON.stringify(S), before);
+});
+t('preview handles boss debuffs and does not count unscored cards', () => {
+  const S = S0(); S.wantok = ['kundu_f', 'muruk_f']; S.twist = L.TWISTS[3];
+  const played = [M(5,1,'bilas'), M(5,2), M(14,0,'laki')]; S.hand = played;
+  const preview = L.previewScore(played, S), actual = L.computeScore(played, S);
+  assert.deepEqual([preview.chips, preview.mult, preview.total, preview.uncertain], [actual.chips, actual.mult, actual.total, false]);
+});
+t('Laki preview reports uncertainty without consuming luck or changing the next play', () => {
+  const S = S0(), played = [M(9,0,'laki')]; S.wantok = ['kundu_f']; S.hand = played;
+  let calls = 0; const old = L.setLuck(() => { calls++; return 0; });
+  try {
+    const preview = L.previewScore(played, S); assert.equal(preview.uncertain, true); assert.equal(calls, 0);
+    assert.equal(preview.total, (5+9+9)*1);
+    const actual = L.computeScore(played, S); assert.equal(calls, 4); assert.ok(actual.total > preview.total); assert.equal(actual.earn, 20);
+    S.twist = L.TWISTS[6]; assert.equal(L.previewScore(played, S).uncertain, false); assert.equal(calls, 4);
+  } finally { L.setLuck(old); }
+});
 t('kaikai sells back for half its price, at least $1', () => { const S = L.newGame(); S.kina = 0; S.food = ['mumu', 'kulau']; assert.deepEqual(L.sellFood(S, 0), { f: 'mumu', n: 4 }); assert.equal(S.kina, 4); assert.deepEqual(S.food, ['kulau']); assert.equal(L.sellFood(S, 5), null); for (const f of L.FOOD_IDS) assert.ok(L.foodSellPrice(f) >= 1 && L.foodSellPrice(f) < L.KAIKAI[f].cost); });
 t('the Stoa offers a mark on most visits', () => { let n = 0; for (let i = 0; i < 200; i++) n += L.genShop(L.newGame()).filter(x => x.kind === 'mark').length; assert.ok(n > 90 && n < 150, String(n)); });
 console.log(fails ? `\n${fails} FAILED` : '\nall passed');

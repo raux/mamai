@@ -281,11 +281,11 @@ const markPay = S => 1 + sumPassive(S, 'kinaMark');
 let luck = Math.random;
 const setLuck = fn => { const old = luck; luck = fn || Math.random; return old; };
 /* what a mark adds when its card scores (Olkala works in evaluate instead) */
-function markEffect(c, S) {
+function markEffect(c, S, ignoreLuck = false) {
   if (c.mod === 'bilas') return { c: 30 };
   if (c.mod === 'paia') return { m: 4 };
   if (c.mod === 'kina') return { earn: markPay(S) };
-  if (c.mod === 'laki') { const e = {}; if (luck() < 1 / 4) e.m = 20; if (luck() < 1 / 12) e.earn = 10; return e.m || e.earn ? { ...e, lucky: true } : null; }
+  if (c.mod === 'laki' && !ignoreLuck) { const e = {}; if (luck() < 1 / 4) e.m = 20; if (luck() < 1 / 12) e.earn = 10; return e.m || e.earn ? { ...e, lucky: true } : null; }
   return null;
 }
 
@@ -390,7 +390,7 @@ function derived(S) {
 }
 
 /* Score a played set. Returns every step, so the screen can tick through them. */
-function computeScore(played, S) {
+function computeScore(played, S, { ignoreLuck = false } = {}) {
   const ev = evaluate(played);
   const level = S.levels[ev.type] || 1;
   const hs = handStats(ev.type, level);
@@ -414,7 +414,7 @@ function computeScore(played, S) {
       const cv = chipVal(c.rank);
       chips += cv;
       steps.push({ k: 'card', id: c.id, c: cv, chips, mult });
-      const me = markEffect(c, S);
+      const me = markEffect(c, S, ignoreLuck);
       if (me) {
         if (me.c || me.m) apply({ c: me.c, m: me.m }, { k: 'mark', id: c.id, mark: c.mod, lucky: me.lucky });
         if (me.earn) { earn += me.earn; steps.push({ k: 'mark', id: c.id, mark: c.mod, earn: me.earn, lucky: me.lucky, chips, mult }); }
@@ -443,13 +443,11 @@ function computeScore(played, S) {
   return { type: ev.type, level, scoring: ev.scoring, steps, chips, mult, total: Math.floor(chips * mult), earn };
 }
 
-/* Quick preview with no Wantok, for the readout under the hand. */
+/* Use the real scoring path without rolling Laki: previews must not consume or predict luck. */
 function previewScore(played, S) {
-  const ev = evaluate(played);
-  const hs = handStats(ev.type, S.levels[ev.type] || 1);
-  let chips = hs.chips, mult = hs.mult;
-  for (const c of ev.scoring) if (!isDebuffed(S, c)) { chips += chipVal(c.rank) + (c.mod === 'bilas' ? 30 : 0); mult += c.mod === 'paia' ? 4 : 0; }
-  return { type: ev.type, chips, mult };
+  const result = computeScore(played, S, { ignoreLuck: true });
+  const uncertain = result.scoring.some(c => c.mod === 'laki' && !isDebuffed(S, c));
+  return { type: result.type, chips: result.chips, mult: result.mult, total: result.total, uncertain };
 }
 
 /* ---- game flow ---- */

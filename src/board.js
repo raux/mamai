@@ -182,8 +182,13 @@ function layoutBoard() {
   const zl = $('#zlabel');
   if (zl) {
     const sel = S.hand.filter(c => S.sel.has(c.id));
+    zl.removeAttribute('title');
     if (a) zl.textContent = t('handLevelDot', { hand: HANDS[a.res.type].name, n: a.res.level });
-    else if (sel.length) { const pv = previewScore(sel, S); zl.innerHTML = `${HANDS[pv.type].name} <span class="zc">${pv.chips}</span><span class="zx">x</span><span class="zm">${pv.mult}</span>`; }
+    else if (sel.length) {
+      const pv = previewScore(sel, S), mult = Number.isInteger(pv.mult) ? pv.mult : pv.mult.toFixed(1);
+      zl.innerHTML = `${HANDS[pv.type].name} <span class="zc">${pv.chips}</span><span class="zx">x</span><span class="zm">${mult}</span>${pv.uncertain ? ` <small>${esc(t('previewLuckShort'))}</small>` : ''}`;
+      if (pv.uncertain) zl.title = t('previewLuck');
+    }
     else zl.textContent = '';
     board.zone.classList.toggle('live', !!a);
   }

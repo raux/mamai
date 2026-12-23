@@ -456,11 +456,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .card .cs { position: absolute; right: 7cqw; top: 8cqw; width: 26cqw; height: 26cqw; }
 .card .pips { position: absolute; inset: 0; width: 100%; height: 100%; }
 .card .tat { position: absolute; inset: 0; width: 100%; height: 100%; color: #233042; opacity: .72; pointer-events: none; }
-.card .mk { position: absolute; left: 4cqw; bottom: 5cqw; width: 22cqw; height: 22cqw; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+.card .mk { position: absolute; left: 2cqw; bottom: 3cqw; width: 30cqw; height: 30cqw; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
 .card .cb { position: absolute; left: 50%; top: 64%; width: 56cqw; height: 56cqw; transform: translate(-50%, -50%); opacity: .95; }
-.card { background: var(--tapaband) left bottom 4% / 20% auto repeat-x, repeating-linear-gradient(0deg, rgba(122,74,42,.035) 0 1px, transparent 1px 5px), var(--card); }
+.card { background: var(--tapaband) left bottom 4% / 20% auto repeat-x, repeating-linear-gradient(0deg, rgba(122,74,42,.035) 0 1px, transparent 1px 5px), var(--card-face, var(--card)); }
 .bc.fd .card { background: var(--cardback); }
-.card.s0 { color: var(--s-pis); } .card.s1 { color: var(--s-hanta); } .card.s2 { color: var(--s-pik); } .card.s3 { color: var(--s-gaden); }
+/* Soft suit-tinted paper keeps the dark suit ink readable in either theme. */
+.card.s0 { color: var(--s-pis); --card-face: #fbe3db; } .card.s1 { color: var(--s-hanta); --card-face: #f9e6c7; }
+.card.s2 { color: var(--s-pik); --card-face: #eadff0; } .card.s3 { color: var(--s-gaden); --card-face: #e0eddb; }
 .card .cr { color: inherit; }
 .card.sel { transform: translateY(-16px); box-shadow: 0 0 0 3px var(--gold), 0 14px 18px -8px rgba(0,0,0,.8); }
 .card:hover:not(.static) { transform: translateY(-6px); }
@@ -1037,7 +1039,12 @@ function pipsSvg(c) {
   const lay = PIP_LAYOUT[c.rank];
   if (!lay) return faceSvg(c);
   const size = c.rank >= 9 ? 18 : c.rank >= 6 ? 20 : 22, top = 50 + size / 2, bottom = 131 - size / 2, id = SUITS[c.suit].id;
-  const uses = lay.map(([col, f]) => `<use href="#suit-${id}" x="${PIP_X[col] - size / 2}" y="${(top + f * (bottom - top) - size / 2).toFixed(1)}" width="${size}" height="${size}"/>`).join('');
+  // Leave room for the larger mark badge without hiding lower-left pips.
+  const uses = lay.map(([col, f]) => {
+    const pipBottom = top + f * (bottom - top) + size / 2;
+    const x = c.mod && col === 'L' && pipBottom > 106 ? 45 : PIP_X[col];
+    return `<use href="#suit-${id}" x="${x - size / 2}" y="${(top + f * (bottom - top) - size / 2).toFixed(1)}" width="${size}" height="${size}"/>`;
+  }).join('');
   return `<svg class="pips" viewBox="0 0 100 140" aria-hidden="true">${uses}</svg>`;
 }
 const cardFace = c => `<span class="cr">${rankLabel(c.rank)}</span>${suitSvg(c.suit, 'cs')}${pipsSvg(c)}${c.mod ? markBadge(c.mod) : ''}`;
@@ -1102,7 +1109,7 @@ function readoutHTML() {
   if (sel.length) {
     const pv = previewScore(sel, S);
     return `<div class="readout"><div class="ro-name">${HANDS[pv.type].name}<small>${HANDS[pv.type].tp}</small></div>
-      <div class="ro-sum"><span class="c">${pv.chips}</span><span class="x">x</span><span class="m">${pv.mult}</span></div></div>`;
+      <div class="ro-sum"><span class="c">${pv.chips}</span><span class="x">x</span><span class="m">${Number.isInteger(pv.mult) ? pv.mult : pv.mult.toFixed(1)}</span></div>${pv.uncertain ? `<div class="ro-note">${esc(t('previewLuck'))}</div>` : ''}</div>`;
   }
   const l = S.last;
   return l ? `<div class="readout quiet" title="${t('lastHand')}"><div class="ro-name">${HANDS[l.type].name}</div><div class="ro-sum">+${l.total}</div></div>` : '';
