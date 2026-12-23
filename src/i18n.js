@@ -15,6 +15,7 @@ let LANG = (() => {
 
 const STR = {};
 STR.en = {
+  specialRare: 'Special Rare',
   // top bar
   moneyTip: 'Pig tusks: your money', soundOn: 'Sound on', soundOff: 'Sound off', soundFx: 'Sound effects',
   handsTip: 'Poker hands', newGame: 'New game', toLight: 'Light background', toDark: 'Dark background', language: 'Language',
@@ -103,6 +104,7 @@ STR.en = {
 };
 
 STR.ja = {
+  specialRare: 'スペシャルレア',
   moneyTip: '豚の牙：お金', soundOn: '音：オン', soundOff: '音：オフ', soundFx: '効果音',
   handsTip: 'ポーカーの役', newGame: '新しいゲーム', toLight: '明るい背景', toDark: '暗い背景', language: '言語',
   marketOf: '市場 {n}/{max}：{line}', salesTarget: '売上目標',
@@ -178,6 +180,7 @@ STR.ja = {
 };
 
 STR.zh = {
+  specialRare: '特别稀有',
   moneyTip: '猪牙：你的钱', soundOn: '声音：开', soundOff: '声音：关', soundFx: '音效',
   handsTip: '扑克牌型', newGame: '新游戏', toLight: '浅色背景', toDark: '深色背景', language: '语言',
   marketOf: '第 {n}/{max} 个市场：{line}', salesTarget: '销售目标',

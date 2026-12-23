@@ -196,10 +196,12 @@ const BUBU_POWERS = {
   riif_m:     { cost: 7, text: 'A Flush scores x2 Mult.', hand: x => (x.type === 'flush' || x.type === 'sf' ? { x: 2 } : null) },
   riif_f:     { cost: 5, text: '+3 Chips for every card in the discard pile.', hand: x => (x.S.discard.length ? { c: 3 * x.S.discard.length } : null) },
 };
+// A descriptive label only: it does not affect prices, shop odds, or powers.
+const SPECIAL_RARE_BUBUS = new Set(['kina_m', 'kina_f', 'kanu_m', 'kanu_f', 'kokonas_m', 'kokonas_f']);
 const WANTOK = {};
 for (const [id, pw] of Object.entries(BUBU_POWERS)) {
   const base = id.slice(0, -2), g = id.slice(-1), p = PROVINCE_BUBU[base];
-  WANTOK[id] = { name: p.name, tint: p.tint, art: base, base, g, quip: p.quip, shouts: p.shouts.slice(), ...pw };
+  WANTOK[id] = { name: p.name, tint: p.tint, art: base, base, g, quip: p.quip, shouts: p.shouts.slice(), ...pw, specialRare: SPECIAL_RARE_BUBUS.has(id) };
 }
 
 /* Each Chief wears the icon of one province, so all 22 are here. Comic, affectionate, and still to be

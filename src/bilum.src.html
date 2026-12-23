@@ -443,6 +443,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .wt-info { margin-top: 8px; min-height: 24px; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: 14px; }
 .wt-info b { font-family: var(--f-display); font-weight: 400; font-size: 17px; color: var(--gold-text); }
 .wt-info .hint { color: var(--muted); }
+.special-rare { display: inline-block; margin: 2px 4px; padding: 2px 6px; border-radius: 6px; background: #6c3c89; color: #fff; font-size: 11px; font-weight: 800; line-height: 1.2; }
 .sell { background: transparent; border: 1px solid var(--muted); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 800; color: var(--ink); }
 .sell:hover { border-color: var(--red); color: var(--pink-text); }
 
@@ -1114,7 +1115,7 @@ function infoHTML() {
   }
   const w = WANTOK[id];
   const canSell = !ui.busy;
-  return `<div class="wt-info"><span><b>${esc(bubuName(S, id))}</b> ${tuskify(esc(w.text))} <em class="quip">${esc(quipFor(w, genderOf(S, id)))}</em><em class="quip says">\u201c${esc(w.shouts ? w.shouts[(ui.shoutN || 0) % w.shouts.length] : '')}\u201d</em></span>${canSell ? `<button class="sell" data-act="sell" data-id="${id}">${t('sellFor', { tk: TK(sellPrice(id)) })}</button>` : ''}</div>`;
+  return `<div class="wt-info"><span><b>${esc(bubuName(S, id))}</b>${w.specialRare ? ` <span class="special-rare">${esc(t('specialRare'))}</span>` : ''} ${tuskify(esc(w.text))} <em class="quip">${esc(quipFor(w, genderOf(S, id)))}</em><em class="quip says">\u201c${esc(w.shouts ? w.shouts[(ui.shoutN || 0) % w.shouts.length] : '')}\u201d</em></span>${canSell ? `<button class="sell" data-act="sell" data-id="${id}">${t('sellFor', { tk: TK(sellPrice(id)) })}</button>` : ''}</div>`;
 }
 
 function bilumHTML() {
@@ -1390,8 +1391,9 @@ function itemHTML(it, i) {
   // the card itself is the Buy button; the price hangs on a tag in the corner
   const state = it.sold ? 'sold' : full || pocketFull ? 'full' : afford ? 'can' : 'cant';
   const tagHTML = it.sold ? `<span class="pricetag sold">${IC('tick')}</span>` : (full || pocketFull) ? `<span class="pricetag full" title="${full ? t('guidesFullTip') : t('pocketFullTip')}">${IC('full')}${full ? IC('guides') : FOOD_ICON('sago')}</span>` : `<span class="pricetag">${TK(it.cost)}</span>`;
-  const aria = t(it.sold ? 'itemTaken' : full ? 'itemGuidesFull' : pocketFull ? 'itemPocketFull' : 'itemBuy', { name, n: it.cost });
-  return `<div class="item ${state}" style="--tint:${tint}" data-act="buy" data-i="${i}" role="button" tabindex="${it.sold ? -1 : 0}" aria-label="${esc(aria)}"${it.sold ? ' aria-disabled="true"' : ''}><div class="tile">${tile}${tagHTML}</div><h4>${esc(name)}${reg}</h4>${prov ? `<div class="provline">${esc(prov)}</div>` : ''}<p>${tuskify(esc(text))}${quip ? ` <em class="quip">${esc(quip)}</em>` : ''}</p></div>`;
+  const special = it.kind === 'wantok' && WANTOK[it.id].specialRare;
+  const aria = t(it.sold ? 'itemTaken' : full ? 'itemGuidesFull' : pocketFull ? 'itemPocketFull' : 'itemBuy', { name, n: it.cost }) + (special ? `, ${t('specialRare')}` : '');
+  return `<div class="item ${state}" style="--tint:${tint}" data-act="buy" data-i="${i}" role="button" tabindex="${it.sold ? -1 : 0}" aria-label="${esc(aria)}"${it.sold ? ' aria-disabled="true"' : ''}><div class="tile">${tile}${tagHTML}</div><h4>${esc(name)}${reg}</h4>${special ? `<span class="special-rare">${esc(t('specialRare'))}</span>` : ''}${prov ? `<div class="provline">${esc(prov)}</div>` : ''}<p>${tuskify(esc(text))}${quip ? ` <em class="quip">${esc(quip)}</em>` : ''}</p></div>`;
 }
 
 /* the Stoa's last two cards: a face-down one to restock the shelves, and one for where you go next */

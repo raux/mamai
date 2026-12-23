@@ -68,6 +68,9 @@ t('44 Bubus, 22 provinces, one Ama and one Ina each, each with a power, a joke a
     const n = ['card', 'hand', 'held', 'retrig', 'passive', 'payout'].filter(k => w[k]).length; assert.ok(n >= 1, id); }
   assert.equal(Object.keys(provs).length, 22); for (const [p, gs] of Object.entries(provs)) assert.deepEqual(gs.sort(), ['f', 'm'], p);
 });
+t('only the six Kina, Kanu and Kokonas Bubus have the Special Rare label', () => {
+  assert.deepEqual(L.WANTOK_IDS.filter(id => L.WANTOK[id].specialRare).sort(), ['kanu_f', 'kanu_m', 'kina_f', 'kina_m', 'kokonas_f', 'kokonas_m']);
+});
 t('no two Bubus share the same power text', () => { const seen = new Set(); for (const id of L.WANTOK_IDS) { assert.ok(!seen.has(L.WANTOK[id].text), id); seen.add(L.WANTOK[id].text); } });
 t('Ama and Ina of one province score differently', () => { const h = () => hand([14,0],[14,1],[12,2],[12,3],[7,1]); let differ = 0; for (const b of Object.keys(L.PROVINCE_BUBU)) if (sc([b + '_m'], h()) !== sc([b + '_f'], h())) differ++; assert.ok(differ >= 15, String(differ)); });
 t('Bikmaus Ama: lone card x1.5', () => assert.equal(sc(['kundu_m'], hand([9,0])), Math.floor((5+9)*(1+5)*1.5)));

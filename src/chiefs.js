@@ -15,14 +15,14 @@ const fan = (cols, len, rx, spread, cy = 16) => cols.map((col, i) => {
 const band = col => `<path d="M11.500 16c3.500-4 21.500-4 25 0v3c-3.500-3.200-21.500-3.200-25 0z" fill="${col}"/><g fill="#f7f0e3"><circle cx="17" cy="16.800" r=".9"/><circle cx="24" cy="16.100" r=".9"/><circle cx="31" cy="16.800" r=".9"/></g>`;
 
 const EYES = {
-  dot:    () => `<ellipse cx="19" cy="26" rx="3" ry="3.300" fill="#fff"/><ellipse cx="29" cy="26" rx="3" ry="3.300" fill="#fff"/><circle cx="19.500" cy="26.500" r="1.500" fill="${INK}"/><circle cx="28.500" cy="26.500" r="1.500" fill="${INK}"/>`,
-  side:   () => `<ellipse cx="19" cy="26" rx="3.200" ry="3.500" fill="#fff"/><ellipse cx="29" cy="26" rx="3.200" ry="3.500" fill="#fff"/><circle cx="17.800" cy="26.400" r="1.600" fill="${INK}"/><circle cx="27.800" cy="26.400" r="1.600" fill="${INK}"/>`,
-  happy:  () => `<path d="M15.500 27.500q3.500-5 7 0M25.500 27.500q3.500-5 7 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`,
+  dot: () => `<path d="M14.9 25.2 Q18.8 20.7 22.6 25 Q22.2 30.3 19 30.5 Q15.8 30.3 14.9 25.2Z M25.4 25 Q29.2 20.7 33.1 25.2 Q32.2 30.3 29 30.5 Q25.8 30.3 25.4 25Z" fill="#fff9ee"/><ellipse cx="19" cy="26" rx="2.1" ry="2.8" fill="#543122"/><ellipse cx="29" cy="26" rx="2.1" ry="2.8" fill="#543122"/><circle cx="19" cy="26.2" r="1.25" fill="${INK}"/><circle cx="29" cy="26.2" r="1.25" fill="${INK}"/><g fill="#fff"><circle cx="18.3" cy="24.8" r=".8"/><circle cx="28.3" cy="24.8" r=".8"/><circle cx="19.8" cy="27.4" r=".35"/><circle cx="29.8" cy="27.4" r=".35"/></g><path d="M14.8 25.2Q18.8 21 22.7 25 M25.3 25Q29.2 21 33.2 25.2" fill="none" stroke="${INK}" stroke-width="1.1" stroke-linecap="round"/>`,
+  side: () => `<path d="M14.9 25.2Q18.8 21 22.6 25Q22.2 30.2 19 30.3Q15.7 30.1 14.9 25.2ZM25.4 25Q29.2 21 33.1 25.2Q32.2 30.1 29 30.3Q25.8 30.2 25.4 25Z" fill="#fff9ee"/><ellipse cx="17.9" cy="26.1" rx="1.9" ry="2.7" fill="#543122"/><ellipse cx="27.9" cy="26.1" rx="1.9" ry="2.7" fill="#543122"/><circle cx="17.9" cy="26.2" r="1.2" fill="${INK}"/><circle cx="27.9" cy="26.2" r="1.2" fill="${INK}"/><g fill="#fff"><circle cx="17.2" cy="24.9" r=".75"/><circle cx="27.2" cy="24.9" r=".75"/></g><path d="M14.8 25.2Q18.8 21 22.7 25 M25.3 25Q29.2 21 33.2 25.2" fill="none" stroke="${INK}" stroke-width="1.1" stroke-linecap="round"/>`,
+  happy: () => `<path d="M15.2 27.1 Q18.8 22.2 22.5 27.1 M25.5 27.1 Q29.2 22.2 32.8 27.1" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/><path d="M16.3 28.3q2.3 1 4.6 0 M27.1 28.3q2.3 1 4.6 0" fill="none" stroke="#fff4dd" stroke-opacity=".65" stroke-width=".65" stroke-linecap="round"/>`,
   squint: () => `<path d="M15.500 26.500h7M25.500 26.500h7" stroke="${INK}" stroke-width="2.200" stroke-linecap="round"/><circle cx="19" cy="26.800" r="1" fill="${INK}"/><circle cx="29" cy="26.800" r="1" fill="${INK}"/>`,
-  jitter: () => `<ellipse cx="19" cy="26" rx="3.700" ry="4.200" fill="#fff"/><ellipse cx="29" cy="26" rx="3.700" ry="4.200" fill="#fff"/><circle cx="19" cy="26" r=".9" fill="${INK}"/><circle cx="29" cy="26" r=".9" fill="${INK}"/><path d="M38 17.500c1.500 2 .5 3.500-.5 4-1-.5-1.500-2 .5-4z" fill="#8fd3ff"/>`,
+  jitter: () => `<ellipse cx="19" cy="26" rx="3.700" ry="4.200" fill="#fff9ee"/><ellipse cx="29" cy="26" rx="3.700" ry="4.200" fill="#fff9ee"/><ellipse cx="19" cy="26" rx="1.7" ry="2.3" fill="#543122"/><ellipse cx="29" cy="26" rx="1.7" ry="2.3" fill="#543122"/><circle cx="19" cy="26" r=".9" fill="${INK}"/><circle cx="29" cy="26" r=".9" fill="${INK}"/><g fill="#fff"><circle cx="18.3" cy="24.8" r=".65"/><circle cx="28.3" cy="24.8" r=".65"/></g><path d="M38 17.500c1.500 2 .5 3.500-.5 4-1-.5-1.500-2 .5-4z" fill="#8fd3ff"/>`,
   coin:   () => `<circle cx="19" cy="26" r="3.900" fill="#f2b632" stroke="#a8741a" stroke-width="1"/><circle cx="29" cy="26" r="3.900" fill="#f2b632" stroke="#a8741a" stroke-width="1"/><rect x="18.200" y="23.500" width="1.600" height="5" rx=".8" fill="#a8741a"/><rect x="28.200" y="23.500" width="1.600" height="5" rx=".8" fill="#a8741a"/>`,
   shades: () => `<path d="M13.500 23.500h21v2.200c0 3-2 4.500-4.500 4.500s-4.500-1.500-4.500-4.200h-3c0 2.700-2 4.200-4.500 4.200s-4.500-1.500-4.500-4.500z" fill="${INK}"/><path d="M16 25l3-1.200M26 25l3-1.200" stroke="#9fb6c4" stroke-width="1.200" stroke-linecap="round"/>`,
-  glasses: () => `<circle cx="19" cy="26" r="4.300" fill="#fff" stroke="${INK}" stroke-width="1.300"/><circle cx="29" cy="26" r="4.300" fill="#fff" stroke="${INK}" stroke-width="1.300"/><path d="M23.300 25.500h1.400" stroke="${INK}" stroke-width="1.300"/><circle cx="19.800" cy="26" r="1.500" fill="${INK}"/><circle cx="29.800" cy="26" r="1.500" fill="${INK}"/>`,
+  glasses: () => `<circle cx="19" cy="26" r="4.300" fill="#fff9ee" stroke="${INK}" stroke-width="1.300"/><circle cx="29" cy="26" r="4.300" fill="#fff9ee" stroke="${INK}" stroke-width="1.300"/><path d="M23.300 25.500h1.400" stroke="${INK}" stroke-width="1.300"/><ellipse cx="19.800" cy="26" rx="1.8" ry="2.4" fill="#543122"/><ellipse cx="29.800" cy="26" rx="1.8" ry="2.4" fill="#543122"/><circle cx="19.800" cy="26" r="1.1" fill="${INK}"/><circle cx="29.800" cy="26" r="1.1" fill="${INK}"/><g fill="#fff"><circle cx="19.1" cy="24.9" r=".65"/><circle cx="29.1" cy="24.9" r=".65"/></g>`,
 };
 const BROWS = {
   arch:  () => `<path d="M14.500 21.500q4.500-4.500 9-1.200M24.500 20.300q4.500-3.300 9 1.200" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
@@ -202,13 +202,18 @@ function chiefSymbol(id, g = 'm') {
   const stache = f ? '' : `<path d="M16.800 32.600c2.600-2.600 5.200-2.200 7.200-.6 2-1.600 4.600-2 7.200.6-2.400.1-4.600 1-7.200 1.400-2.600-.4-4.800-1.300-7.200-1.400z" fill="${HAIR}"/>`;
   const brows = f ? BROWS[c.brows]().replace(/stroke-width="3(\.2)?"/g, 'stroke-width="2"') : BROWS[c.brows]();
   return `<symbol id="w-${id}${f ? '-f' : ''}" viewBox="0 0 48 48">${c.back}
-    <path d="M3.500 48c1-6 8-9.500 20.500-9.500S43.500 42 44.500 48z" fill="${c.vest}"/><path d="M3.500 48c1-6 8-9.500 20.500-9.500S43.500 42 44.500 48z" fill="none" stroke="rgba(0,0,0,.25)" stroke-width=".8"/>
+    <path d="M3.500 48c1-6 8-9.500 20.500-9.500S43.500 42 44.500 48z" fill="${c.vest}" stroke="rgba(0,0,0,.25)" stroke-width=".8"/>
+    <path d="M7 46c4-3 9-4 13-4M41 46c-4-3-9-4-13-4" fill="none" stroke="#fff" stroke-opacity=".15" stroke-width="1" stroke-linecap="round"/>
     ${f ? FEMALE.hair : ''}<rect x="19.500" y="38" width="9" height="5" rx="2" fill="${sh}"/>${shells}
     <circle cx="11.300" cy="28" r="2.800" fill="${sk}"/><circle cx="36.700" cy="28" r="2.800" fill="${sk}"/>
-    <ellipse cx="24" cy="27.500" rx="12.600" ry="13.700" fill="${sk}"/>${beard}
-    <circle cx="14.800" cy="32" r="2.300" fill="#d4574a" opacity="${f ? '.32' : '.22'}"/><circle cx="33.200" cy="32" r="2.300" fill="#d4574a" opacity="${f ? '.32' : '.22'}"/>
+    <path d="M10.8 27q1.5-1 2.4 1.1M37.2 27q-1.5-1-2.4 1.1" fill="none" stroke="${sh}" stroke-width=".9" stroke-linecap="round"/>
+    <ellipse cx="24" cy="27.500" rx="12.600" ry="13.700" fill="${sk}" stroke="${sh}" stroke-width=".65"/>
+    <path d="M13 29c.7 8 5.2 12.2 11 12.2S34.3 37 35 29c-1.8 6.8-5.4 9.7-11 9.7S14.8 35.8 13 29z" fill="${sh}" opacity=".32"/>
+    <path d="M17 20c1.7-2.1 4.1-3.2 7-3.2s5.3 1.1 7 3.2" fill="none" stroke="#fff0d2" stroke-opacity=".22" stroke-width="1.1" stroke-linecap="round"/>${beard}
+    <ellipse cx="15.5" cy="32" rx="2.5" ry="1.5" fill="#d4574a" opacity="${f ? '.32' : '.22'}"/><ellipse cx="32.5" cy="32" rx="2.5" ry="1.5" fill="#d4574a" opacity="${f ? '.32' : '.22'}"/>
+    <path d="M14.4 33.7l1.3-1.1m.3 1.5 1.3-1.1m13.4 1.1 1.3-1.1m.3 1.5 1.3-1.1" stroke="#ef9b8a" stroke-width=".6" stroke-linecap="round" opacity=".8"/>
     ${c.paint ? PAINT[c.paint]() : ''}${EYES[c.eyes]()}${f && !NOLASH.includes(c.eyes) ? FEMALE.lashes : ''}${brows}
-    <ellipse cx="24" cy="30.200" rx="2.800" ry="2.100" fill="${sh}"/>
+    <ellipse cx="24" cy="30.200" rx="2.800" ry="2.100" fill="${sh}"/><path d="M22.5 29.7q1-1.1 2.4-.7" fill="none" stroke="#fff0d2" stroke-opacity=".38" stroke-width=".7" stroke-linecap="round"/>
     ${MOUTHS[c.mouth]()}${f ? FEMALE.lips + FEMALE.ears : stache}
     ${c.front}${c.prop}</symbol>`;
 }
