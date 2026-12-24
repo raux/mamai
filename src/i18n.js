@@ -61,6 +61,8 @@ STR.en = {
   start: 'Start', raceKazens: 'Race the Kazens', off: 'Off', easy: 'Easy', hard: 'Hard',
   furthest: v => `Furthest: ${v.market}, <b>${v.n}</b> of ${v.max}${v.n >= v.max ? ' (all done)' : ''}`,
   howItWorks: 'How it works',
+  howToPlay: 'How to Play', tutorialInfo: '37 seconds · English captions',
+  tutorialAlt: 'Discard two cards, play three 10s and two 5s for a Full House, then collect tusks and buy a Bubu at the Stoa.',
   how: [
     'Each <b>market</b> is a day of three rounds: <b>Moning</b>, <b>Apinun</b> (afternoon), then the <b>boss vendor</b>. Each round has a sales target, and you get a few <b>hands</b> and <b>discards</b> to reach it.',
     'Your hand is drawn from the bilum. Pick up to 5 cards and play them as a poker hand. Score is <b>Chips x Mult</b>.',
@@ -141,6 +143,8 @@ STR.ja = {
   start: 'スタート', raceKazens: 'いとこと競争', off: 'なし', easy: 'やさしい', hard: 'むずかしい',
   furthest: v => `最高記録：${v.market}（<b>${v.n}</b>/${v.max}）${v.n >= v.max ? '全クリア' : ''}`,
   howItWorks: '遊び方',
+  howToPlay: '遊び方を見る', tutorialInfo: '37秒 · 英語字幕',
+  tutorialAlt: '2枚捨てて、10を3枚と5を2枚出してフルハウスを作ります。豚の牙を受け取り、StoaでBubuを買います。',
   how: [
     '<b>市場</b>は1日3ラウンド：<b>Moning</b>（朝）、<b>Apinun</b>（午後）、そして<b>ボスの売り手</b>。ラウンドごとに売上目標があり、決まった数の<b>ハンド</b>と<b>捨て札</b>で達成します。',
     '手札はビルムから配られます。最大5枚を選んでポーカーの役として出します。得点は<b>チップ×倍率</b>です。',
@@ -217,6 +221,8 @@ STR.zh = {
   start: '开始', raceKazens: '和表亲比赛', off: '不比', easy: '简单', hard: '困难',
   furthest: v => `最远纪录：${v.market}（<b>${v.n}</b>/${v.max}）${v.n >= v.max ? '全部完成' : ''}`,
   howItWorks: '玩法',
+  howToPlay: '观看教程', tutorialInfo: '37 秒 · 英文字幕',
+  tutorialAlt: '弃掉两张牌，打出三张 10 和两张 5 组成葫芦，然后领取猪牙，在 Stoa 购买 Bubu。',
   how: [
     '每个<b>市场</b>是一天，分三个回合：<b>Moning</b>（早上）、<b>Apinun</b>（下午），最后是<b>摊主老板</b>。每回合都有销售目标，你有几次<b>出牌</b>和<b>弃牌</b>机会来达成。',
     '手牌从布袋里抽。最多选 5 张，按扑克牌型打出。得分 = <b>筹码 × 倍率</b>。',

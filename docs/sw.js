@@ -1,8 +1,8 @@
 /* Mamai offline: every file the game needs is kept in the browser's cache.
    The page itself is fetched fresh when there is a network (so updates arrive), and
    falls back to the saved copy when there is not. Everything else comes from the cache. */
-const VERSION = 'mamai-b8f528dbb5';
-const FILES = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-32.png", "fonts/dm-mono-400-latin-ext.woff2", "fonts/dm-mono-400-latin.woff2", "fonts/dm-mono-500-latin-ext.woff2", "fonts/dm-mono-500-latin.woff2", "fonts/lilita-one-latin-ext.woff2", "fonts/lilita-one-latin.woff2", "fonts/nunito-latin-ext.woff2", "fonts/nunito-latin.woff2"];
+const VERSION = 'mamai-3aebe93f6f';
+const FILES = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-32.png", "mamai-quick-start.gif", "fonts/dm-mono-400-latin-ext.woff2", "fonts/dm-mono-400-latin.woff2", "fonts/dm-mono-500-latin-ext.woff2", "fonts/dm-mono-500-latin.woff2", "fonts/lilita-one-latin-ext.woff2", "fonts/lilita-one-latin.woff2", "fonts/nunito-latin-ext.woff2", "fonts/nunito-latin.woff2"];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -29,7 +29,7 @@ self.addEventListener('fetch', e => {
     })());
     return;
   }
-  // fonts and icons: from the cache, and saved the first time if they were missed
+  // fonts, icons and tutorial: from the cache, and saved the first time if missed
   e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(res => {
     if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
     return res;

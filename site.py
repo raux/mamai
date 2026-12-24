@@ -4,6 +4,7 @@ Writes docs/ , which GitHub Pages serves at https://raux.github.io/mamai/ :
   index.html            the game, with local fonts, the manifest and the service worker hooked up
   sw.js                 the service worker: keeps a copy of everything so the game runs with no network
   manifest.webmanifest  name, colours and icons for "Add to Home Screen" / "Install app"
+  mamai-quick-start.gif  optional start-screen tutorial, also cached offline
   fonts/*.woff2         DM Mono, Lilita One, Nunito (SIL Open Font License), so nothing comes from Google
   icon-192.png, icon-512.png, apple-touch-icon.png, favicon-32.png
 
@@ -71,7 +72,7 @@ self.addEventListener('fetch', e => {
     })());
     return;
   }
-  // fonts and icons: from the cache, and saved the first time if they were missed
+  // fonts, icons and tutorial: from the cache, and saved the first time if missed
   e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(res => {
     if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
     return res;
@@ -130,13 +131,13 @@ def main():
     fonts = sorted(os.listdir(os.path.join(PWA, 'fonts')))
     for f in fonts: shutil.copy(os.path.join(PWA, 'fonts', f), os.path.join(OUT, 'fonts', f))
     open(os.path.join(OUT, 'fonts', 'README.txt'), 'w').write(FONTS_NOTE)
-    icons = ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png']
-    for f in icons: shutil.copy(os.path.join(PWA, f), os.path.join(OUT, f))
+    assets = ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png', 'mamai-quick-start.gif']
+    for f in assets: shutil.copy(os.path.join(PWA, f), os.path.join(OUT, f))
     open(os.path.join(OUT, 'manifest.webmanifest'), 'w').write(json.dumps(MANIFEST, indent=2) + '\n')
 
-    files = ['./', 'manifest.webmanifest'] + icons + ['fonts/' + f for f in fonts]
+    files = ['./', 'manifest.webmanifest'] + assets + ['fonts/' + f for f in fonts]
     h = hashlib.sha256()
-    for f in ['index.html', 'manifest.webmanifest'] + icons + ['fonts/' + f for f in fonts]:
+    for f in ['index.html'] + files[1:]:
         h.update(open(os.path.join(OUT, f), 'rb').read())
     sw = SW.replace('__VERSION__', 'mamai-' + h.hexdigest()[:10]).replace('__FILES__', json.dumps(files))
     open(os.path.join(OUT, 'sw.js'), 'w').write(sw)

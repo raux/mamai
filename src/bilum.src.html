@@ -894,6 +894,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hero .poster-head .lead { color: var(--print-paper); }
 .poster-head .btn.play { background: var(--print-gold); color: var(--print-ink); border: 2px solid var(--print-ink); border-radius: 6px; font-size: 24px; padding: 12px 38px; box-shadow: 0 3px 0 #a46d29; }
 .poster-head .btn.play:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.start-options { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
+.watch-tutorial { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--print-gold); border-radius: 6px; background: transparent; color: var(--print-paper); font-weight: 800; }
+.watch-tutorial .ic { color: var(--print-gold); }
+.watch-tutorial:hover { background: #ffffff18; }
+@media (max-width: 380px) { .hero .start-options .btn.play { padding-inline: 18px !important; } }
+.tutorial { width: min(1106px, 96vw); max-width: none; max-height: 96vh; max-height: 96dvh; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--ground-2); color: var(--ink); }
+.tutorial::backdrop { background: rgba(8,6,5,.84); }
+.tutorial form { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; text-align: left; }
+.tutorial h2 { margin: 0; font: 20px var(--f-display); }
+.tutorial small { color: var(--muted); font-size: 13px; }
+.tutorial img { display: block; width: 100%; height: auto; max-height: calc(96vh - 90px); max-height: calc(96dvh - 90px); object-fit: contain; }
+body:has(.tutorial[open]) { overflow: hidden; }
 .hero .route.full { box-sizing: border-box; padding: 10px; margin: 0; background: var(--print-paper); border-block: 2px dashed #92794e; }
 .hero .route.full::before { top: 30px; background: repeating-linear-gradient(90deg, #64543d 0 6px, transparent 6px 11px); }
 .hero .route.full span { color: #473e30; }
@@ -1528,10 +1540,20 @@ function titleHTML() {
     <header class="poster-head">
       <div class="poster-lockup"><h1>MAMAI</h1>
         <p class="lead">${t('lead')}</p>
-        <button class="btn play" data-act="start">${t('start')}</button>
+        <div class="start-options">
+          <button class="btn play" data-act="start">${t('start')}</button>
+          <button class="watch-tutorial" data-act="tutorial" aria-haspopup="dialog" aria-controls="tutorial">${IC('play')}${t('howToPlay')}</button>
+        </div>
       </div>
       ${posterCollageHTML()}
     </header>
+    <dialog id="tutorial" class="tutorial" aria-labelledby="tutorial-title" closedby="any">
+      <form method="dialog">
+        <div><h2 id="tutorial-title">${t('howToPlay')}</h2><small>${t('tutorialInfo')}</small></div>
+        <button class="btn small go" autofocus>${t('close')}</button>
+      </form>
+      <img width="1080" height="744" alt="${esc(t('tutorialAlt'))}">
+    </dialog>
     ${routeHTML(0, false, true)}
     <div class="rivalpick" role="group" aria-label="${t('raceKazens')}"><span class="rf">${chiefArt('rival', 'f', '')}</span><span>${t('raceKazens')}</span>${Object.keys(RIVAL_MODES).map(m => `<button class="${ui.rivalMode === m ? 'on' : ''}" data-act="rival" data-m="${m}" aria-pressed="${ui.rivalMode === m}">${m === 'off' ? t('off') : RIVAL_MODES[m].label}</button>`).join('')}</div>
     <div class="langpick" role="group" aria-label="${t('language')}">${Object.keys(LANGS).map(l => `<button class="${LANG === l ? 'on' : ''}" data-act="setlang" data-l="${l}" lang="${LANG_TAG[l]}" aria-pressed="${LANG === l}">${LANGS[l]}</button>`).join('')}</div>
@@ -1710,6 +1732,12 @@ document.addEventListener('click', e => {
   if (!el) return;
   if (el.classList.contains('veil') && e.target.closest('[data-keep]')) return;
   const act = el.dataset.act;
+  if (act === 'tutorial') {
+    const dialog = $('#tutorial'), image = dialog.querySelector('img');
+    image.src = './mamai-quick-start.gif';
+    dialog.onclose = () => image.removeAttribute('src');
+    return dialog.showModal();
+  }
   if (act === 'start') return startGame();
   if (act === 'rival') { ui.rivalMode = el.dataset.m; try { localStorage.setItem('mamai-rival', ui.rivalMode); } catch (e) {} return render(); }
   if (act === 'restart') { ui.screen = 'title'; ui.overlay = null; return render(); }

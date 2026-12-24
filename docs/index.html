@@ -1000,6 +1000,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hero .poster-head .lead { color: var(--print-paper); }
 .poster-head .btn.play { background: var(--print-gold); color: var(--print-ink); border: 2px solid var(--print-ink); border-radius: 6px; font-size: 24px; padding: 12px 38px; box-shadow: 0 3px 0 #a46d29; }
 .poster-head .btn.play:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.start-options { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
+.watch-tutorial { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--print-gold); border-radius: 6px; background: transparent; color: var(--print-paper); font-weight: 800; }
+.watch-tutorial .ic { color: var(--print-gold); }
+.watch-tutorial:hover { background: #ffffff18; }
+@media (max-width: 380px) { .hero .start-options .btn.play { padding-inline: 18px !important; } }
+.tutorial { width: min(1106px, 96vw); max-width: none; max-height: 96vh; max-height: 96dvh; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--ground-2); color: var(--ink); }
+.tutorial::backdrop { background: rgba(8,6,5,.84); }
+.tutorial form { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; text-align: left; }
+.tutorial h2 { margin: 0; font: 20px var(--f-display); }
+.tutorial small { color: var(--muted); font-size: 13px; }
+.tutorial img { display: block; width: 100%; height: auto; max-height: calc(96vh - 90px); max-height: calc(96dvh - 90px); object-fit: contain; }
+body:has(.tutorial[open]) { overflow: hidden; }
 .hero .route.full { box-sizing: border-box; padding: 10px; margin: 0; background: var(--print-paper); border-block: 2px dashed #92794e; }
 .hero .route.full::before { top: 30px; background: repeating-linear-gradient(90deg, #64543d 0 6px, transparent 6px 11px); }
 .hero .route.full span { color: #473e30; }
@@ -2770,6 +2782,8 @@ STR.en = {
   start: 'Start', raceKazens: 'Race the Kazens', off: 'Off', easy: 'Easy', hard: 'Hard',
   furthest: v => `Furthest: ${v.market}, <b>${v.n}</b> of ${v.max}${v.n >= v.max ? ' (all done)' : ''}`,
   howItWorks: 'How it works',
+  howToPlay: 'How to Play', tutorialInfo: '37 seconds · English captions',
+  tutorialAlt: 'Discard two cards, play three 10s and two 5s for a Full House, then collect tusks and buy a Bubu at the Stoa.',
   how: [
     'Each <b>market</b> is a day of three rounds: <b>Moning</b>, <b>Apinun</b> (afternoon), then the <b>boss vendor</b>. Each round has a sales target, and you get a few <b>hands</b> and <b>discards</b> to reach it.',
     'Your hand is drawn from the bilum. Pick up to 5 cards and play them as a poker hand. Score is <b>Chips x Mult</b>.',
@@ -2850,6 +2864,8 @@ STR.ja = {
   start: 'スタート', raceKazens: 'いとこと競争', off: 'なし', easy: 'やさしい', hard: 'むずかしい',
   furthest: v => `最高記録：${v.market}（<b>${v.n}</b>/${v.max}）${v.n >= v.max ? '全クリア' : ''}`,
   howItWorks: '遊び方',
+  howToPlay: '遊び方を見る', tutorialInfo: '37秒 · 英語字幕',
+  tutorialAlt: '2枚捨てて、10を3枚と5を2枚出してフルハウスを作ります。豚の牙を受け取り、StoaでBubuを買います。',
   how: [
     '<b>市場</b>は1日3ラウンド：<b>Moning</b>（朝）、<b>Apinun</b>（午後）、そして<b>ボスの売り手</b>。ラウンドごとに売上目標があり、決まった数の<b>ハンド</b>と<b>捨て札</b>で達成します。',
     '手札はビルムから配られます。最大5枚を選んでポーカーの役として出します。得点は<b>チップ×倍率</b>です。',
@@ -2926,6 +2942,8 @@ STR.zh = {
   start: '开始', raceKazens: '和表亲比赛', off: '不比', easy: '简单', hard: '困难',
   furthest: v => `最远纪录：${v.market}（<b>${v.n}</b>/${v.max}）${v.n >= v.max ? '全部完成' : ''}`,
   howItWorks: '玩法',
+  howToPlay: '观看教程', tutorialInfo: '37 秒 · 英文字幕',
+  tutorialAlt: '弃掉两张牌，打出三张 10 和两张 5 组成葫芦，然后领取猪牙，在 Stoa 购买 Bubu。',
   how: [
     '每个<b>市场</b>是一天，分三个回合：<b>Moning</b>（早上）、<b>Apinun</b>（下午），最后是<b>摊主老板</b>。每回合都有销售目标，你有几次<b>出牌</b>和<b>弃牌</b>机会来达成。',
     '手牌从布袋里抽。最多选 5 张，按扑克牌型打出。得分 = <b>筹码 × 倍率</b>。',
@@ -3774,10 +3792,20 @@ function titleHTML() {
     <header class="poster-head">
       <div class="poster-lockup"><h1>MAMAI</h1>
         <p class="lead">${t('lead')}</p>
-        <button class="btn play" data-act="start">${t('start')}</button>
+        <div class="start-options">
+          <button class="btn play" data-act="start">${t('start')}</button>
+          <button class="watch-tutorial" data-act="tutorial" aria-haspopup="dialog" aria-controls="tutorial">${IC('play')}${t('howToPlay')}</button>
+        </div>
       </div>
       ${posterCollageHTML()}
     </header>
+    <dialog id="tutorial" class="tutorial" aria-labelledby="tutorial-title" closedby="any">
+      <form method="dialog">
+        <div><h2 id="tutorial-title">${t('howToPlay')}</h2><small>${t('tutorialInfo')}</small></div>
+        <button class="btn small go" autofocus>${t('close')}</button>
+      </form>
+      <img width="1080" height="744" alt="${esc(t('tutorialAlt'))}">
+    </dialog>
     ${routeHTML(0, false, true)}
     <div class="rivalpick" role="group" aria-label="${t('raceKazens')}"><span class="rf">${chiefArt('rival', 'f', '')}</span><span>${t('raceKazens')}</span>${Object.keys(RIVAL_MODES).map(m => `<button class="${ui.rivalMode === m ? 'on' : ''}" data-act="rival" data-m="${m}" aria-pressed="${ui.rivalMode === m}">${m === 'off' ? t('off') : RIVAL_MODES[m].label}</button>`).join('')}</div>
     <div class="langpick" role="group" aria-label="${t('language')}">${Object.keys(LANGS).map(l => `<button class="${LANG === l ? 'on' : ''}" data-act="setlang" data-l="${l}" lang="${LANG_TAG[l]}" aria-pressed="${LANG === l}">${LANGS[l]}</button>`).join('')}</div>
@@ -3956,6 +3984,12 @@ document.addEventListener('click', e => {
   if (!el) return;
   if (el.classList.contains('veil') && e.target.closest('[data-keep]')) return;
   const act = el.dataset.act;
+  if (act === 'tutorial') {
+    const dialog = $('#tutorial'), image = dialog.querySelector('img');
+    image.src = './mamai-quick-start.gif';
+    dialog.onclose = () => image.removeAttribute('src');
+    return dialog.showModal();
+  }
   if (act === 'start') return startGame();
   if (act === 'rival') { ui.rivalMode = el.dataset.m; try { localStorage.setItem('mamai-rival', ui.rivalMode); } catch (e) {} return render(); }
   if (act === 'restart') { ui.screen = 'title'; ui.overlay = null; return render(); }
