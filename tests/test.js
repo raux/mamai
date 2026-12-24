@@ -119,6 +119,37 @@ t('three rounds per market: Moning, Apinun, then the boss', () => {
   L.nextRound(S); assert.equal(S.round, 2); assert.equal(S.stage, 0); assert.equal(S.twist, null);
   assert.ok(!L.isLastRound(S)); S.round = 8; S.stage = 2; assert.ok(L.isLastRound(S));
 });
+t('Endless scales each stage from Gordons without compounding rounding errors', () => {
+  const S = L.newGame();
+  for (const [i, base] of [300, 550, 1100, 2000, 3800, 7000, 12000, 19500].entries()) {
+    for (const [stage, x] of [1, 1.5, 2].entries()) assert.equal(L.targetOf(S, i + 1, stage), Math.round(base * x / 10) * 10);
+  }
+  for (const [round, ...targets] of [[9, 29250, 43875, 58500], [10, 43875, 65813, 87750],
+    [11, 65813, 98719, 131625], [12, 98719, 148078, 197438]]) {
+    assert.deepEqual(L.LEVELS.map((_, i) => L.targetOf(S, round, i)), targets);
+  }
+  assert.equal(L.targetOf(S, 17, 0), Math.round(19500 * 1.5 ** 9));
+});
+t('only the campaign finale offers victory; later laps repeat all boss rules and rival targets', () => {
+  const S = L.newGame(), R = L.newRival('easy');
+  S.round = 8; S.stage = L.BOSS_STAGE; assert.ok(L.isLastRound(S));
+  for (let round = 9; round <= 25; round++) for (let stage = 0; stage <= L.BOSS_STAGE; stage++) {
+    L.nextRound(S); L.rivalStart(R, S);
+    assert.equal(S.round, round); assert.equal(S.stage, stage); assert.ok(!L.isLastRound(S));
+    const market = L.MARKETS[(round - 1) % 8];
+    assert.strictEqual(L.marketAt(round), market);
+    assert.strictEqual(S.twist, stage === L.BOSS_STAGE ? market.boss : null);
+    assert.strictEqual(R.twist, S.twist); assert.equal(L.targetOf(R), L.targetOf(S));
+  }
+});
+t('entering Endless retains the run while dealing a fresh hand', () => {
+  const S = L.newGame(); S.round = 8; S.stage = 2; S.score = 39000;
+  S.wantok.push('kanu_m'); S.levels.pair = 4; S.kina = 22; S.mods[9] = 'paia'; S.stats.handsPlayed = 70;
+  L.nextRound(S);
+  assert.equal(S.score, 0); assert.equal(S.round, 9); assert.equal(S.stats.handsPlayed, 70);
+  assert.ok(S.wantok.includes('kanu_m')); assert.equal(S.levels.pair, 4); assert.equal(S.kina, 22);
+  assert.equal(S.hand.concat(S.deck).find(c => c.id === 9).mod, 'paia');
+});
 t('payout grows through the day: $3, $4, then $5 for the boss', () => { const S = L.newGame(); S.handsLeft = 0; S.kina = 0; S.wantok = []; for (const [st, pay] of [[0, 3], [1, 4], [2, 5]]) { S.stage = st; assert.equal(L.roundPayout(S).base, pay); } });
 t('the boss rule only applies in the boss round', () => { const S = L.newGame(); S.round = 3; S.stage = 0; L.startRound(S); assert.ok(!L.isDebuffed(S, { rank: 5, suit: 1 })); S.stage = 2; L.startRound(S); assert.ok(L.isDebuffed(S, { rank: 5, suit: 1 })); });
 t('the Kazens: off means no rival; easy and hard race on the same round and target', () => {
@@ -180,6 +211,38 @@ t('buying a mark paints one of the offered cards, and it stays for the next roun
   assert.equal(L.buy(S, it, 999), false); assert.ok(L.buy(S, it, it.cards[2])); assert.equal(S.mods[it.cards[2]], 'paia'); assert.equal(S.kina, 15);
   L.startRound(S); const all = [...S.deck, ...S.hand]; assert.equal(all.filter(c => c.mod).length, 1); assert.equal(all.find(c => c.mod).id, it.cards[2]);
   assert.ok(!L.markChoices(S, 52).includes(it.cards[2]));
+});
+t('mark bundles cost 4/7/10 or 5/8/10, charge once and persist across rounds', () => {
+  for (const mod of L.MARK_IDS) for (const count of [1, 2, 3]) {
+    const S = L.newGame(), cost = L.MARKS[mod].cost;
+    const item = { kind: 'mark', mod, cost, cards: L.markChoices(S) }, ids = item.cards.slice(0, count);
+    const total = (cost === 4 ? [4, 7, 10] : [5, 8, 10])[count - 1];
+    S.kina = total;
+    assert.equal(L.markPrice(item, count), total);
+    assert.ok(L.canBuy(S, item, ids)); assert.ok(L.buy(S, item, ids));
+    assert.equal(S.kina, 0); assert.ok(item.sold); assert.equal(Object.keys(S.mods).length, count);
+    S.kina = 20; assert.ok(!L.buy(S, item, [item.cards[4]])); assert.equal(S.kina, 20);
+    L.startRound(S); L.nextRound(S);
+    const deck = S.hand.concat(S.deck);
+    for (const id of ids) assert.equal(deck.find(c => c.id === id).mod, mod);
+    assert.ok(!L.markChoices(S, 52).some(id => ids.includes(id)));
+  }
+});
+t('reject invalid or unaffordable mark bundles without partial charges or marks', () => {
+  const S = L.newGame(), item = { kind: 'mark', mod: 'paia', cost: 5, cards: [2, 3, 4, 5, 6] };
+  S.mods[6] = 'kina'; S.kina = 20;
+  for (const ids of [undefined, [], [2, 2], [2, 3, 4, 5], [2, 7], [2, 6]]) assert.ok(!L.buy(S, item, ids));
+  assert.equal(S.kina, 20); S.kina = 9;
+  assert.ok(!L.canBuy(S, item, [2, 3, 4])); assert.ok(!L.buy(S, item, [2, 3, 4]));
+  assert.deepEqual(S.mods, { 6: 'kina' }); assert.equal(S.kina, 9); assert.ok(!item.sold);
+  assert.ok(L.buy(S, item, [2, 3])); assert.equal(S.kina, 1);
+});
+t('mark offers shrink to the remaining cards and disappear when the deck is fully marked', () => {
+  const S = L.newGame(); S.kina = 10;
+  for (const c of L.makeDeck()) if (c.id !== 2) S.mods[c.id] = 'bilas';
+  const item = { kind: 'mark', mod: 'kina', cost: 4, cards: L.markChoices(S) };
+  assert.deepEqual(item.cards, [2]); assert.ok(L.buy(S, item, [2])); assert.equal(S.kina, 6);
+  assert.deepEqual(L.markChoices(S), []); assert.ok(!L.genShop(S).some(it => it.kind === 'mark'));
 });
 t('Laki: +20 mult on a 1-in-4 roll, $10 on a 1-in-12 roll, nothing otherwise', () => {
   const rolls = v => { let i = 0; return () => v[i++ % v.length]; };

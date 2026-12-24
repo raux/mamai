@@ -218,6 +218,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rivalrow .rbar i { display: block; height: 100%; background: linear-gradient(90deg, #1e6b74, #8fd8e0); transition: width .6s ease; }
 .mkn { display: inline-flex; align-items: baseline; margin-right: 7px; padding: 1px 7px 0; border-radius: 8px; background: var(--ink); color: var(--ground); font-family: var(--f-big); font-size: .72em; line-height: 1.25; vertical-align: 3px; }
 .mkn small { font-size: .7em; opacity: .7; }
+.mkn.endless { background: var(--gold); color: #241604; }
+.endless-choice { display: grid; gap: 10px; text-align: center; padding-top: 10px; border-top: 1px solid var(--line); }
+.endless-choice p { margin: 0; line-height: 1.4; }
 .rgap { display: flex; align-items: center; gap: 8px; padding: 4px 9px; border-radius: 10px; font-size: 12px; font-weight: 800; border: 1px solid var(--line); background: var(--ground); }
 .rgap .gn { font-family: var(--f-big); font-weight: 400; font-size: 17px; min-width: 42px; }
 .rgap.ahead { border-color: var(--leaf); } .rgap.ahead .gn { color: var(--leaf); }
@@ -414,13 +417,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .item .tile .pricetag svg, .scard .pricetag svg, .pricetag .tk svg { width: 20px; height: 20px; }
 .item .tile .pricetag .ic, .item .tile .pricetag .fi { width: 18px; height: 18px; }
 .scard.reroll .pricetag { right: -8px; top: -10px; }
-/* picking which card gets the mark */
+/* Preview a mark on the selected cards before paying. */
 .markpick { max-width: 520px; text-align: center; justify-items: center; }
 .markpick h3 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 22px; display: inline-flex; align-items: center; gap: 8px; }
 .markpick h3 .mki { width: 30px; height: 30px; }
 .markpick .pickrow { display: flex; gap: 8px; justify-content: center; width: 100%; }
 .markpick .pickrow .card { flex: 1 1 0; max-width: 84px; cursor: pointer; }
-.markpick .pickrow .card:hover, .markpick .pickrow .card:focus-visible { transform: translateY(-6px); box-shadow: 0 0 0 3px var(--gold), 0 10px 14px -8px rgba(0,0,0,.7); }
+.markpick .pickrow .card[aria-pressed=true] { transform: translateY(-5px); box-shadow: 0 0 0 3px var(--gold), 0 10px 14px -8px rgba(0,0,0,.7); }
+.markpick .pickrow .card:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
+.markpick .pickrow .card:disabled { cursor: not-allowed; opacity: .45; transform: none; }
+.mark-prices, .mark-actions { display: flex; gap: 8px; justify-content: center; align-items: center; width: 100%; }
+.mark-prices > span { flex: 1; padding: 5px 1px; border: 1px solid var(--line); border-radius: 9px; font-weight: 800; font-size: 13px; }
+.mark-prices .current { border-color: var(--gold-text); color: var(--gold-text); background: rgba(252,209,22,.1); }
+.mark-total { font-size: 17px; font-weight: 800; }
+.mark-total small { display: block; color: var(--pink-text); }
 .markpick p { margin: 0; color: var(--muted); font-size: 14px; }
 .item.cant .pricetag { background: #4a2a2a; color: #ff9aa5; }
 .pricetag.full { background: var(--ground-3); color: var(--muted); padding: 4px 8px; gap: 3px; }
@@ -948,6 +958,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 [data-theme="light"] .slot { border-color: #cdb894; }
 [data-theme="light"] .pocket { background: rgba(80,120,60,.08); }
 [data-theme="light"] .target .big { text-shadow: none; }
+/* Longer Endless scores share the phone HUD with the hand counters. */
+#aside .target.endless { container-type: inline-size; grid-template-columns: minmax(0, 1fr); }
+#aside .target.endless .big { flex-wrap: wrap; gap: 3px; font-size: clamp(16px, 10cqw, 34px); }
+#aside .target.endless .big .goal { font-size: 1em; gap: 2px; padding: 1px 4px; }
+#aside .target.endless .big .tg { width: .85em; height: .85em; }
+#aside .target.endless .big .of { font-size: .75em; }
+@container (max-width: 149px) {
+  #aside .target.endless .big { flex-direction: column; gap: 2px; font-size: 17px; }
+  #aside .target.endless .big .of { display: none; }
+}
 [data-theme="light"] .stat .n { text-shadow: none; }
 [data-theme="light"] .chip { background: var(--ground-2); }
 [data-theme="light"] .card { border-color: rgba(60,40,20,.28); }
@@ -1023,6 +1043,12 @@ body:has(.tutorial[open]) { overflow: hidden; }
 .langpick button { background: var(--ground-2); border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; font-weight: 800; font-size: 14px; color: var(--muted); }
 .langpick button.on { background: var(--ink); border-color: var(--ink); color: var(--ground); }
 .langbtn { font-weight: 800; font-size: 13px; min-width: 40px; }
+@media (max-width: 405px) {
+  .bar:has(.money) { gap: 3px; }
+  .bar .ghost.icon { min-width: 32px; padding-inline: 4px; }
+  .bar .chip.money { padding-inline: 4px; }
+  .bar:has(.money) .brand { font-size: clamp(14px, 4.5vw, 18px); }
+}
 @media (max-width: 760px) { .langpick { display: none; } }   /* phones: the EN / 日 / 中 button in the top bar does the job */
 </style>
 
@@ -1443,7 +1469,16 @@ const LEVELS = [
   { id: 'bos',    name: 'Bos',    en: 'The boss', x: 2,  pay: 5 },
 ];
 const BOSS_STAGE = LEVELS.length - 1;
-const targetOf = (S, round = S.round, stage = S.stage || 0) => Math.round(TARGETS[round - 1] * LEVELS[stage].x / 10) * 10;
+const MAX_ROUND = TARGETS.length; // campaign length; round numbers keep rising in Endless
+const ENDLESS_GROWTH = 1.5;
+const marketAt = round => MARKETS[(round - 1) % MARKETS.length];
+function targetOf(S, round = S.round, stage = S.stage || 0) {
+  const factor = LEVELS[stage].x;
+  if (round <= MAX_ROUND) return Math.round(TARGETS[round - 1] * factor / 10) * 10;
+  // Scale from the original final market and round only once, after the stage multiplier.
+  const base = TARGETS[MAX_ROUND - 1] * ENDLESS_GROWTH ** (round - MAX_ROUND);
+  return Math.min(Number.MAX_VALUE, Math.round(base * factor));
+}
 /* Every market has a boss vendor with one house rule (Balatro's boss blind).
    Rule keys: debuff (a suit scores nothing), debuffFace (J, Q, K score nothing), hands, discards, handSize.
    why = the short word stamped on a card that does not score. Names and lines are to be checked. */
@@ -1476,7 +1511,6 @@ const BOSSES = [
 MARKETS.forEach((m, i) => { m.boss = BOSSES[i]; });
 const TWISTS = Object.fromEntries(MARKETS.map((m, i) => [i + 1, m.boss]));
 const isDebuffed = (S, c) => { const tw = S && S.twist; return !!(tw && ((tw.debuff !== undefined && c.suit === tw.debuff) || (tw.debuffFace && c.rank >= 11 && c.rank <= 13))); };
-const MAX_ROUND = TARGETS.length;
 
 function derived(S) {
   let handSize = 8, hands = 4, discards = 3;
@@ -1568,7 +1602,7 @@ function drawUp(S) {
   sortHand(S);
 }
 function startRound(S) {
-  S.twist = (S.stage || 0) === BOSS_STAGE ? (TWISTS[S.round] || null) : null;   // the boss rule only in the boss round
+  S.twist = (S.stage || 0) === BOSS_STAGE ? marketAt(S.round).boss : null;   // the boss rule only in the boss round
   const d = derived(S);
   S.deck = shuffle(makeDeck().map(c => (S.mods && S.mods[c.id] ? { ...c, mod: S.mods[c.id] } : c)));
   S.hand = []; S.discard = []; S.sel = new Set();
@@ -1616,7 +1650,8 @@ function nextRound(S) {
   else { S.round += 1; S.stage = 0; }
   startRound(S);
 }
-const isLastRound = S => S.round >= MAX_ROUND && (S.stage || 0) >= BOSS_STAGE;
+// Offer the choice to continue only at the campaign finale, never on later laps.
+const isLastRound = S => S.round === MAX_ROUND && S.stage === BOSS_STAGE;
 function roundPayout(S) {
   const base = LEVELS[S.stage || 0].pay;
   const spare = S.handsLeft * (1 + sumPassive(S, 'spareBonus'));
@@ -1636,31 +1671,46 @@ function genShop(S) {
   const type = HAND_ORDER[Math.floor(Math.random() * HAND_ORDER.length)];
   items.push({ kind: 'stori', type, cost: 3 });
   if (Math.random() < 0.5) { const food = FOOD_IDS[Math.floor(Math.random() * FOOD_IDS.length)]; items.push({ kind: 'food', id: food, cost: KAIKAI[food].cost }); }   // kaikai is on sale half the time
-  if (Math.random() < 0.6) { const mod = MARK_IDS[Math.floor(Math.random() * MARK_IDS.length)]; items.push({ kind: 'mark', mod, cost: MARKS[mod].cost, cards: markChoices(S) }); }   // a mark is on sale most visits
+  if (Math.random() < 0.6) {
+    const mod = MARK_IDS[Math.floor(Math.random() * MARK_IDS.length)], cards = markChoices(S);
+    if (cards.length) items.push({ kind: 'mark', mod, cost: MARKS[mod].cost, cards });
+  }
   if (S.slots < 7 && Math.random() < 0.4) items.push({ kind: 'bilum', cost: 8 });
   return items;
 }
-/* five cards from your bilum to choose from when you buy a mark: ones with no mark yet */
+/* Choose up to three unmarked cards from the offer. Each extra card costs 3, capped at 10 total. */
+const MARK_LIMIT = 3;
+function markPrice(item, count) {
+  if (count === 0) return 0;
+  if (!Number.isInteger(count) || count < 1 || count > MARK_LIMIT) return Infinity;
+  return Math.min(10, item.cost + 3 * (count - 1));
+}
 function markChoices(S, n = 5) { return shuffle(makeDeck().filter(c => !(S.mods && S.mods[c.id]))).slice(0, n).map(c => c.id); }
 const cardById = id => { const s = Math.floor(id / 20), r = id % 20; return { id, rank: r, suit: s }; };
 function sellPrice(id) { return Math.floor(WANTOK[id].cost / 2); }
 /* kaikai you are carrying can be sold back at the Stoa for half its price */
 const foodSellPrice = f => Math.max(1, Math.floor(KAIKAI[f].cost / 2));
 function sellFood(S, i) { const f = S.food && S.food[i]; if (!f) return null; S.food.splice(i, 1); const n = foodSellPrice(f); S.kina += n; return { f, n }; }
-function canBuy(S, item) {
+function canBuy(S, item, ids) {
   if (item.sold || S.kina < item.cost) return false;
   if (item.kind === 'wantok' && S.wantok.length >= S.slots) return false;
-  if (item.kind === 'mark' && !(item.cards && item.cards.length)) return false;
+  if (item.kind === 'mark') {
+    if (!MARK_IDS.includes(item.mod) || !item.cards?.length) return false;
+    const available = id => item.cards.includes(id) && !S.mods[id];
+    if (ids === undefined) return item.cards.some(available); // shop tile, before selection
+    return Array.isArray(ids) && ids.length > 0 && ids.length <= MARK_LIMIT &&
+      new Set(ids).size === ids.length && ids.every(available) && S.kina >= markPrice(item, ids.length);
+  }
   if (item.kind === 'food' && (S.food || []).length >= foodSlots(S)) return false;
   return true;
 }
-function buy(S, item, cardId) {
-  if (!canBuy(S, item)) return false;
-  if (item.kind === 'mark' && !item.cards.includes(cardId)) return false;   // a mark needs a card
-  S.kina -= item.cost;
+function buy(S, item, cardIds) {
+  const ids = Array.isArray(cardIds) ? cardIds : [cardIds];
+  if (!canBuy(S, item, ids)) return false;
+  S.kina -= item.kind === 'mark' ? markPrice(item, ids.length) : item.cost;
   item.sold = true;
   if (item.kind === 'wantok') { S.wantok.push(item.id); S.gender = S.gender || {}; S.gender[item.id] = genderOf(S, item.id); }
-  else if (item.kind === 'mark') { S.mods = S.mods || {}; S.mods[cardId] = item.mod; }
+  else if (item.kind === 'mark') { for (const id of ids) S.mods[id] = item.mod; }
   else if (item.kind === 'stori') S.levels[item.type] = (S.levels[item.type] || 1) + 1;
   else if (item.kind === 'food') { S.food = S.food || []; S.food.push(item.id); }
   else if (item.kind === 'bilum') S.slots += 1;
@@ -1757,7 +1807,7 @@ function botTurn(S, care = 1.15, eff = 1) {
     return { tossed, ate, played: p.played, res: p.res, out };
   }
 }
-function botShop(S) {
+function botShop(S, markLimit = 1) { // simulations may opt into bundles; rivals still buy singles
   const shop = genShop(S);
   const rank = x => x.kind === 'wantok' ? AI_CHIEFS.indexOf(x.id) / 2 : x.kind === 'stori' ? 5 + AI_STORI.indexOf(x.type) * 0.1 : x.kind === 'food' ? 15 : x.kind === 'mark' ? 18 : 20;
   const order = [...shop].sort((a, b) => rank(a) - rank(b)), bought = [];
@@ -1765,7 +1815,13 @@ function botShop(S) {
   for (const it of order) {
     if (it.kind === 'bilum' && S.wantok.length < S.slots) continue;
     if (it.kind === 'stori' && !['pair', 'twopair', 'three', 'flush', 'straight', 'fh', 'high'].includes(it.type)) continue;
-    if (buy(S, it, it.kind === 'mark' ? it.cards[0] : undefined)) bought.push(it);
+    let ids;
+    if (it.kind === 'mark') {
+      let count = Math.min(markLimit, MARK_LIMIT, it.cards.length);
+      while (count > 0 && markPrice(it, count) > S.kina) count--;
+      ids = it.cards.slice(0, count);
+    }
+    if (buy(S, it, ids)) bought.push(it);
   }
   return bought;
 }
@@ -1788,7 +1844,7 @@ function rivalStart(R, S) { R.round = S.round; R.stage = S.stage || 0; startRoun
 /* the rival's turn; out is 'won' when they reach the target first */
 function rivalTurn(R) {
   if (R.handsLeft < 1 || R.score >= targetOf(R) || !R.hand.length) return null;
-  const [e0, e1] = R.effRange, eff = e0 + (e1 - e0) * (R.round - 1) / (MAX_ROUND - 1);   // the Kazens get better market by market
+  const [e0, e1] = R.effRange, eff = e0 + (e1 - e0) * (Math.min(R.round, MAX_ROUND) - 1) / (MAX_ROUND - 1);   // keep final-market skill in Endless
   return botTurn(R, R.care, eff);
 }
 /* between rounds the rival is paid and shops too */
@@ -2751,7 +2807,10 @@ STR.en = {
   chips: 'Chips', mult: 'Mult', level: 'level {n}', handLevel: '{hand}, level {n}', handLevelDot: '{hand} · level {n}',
   plusChips: '+{n} Chips', plusMult: '+{n} Mult', timesMult: 'x{n} Mult', blocked: 'blocked', noScore: '{card}{why}, no score',
   cardChips: '{card}+{n} Chips', cardName: '{rank} of {suit}', regionStep: '{name} wantoks x{n}: {fx}', feastStep: 'Mumu feast: x{n} Mult', againStep: '{card} counts again, thanks to {name}', markStep: '{card}: {fx}', lakiStep: 'Laki! {card}: {fx}', sellFoodTip: 'Sell {name} for {n} pig tusks', soldFood: 'Sold {name} for {n} pig tusks.', plusTusk: '+{n} tusk',
-  markName: 'Mark: {name}', markText: '{en}. {text} Paint it on one card in your bilum.', markPickTitle: 'Paint {name} on a card', markPickNote: 'Pick one of these five cards. It keeps the mark for the rest of the run.', markOn: 'Paint the mark on the {card}', markDone: '{mark} painted on the {card}.',
+  markName: 'Mark: {name}', markText: '{en}. {text} Mark up to 3 cards.', markPickTitle: 'Paint {name}',
+  markPickNote: 'Choose up to 3 cards. Marks last for the rest of the run.', markOn: 'Select the {card}',
+  markCards: v => `${v.n} card${v.n === 1 ? '' : 's'}`, markTotal: 'Total: {tk}', markConfirm: 'Confirm',
+  markDone: v => `${v.mark} painted on ${v.n} card${v.n === 1 ? '' : 's'}.`,
   // bilum and kaikai
   guidesTitle: 'Guides: your Bubus', guidesAria: 'Guides: {n} of {max} seats', setTitle: '{name} wantoks: {text}', setAria: '{en} bonus, {n} Bubus',
   regionTip: '{name} ({en})', regionMatch: '{name} ({en}): makes {n} with your guides. {text}', sellFor: 'Sell for {tk}',
@@ -2791,7 +2850,7 @@ STR.en = {
     'You start with <b>Lepei</b>, a sleepy guide who does nothing and sells for nothing. Lepei just keeps a seat warm.',
     'Racing the <b>Kazens</b>: your cousin Kazen Kev or Kazen Kat sets up at the same markets. You take turns, one hand each. If your cousin reaches the target first, you lose the round. They get tougher market by market.',
     'Buy <b>kaikai</b> (food) at the Stoa and eat it mid-round for an extra hand, an extra discard, a fresh hand, or a mumu feast that doubles your next hand. Pair Bubus from the same <b>region</b> for a Wantok bonus. Between markets, something always happens on the <b>PMV</b>.',
-    'At the Stoa you can also buy a <b>mark</b> to paint onto one card in your bilum for the rest of the run: <b>Bilas</b> +30 Chips, <b>Paia</b> +4 Mult, <b>Kina</b> earns a tusk, <b>Olkala</b> counts as every suit, <b>Laki</b> is a lucky roll. Marked cards wear a tattoo. You can also sell kaikai back at the Stoa: tap it in your pocket.',
+    'At the Stoa you can also buy a <b>mark</b> to paint onto up to 3 cards in your bilum for the rest of the run: <b>Bilas</b> +30 Chips, <b>Paia</b> +4 Mult, <b>Kina</b> earns a tusk, <b>Olkala</b> counts as every suit, <b>Laki</b> is a lucky roll. Marked cards wear a tattoo. You can also sell kaikai back at the Stoa: tap it in your pocket.',
     'The boss round has a bigger target and the boss’s house rule. Beat all {max} bosses, ending at Gordons, to win.',
   ],
   note: 'A first sketch. The four suits are the Pis (fishers), Hanta (hunters), Pik (pig keepers) and Gaden (gardeners). There are 44 Bubus: every province has a Bubu Ama (grandfather) and a Bubu Ina (grandmother), wearing that province’s icon, and each has a power of their own. Ama powers are loud (big Mult on certain hands); Ina powers are canny (Chips, cards in hand, cards that count twice, tusks and house rules). They are comic, loving caricatures of the elders who guide a family, played for laughs and with affection. The Tok Pisin names, the tone and every cultural reference are still to be checked with people from Papua New Guinea before this goes further.',
@@ -2801,7 +2860,9 @@ STR.en = {
   rivalTaunts: ['Sori kazen! Family discount does not apply.', 'Same grandmother, different luck.', 'I will buy you a scone with my winnings.', 'Tell Aunty I said hello. From the winner.'],
   allDone: 'All {n} markets done', pomYours: 'Port Moresby is yours.', rivalFirst: '{name} sold out first at {short}.', handsRanOut: 'The hands ran out at {short}.',
   beatEvery: 'And you beat {name} at every single round.', sales: 'Sales', handsPlayed: 'Hands played', biggestHand: 'Biggest hand', guidesWith: 'Guides with you',
-  playAgain: 'Play again', tryAgain: 'Try again',
+  continueEndless: 'Continue Endless', finishGame: 'Finish Game', tryAgain: 'Try again',
+  endlessMarket: 'Endless · Market {n}', endlessBest: 'Endless best: Market {n}',
+  endlessNote: 'Keep your Bubus, marks, upgrades and tusks. The route repeats, and targets grow ×{x} each market.',
   // the hands list
   handsTitle: 'Hands', hand: 'Hand', levelCol: 'Level', chipsXMult: 'Chips x Mult', lv: 'Lv {n}', close: 'Close',
   handsNote: 'Tok Pisin names are flavour and still to be checked. Buy a Stori at the Stoa to raise a hand’s level.',
@@ -2839,7 +2900,9 @@ STR.ja = {
   chips: 'チップ', mult: '倍率', level: 'レベル{n}', handLevel: '{hand}・レベル{n}', handLevelDot: '{hand}・レベル{n}',
   plusChips: 'チップ+{n}', plusMult: '倍率+{n}', timesMult: '倍率×{n}', blocked: '無効', noScore: '{card}{why}、得点なし',
   cardChips: '{card}チップ+{n}', cardName: '{suit}の{rank}', regionStep: '{name}のワントク×{n}：{fx}', feastStep: 'ムームーのごちそう：倍率×{n}', againStep: '{name}のおかげで{card}をもう一度', markStep: '{card}：{fx}', lakiStep: 'Laki！{card}：{fx}', sellFoodTip: '{name}を豚の牙{n}本で売る', soldFood: '{name}を豚の牙{n}本で売りました。', plusTusk: '牙+{n}',
-  markName: 'しるし：{name}', markText: '{en}。{text}ビルムのカード1枚に描きます。', markPickTitle: '{name}をカードに描く', markPickNote: 'この5枚から1枚選んでください。しるしはランの最後まで残ります。', markOn: '{card}にしるしを描く', markDone: '{card}に{mark}を描きました。',
+  markName: 'しるし：{name}', markText: '{en}。{text}最大3枚に描けます。', markPickTitle: '{name}を描く',
+  markPickNote: '最大3枚選べます。しるしはランの最後まで残ります。', markOn: '{card}を選ぶ',
+  markCards: '{n}枚', markTotal: '合計：{tk}', markConfirm: '購入を確定', markDone: '{n}枚に{mark}を描きました。',
   guidesTitle: 'ガイド：あなたのBubu', guidesAria: 'ガイド：{max}席中{n}席', setTitle: '{name}のワントク：{text}', setAria: '{en}ボーナス、Bubu {n}人',
   regionTip: '{name}（{en}）', regionMatch: '{name}（{en}）：あなたのガイドと合わせて{n}人。{text}', sellFor: '{tk} で売る',
   eatAria: '{name}（{en}）を食べる：{text}', pocket: 'カイカイ', wtAria: '{name}、{region}：{text}',
@@ -2873,7 +2936,7 @@ STR.ja = {
     '最初のガイドは<b>Lepei</b>。何もしない、売っても0の眠たいガイドです。席を温めているだけ。',
     '<b>いとこ（Kazen）</b>と競争：Kazen Kev か Kazen Kat が同じ市場に店を出します。1ハンドずつ交代。いとこが先に目標に届いたら、そのラウンドは負け。市場を進むほど強くなります。',
     'Stoaで<b>カイカイ</b>（食べ物）を買い、ラウンド中に食べると、ハンド+1、捨て札+1、手札の総入れ替え、次のハンドの倍率×2（ムームーのごちそう）が使えます。同じ<b>地方</b>のBubuを集めるとワントク（同郷）ボーナス。市場の間には、<b>PMV</b>で必ず何かが起こります。',
-    'Stoaでは<b>しるし</b>も買えます。ビルムのカード1枚に描くと、そのランの間ずっと残ります：<b>Bilas</b> チップ+30、<b>Paia</b> 倍率+4、<b>Kina</b> 牙がもらえる、<b>Olkala</b> すべてのマークとして数える、<b>Laki</b> 運だめし。しるしのあるカードにはタトゥーが入ります。カイカイはStoaでポケットのものをタップすると売れます。',
+    'Stoaでは<b>しるし</b>も買えます。ビルムのカードに最大3枚まで描けて、そのランの間ずっと残ります：<b>Bilas</b> チップ+30、<b>Paia</b> 倍率+4、<b>Kina</b> 牙がもらえる、<b>Olkala</b> すべてのマークとして数える、<b>Laki</b> 運だめし。しるしのあるカードにはタトゥーが入ります。カイカイはStoaでポケットのものをタップすると売れます。',
     'ボスのラウンドは目標が大きく、ボス独自のルールがあります。Gordons まで {max} 人のボスを全員倒せば勝ちです。',
   ],
   note: '試作版です。4つのマークは Pis（漁師）、Hanta（狩人）、Pik（豚飼い）、Gaden（農家）。Bubuは44人。どの州にも Bubu Ama（おじいちゃん）と Bubu Ina（おばあちゃん）がいて、州のシンボルを身につけ、それぞれ別の能力を持っています。Amaは豪快（特定の役で大きな倍率）、Inaは知恵者（チップ、手札、2回数えるカード、牙、ルール変更）。家族を導く長老たちを、愛情とユーモアをこめて描いた戯画です。トク・ピシンの名前や雰囲気、文化的な表現は、今後パプアニューギニアの方々に確認していただく予定です。',
@@ -2882,7 +2945,9 @@ STR.ja = {
   rivalTaunts: ['ごめんね、いとこ！ 親戚割引はないよ。', '同じおばあちゃん、違う運。', '勝ったお金でスコーンをおごってあげる。', 'おばさんによろしく。勝者より。'],
   allDone: '{n}つの市場をすべて制覇', pomYours: 'ポートモレスビーはあなたのもの。', rivalFirst: '{short} で {name} が先に完売。', handsRanOut: '{short} でハンドが尽きた。',
   beatEvery: 'しかも全ラウンドで {name} に勝った。', sales: '売上', handsPlayed: '出したハンド', biggestHand: '最高得点', guidesWith: '一緒のガイド',
-  playAgain: 'もう一度遊ぶ', tryAgain: 'もう一度挑戦',
+  continueEndless: 'エンドレスで続ける', finishGame: 'ゲームを終了', tryAgain: 'もう一度挑戦',
+  endlessMarket: 'エンドレス・市場 {n}', endlessBest: 'エンドレス最高記録：市場 {n}',
+  endlessNote: 'Bubu、しるし、強化、牙を引き継いでもう一周。市場が進むごとに目標は{x}倍になります。',
   handsTitle: '役', hand: '役', levelCol: 'レベル', chipsXMult: 'チップ×倍率', lv: 'Lv {n}', close: '閉じる',
   handsNote: 'トク・ピシンの役名は雰囲気づけで、確認中です。StoaでStoriを買うと役のレベルが上がります。',
   getApp: 'アプリにする', getMamai: 'Mamai をアプリに', ok: 'OK', offline: 'インストールすればネットなしで遊べます', installed: 'Mamai をインストールしました。ネットなしでも遊べます。',
@@ -2917,7 +2982,9 @@ STR.zh = {
   chips: '筹码', mult: '倍率', level: '{n} 级', handLevel: '{hand}，{n} 级', handLevelDot: '{hand} · {n} 级',
   plusChips: '筹码 +{n}', plusMult: '倍率 +{n}', timesMult: '倍率 ×{n}', blocked: '无效', noScore: '{card}{why}，不计分',
   cardChips: '{card}筹码 +{n}', cardName: '{suit} {rank}', regionStep: '{name} 老乡 ×{n}：{fx}', feastStep: 'Mumu 大餐：倍率 ×{n}', againStep: '多亏 {name}，{card}再算一次', markStep: '{card}：{fx}', lakiStep: 'Laki！{card}：{fx}', sellFoodTip: '把 {name} 卖 {n} 根猪牙', soldFood: '{name} 卖了 {n} 根猪牙。', plusTusk: '猪牙 +{n}',
-  markName: '印记：{name}', markText: '{en}。{text}画在布袋里的一张牌上。', markPickTitle: '把 {name} 画在一张牌上', markPickNote: '从这五张里选一张。印记会一直留到这局结束。', markOn: '把印记画在{card}上', markDone: '{mark} 已画在{card}上。',
+  markName: '印记：{name}', markText: '{en}。{text}最多可标记 3 张牌。', markPickTitle: '绘制 {name}',
+  markPickNote: '最多选 3 张牌。印记会一直保留到本局结束。', markOn: '选择{card}',
+  markCards: '{n} 张牌', markTotal: '总计：{tk}', markConfirm: '确认购买', markDone: '已在 {n} 张牌上画了 {mark}。',
   guidesTitle: '向导：你的 Bubu', guidesAria: '向导：{max} 个座位已坐 {n} 个', setTitle: '{name} 老乡：{text}', setAria: '{en}加成，{n} 位 Bubu',
   regionTip: '{name}（{en}）', regionMatch: '{name}（{en}）：加上你的向导共 {n} 位。{text}', sellFor: '卖出得 {tk}',
   eatAria: '吃掉 {name}（{en}）：{text}', pocket: 'Kaikai 食物', wtAria: '{name}，{region}：{text}',
@@ -2951,7 +3018,7 @@ STR.zh = {
     '一开始你只有 <b>Lepei</b>，一个爱睡觉的向导，什么都不做，卖也卖不出钱，只是占个座位。',
     '和<b>表亲（Kazen）</b>比赛：表亲 Kazen Kev 或 Kazen Kat 会在同一个市场摆摊。你们轮流出牌，一人一次。如果表亲先达到目标，这回合你就输了。市场越往后，表亲越厉害。',
     '在 Stoa 买 <b>kaikai</b>（食物），回合中吃掉可以多一次出牌、多一次弃牌、整手换牌，或者来一顿 mumu 大餐让下一手倍率翻倍。凑齐同一<b>地区</b>的 Bubu 有老乡（Wantok）加成。市场之间，坐 <b>PMV</b> 时总会发生点什么。',
-    '在 Stoa 还能买<b>印记</b>，画在布袋里的一张牌上，整局都在：<b>Bilas</b> 筹码 +30，<b>Paia</b> 倍率 +4，<b>Kina</b> 计分时得一颗猪牙，<b>Olkala</b> 算作所有花色，<b>Laki</b> 碰运气。有印记的牌会带上纹身。在 Stoa 点口袋里的 kaikai 还能把它卖掉。',
+    '在 Stoa 还能买<b>印记</b>，最多可画在布袋里的 3 张牌上，整局都在：<b>Bilas</b> 筹码 +30，<b>Paia</b> 倍率 +4，<b>Kina</b> 计分时得一颗猪牙，<b>Olkala</b> 算作所有花色，<b>Laki</b> 碰运气。有印记的牌会带上纹身。在 Stoa 点口袋里的 kaikai 还能把它卖掉。',
     '老板回合目标更高，还有老板自己的规矩。一路打到 Gordons，打败全部 {max} 位老板就赢了。',
   ],
   note: '这是初版。四种花色是 Pis（渔民）、Hanta（猎人）、Pik（养猪人）和 Gaden（农夫）。一共有 44 位 Bubu：每个省都有一位 Bubu Ama（爷爷）和一位 Bubu Ina（奶奶），戴着该省的标志，各有自己的能力。Ama 的能力豪爽（特定牌型大倍率），Ina 的能力精明（筹码、手牌、计两次的牌、猪牙和改规矩）。他们是引导家族的长辈，以幽默和爱意画成的漫画形象。托克皮辛语的名字、语气和所有文化细节，之后都会请巴布亚新几内亚的朋友确认。',
@@ -2960,7 +3027,9 @@ STR.zh = {
   rivalTaunts: ['对不起啦表亲！亲戚也不打折。', '同一个奶奶，不同的运气。', '我用赢的钱请你吃司康饼。', '替我问候阿姨。来自赢家。'],
   allDone: '{n} 个市场全部完成', pomYours: '莫尔斯比港是你的了。', rivalFirst: '{name} 在 {short} 先卖光了。', handsRanOut: '在 {short} 出牌次数用完了。',
   beatEvery: '而且你每一回合都赢了 {name}。', sales: '销售额', handsPlayed: '出牌次数', biggestHand: '最高一手', guidesWith: '同行的向导',
-  playAgain: '再玩一次', tryAgain: '再试一次',
+  continueEndless: '进入无尽模式', finishGame: '结束游戏', tryAgain: '再试一次',
+  endlessMarket: '无尽模式 · 第 {n} 个市场', endlessBest: '无尽模式最高纪录：第 {n} 个市场',
+  endlessNote: '保留 Bubu、印记、升级和猪牙，循环挑战这条路线。每到下一个市场，目标就变为上一个市场的 {x} 倍。',
   handsTitle: '牌型', hand: '牌型', levelCol: '等级', chipsXMult: '筹码 × 倍率', lv: '{n} 级', close: '关闭',
   handsNote: '托克皮辛语的牌型名只是点缀，还在确认中。在 Stoa 买 Stori 可以提升牌型等级。',
   getApp: '安装应用', getMamai: '安装 Mamai', ok: '好', offline: '装到设备上后，没网也能玩', installed: 'Mamai 已安装，没网也能玩。',
@@ -3420,14 +3489,20 @@ function headerHTML() {
   return `<div class="bar"><div class="brand">MAMAI<i></i></div>${rd}${btns}</div>`;
 }
 
+function roundLabel() {
+  const lvl = LEVELS[S.stage].name;
+  return S.round > MAX_ROUND ? `${t('endlessMarket', { n: S.round })} · ${lvl}` : t('marketNofM', { n: S.round, max: MAX_ROUND, lvl });
+}
 function asideHTML() {
-  const target = targetOf(S);
+  const target = targetOf(S), market = marketAt(S.round), endless = S.round > MAX_ROUND;
+  const label = endless ? t('endlessMarket', { n: S.round }) : t('marketNum', { n: S.round, max: MAX_ROUND });
+  const tip = endless ? `${label}: ${market.line}` : t('marketOf', { n: S.round, max: MAX_ROUND, line: market.line });
   const pct = Math.min(100, Math.round(100 * S.score / target));
   const tw = S.twist, boss = curBoss();
   return `
-    <div class="rhead" title="${esc(t('marketOf', { n: S.round, max: MAX_ROUND, line: MARKETS[S.round - 1].line }))}"><div class="round-name"><span class="mkn" aria-label="${esc(t('marketNum', { n: S.round, max: MAX_ROUND }))}">${S.round}<small>/${MAX_ROUND}</small></span>${MARKETS[S.round - 1].name}</div>${dayHTML()}</div>
+    <div class="rhead" title="${esc(tip)}"><div class="round-name"><span class="mkn${endless ? ' endless' : ''}" aria-label="${esc(label)}">${endless ? `∞ ${S.round}` : `${S.round}<small>/${MAX_ROUND}</small>`}</span>${market.name}</div>${dayHTML()}</div>
     ${tw ? bossHTML(tw) : stallHTML()}
-    <div class="target" title="${t('salesTarget')}"><div class="big"><span>${S.score}</span><span class="of">/</span><span class="goal">${IC('target', 'tg')}${target}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>
+    <div class="target${endless ? ' endless' : ''}" title="${t('salesTarget')}"><div class="big"><span>${S.score}</span><span class="of">/</span><span class="goal">${IC('target', 'tg')}${target}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>
     <div class="stats">
       <div class="stat hands" title="${t('handsLeftTip')}" aria-label="${t('handsLeftAria', { n: S.handsLeft })}">${IC('hand')}<div class="n">${S.handsLeft}</div></div>
       <div class="stat disc" title="${t('discLeftTip')}" aria-label="${t('discLeftAria', { n: S.discardsLeft })}">${IC('disc')}<div class="n">${S.discardsLeft}</div></div>
@@ -3518,7 +3593,7 @@ function ruleIcon(b) {
   else if (b.hands) { inner = IC('hand') + `<b>${b.hands}</b>`; }
   return `<span class="ri${strike ? ' strike' : ''}" title="${esc(b.text)}">${inner}</span>`;
 }
-const curBoss = () => MARKETS[Math.min(S.round, MAX_ROUND) - 1].boss;
+const curBoss = () => marketAt(S.round).boss;
 /* the day at one market: Moning, Apinun, then the boss */
 function dayHTML(shown) {
   const st = shown == null ? (S.stage || 0) : shown, b = curBoss();
@@ -3528,8 +3603,9 @@ function dayHTML(shown) {
     return `<li class="${cls}${i === BOSS_STAGE ? ' bosslvl' : ''}"${i === st ? ' aria-current="step"' : ''} title="${esc(l.name)} (${esc(l.en)})" aria-label="${esc(l.name)}">${label}</li>`;
   }).join('<li class="sep" aria-hidden="true"></li>')}</ol>`;
 }
-/* The PMV route: eight stops. cur = the market you are at (0 = not started, 9 = all done). */
-function routeHTML(cur, stuck, full) {
+/* Only show the current lap. 0 = not started, null = campaign victory with every stop checked. */
+function routeHTML(round, stuck, full) {
+  const cur = round === null ? MARKETS.length + 1 : round ? (round - 1) % MARKETS.length + 1 : 0;
   return `<ol class="route${full ? ' full' : ''}" aria-label="${t('marketsAria')}">${MARKETS.map((m, i) => {
     const n = i + 1, st = n < cur ? 'done' : n === cur ? (stuck ? 'stuck' : 'here') : '';
     const b = m.boss;
@@ -3614,7 +3690,7 @@ const BUS = `<svg class="bus" viewBox="0 0 160 76" aria-hidden="true"><g class="
   <g class="wheels"><circle cx="36" cy="55" r="9" fill="#1b1210"/><circle cx="36" cy="55" r="3.500" fill="#cfc6b5"/><circle cx="122" cy="55" r="9" fill="#1b1210"/><circle cx="122" cy="55" r="3.500" fill="#cfc6b5"/></g>
   <path d="M0 68h160" stroke="#3a2f28" stroke-width="3" stroke-dasharray="14 10" class="road"/></svg>`;
 function pmvHTML() {
-  const ev = ui.event, next = MARKETS[Math.min(S.round, MAX_ROUND - 1)];
+  const ev = ui.event, next = marketAt(S.round + 1);
   return `<div class="center-col"><div class="sheet pmv">
     <div class="tag">${esc(t('onPmv', { short: next.short }))}</div>
     ${BUS}
@@ -3630,12 +3706,12 @@ function pmvHTML() {
 function payoutHTML() {
   const p = S.payout;
   return `<div class="center-col"><div class="sheet">
-    <div class="tag">${t('marketNofM', { n: S.round, max: MAX_ROUND, lvl: LEVELS[S.stage].name })}</div>
+    <div class="tag">${roundLabel()}</div>
     ${S.stage === BOSS_STAGE
-      ? `<h2>${t('soldOutAt', { short: MARKETS[S.round - 1].short })}</h2>
+      ? `<h2>${t('soldOutAt', { short: marketAt(S.round).short })}</h2>
     <p class="round-sub" style="margin:-6px 0 0">${esc(t('youBeat', { name: curBoss().name, role: LANG === 'en' ? curBoss().role.toLowerCase() : curBoss().role }))}</p>
     ${routeHTML(S.round + 1)}`
-      : `<h2>${t('lvlDoneAt', { lvl: LEVELS[S.stage].name, short: MARKETS[S.round - 1].short })}</h2>
+      : `<h2>${t('lvlDoneAt', { lvl: LEVELS[S.stage].name, short: marketAt(S.round).short })}</h2>
     <p class="round-sub" style="margin:-6px 0 0">${esc(S.stage + 1 === BOSS_STAGE ? t('nextBoss', { name: curBoss().name }) : t('nextLvl', { lvl: LEVELS[S.stage + 1].name, name: curBoss().name }))}</p>
     ${dayHTML(S.stage + 1)}`}
     ${R ? rivalPayoutHTML() : ''}
@@ -3661,9 +3737,11 @@ function itemHTML(it, i) {
   const full = it.kind === 'wantok' && S.wantok.length >= S.slots, pocketFull = it.kind === 'food' && (S.food || []).length >= foodSlots(S);
   // the card itself is the Buy button; the price hangs on a tag in the corner
   const state = it.sold ? 'sold' : full || pocketFull ? 'full' : afford ? 'can' : 'cant';
-  const tagHTML = it.sold ? `<span class="pricetag sold">${IC('tick')}</span>` : (full || pocketFull) ? `<span class="pricetag full" title="${full ? t('guidesFullTip') : t('pocketFullTip')}">${IC('full')}${full ? IC('guides') : FOOD_ICON('sago')}</span>` : `<span class="pricetag">${TK(it.cost)}</span>`;
+  const maxCards = it.kind === 'mark' ? Math.min(MARK_LIMIT, it.cards.length) : 1;
+  const price = maxCards > 1 ? `${it.cost}–${markPrice(it, maxCards)}` : it.cost;
+  const tagHTML = it.sold ? `<span class="pricetag sold">${IC('tick')}</span>` : (full || pocketFull) ? `<span class="pricetag full" title="${full ? t('guidesFullTip') : t('pocketFullTip')}">${IC('full')}${full ? IC('guides') : FOOD_ICON('sago')}</span>` : `<span class="pricetag">${TK(price)}</span>`;
   const special = it.kind === 'wantok' && WANTOK[it.id].specialRare;
-  const aria = t(it.sold ? 'itemTaken' : full ? 'itemGuidesFull' : pocketFull ? 'itemPocketFull' : 'itemBuy', { name, n: it.cost }) + (special ? `, ${t('specialRare')}` : '');
+  const aria = t(it.sold ? 'itemTaken' : full ? 'itemGuidesFull' : pocketFull ? 'itemPocketFull' : 'itemBuy', { name, n: price }) + (special ? `, ${t('specialRare')}` : '');
   return `<div class="item ${state}" style="--tint:${tint}" data-act="buy" data-i="${i}" role="button" tabindex="${it.sold ? -1 : 0}" aria-label="${esc(aria)}"${it.sold ? ' aria-disabled="true"' : ''}><div class="tile">${tile}${tagHTML}</div><h4>${esc(name)}${reg}</h4>${special ? `<span class="special-rare">${esc(t('specialRare'))}</span>` : ''}${prov ? `<div class="provline">${esc(prov)}</div>` : ''}<p>${tuskify(esc(text))}${quip ? ` <em class="quip">${esc(quip)}</em>` : ''}</p></div>`;
 }
 
@@ -3675,7 +3753,7 @@ function rerollCardHTML(rr) {
 }
 function nextCardHTML() {
   let icon, label, aria;
-  if (S.stage === BOSS_STAGE) { icon = IC('bus'); label = MARKETS[S.round].short; aria = t('catchPmv', { name: MARKETS[S.round].name }); }
+  if (S.stage === BOSS_STAGE) { const next = marketAt(S.round + 1); icon = IC('bus'); label = next.short; aria = t('catchPmv', { name: next.name }); }
   else if (S.stage + 1 === BOSS_STAGE) { const b = curBoss(); icon = `<span class="nface" style="--tint:${CHIEFS[b.id].vest}">${chiefArt(b.id, b.g, '')}</span>`; label = b.name; aria = t('face', { name: b.name }); }
   else { const l = LEVELS[S.stage + 1]; icon = IC(S.stage + 1 === 1 ? 'sun' : 'rise'); label = l.name; aria = t('backFor', { lvl: l.name }); }
   return `<div class="scard go${S.stage + 1 === BOSS_STAGE ? ' boss' : ''}" data-act="next" role="button" tabindex="0" aria-label="${esc(aria)}">
@@ -3684,7 +3762,7 @@ function nextCardHTML() {
 function shopHTML() {
   const rr = 3 + ui.rerolls;
   return `<div class="center-col" style="max-width:860px"><div class="sheet">
-    <div class="market-head"><div><div class="tag">${S.stage === BOSS_STAGE ? t('afterMarket', { market: MARKETS[S.round - 1].name }) : t('afterLvl', { lvl: LEVELS[S.stage].name, short: MARKETS[S.round - 1].short })}</div><h2>${t('stoa')}</h2></div></div>
+    <div class="market-head"><div><div class="tag">${S.stage === BOSS_STAGE ? t('afterMarket', { market: marketAt(S.round).name }) : t('afterLvl', { lvl: LEVELS[S.stage].name, short: marketAt(S.round).short })}</div><h2>${t('stoa')}</h2></div></div>
     ${S.stage === BOSS_STAGE ? routeHTML(S.round + 1) : routeHTML(S.round)}
     <div class="market">${S.shop.map(itemHTML).join('')}</div>
     <div class="stoa-cards">${rerollCardHTML(rr)}${nextCardHTML()}</div>
@@ -3709,15 +3787,22 @@ function deviceKind() {
   if (/Safari\//.test(ua) && !/Chrome|Chromium|Edg\//.test(ua)) return 'mac-safari';
   return 'desktop';
 }
-/* choose which of five cards from your bilum gets the mark you are buying */
 function markPickHTML() {
   const it = S.shop && S.shop[ui.markI]; if (!it || it.sold) { ui.overlay = null; return ''; }
-  const m = MARKS[it.mod];
-  const cards = it.cards.map(id => { const c = cardById(id); return `<button class="card s${c.suit}" data-act="markpick" data-id="${id}" aria-label="${esc(t('markOn', { card: cardName(c) }))}">${cardFace(c)}</button>`; }).join('');
-  return `<div class="veil" data-act="closeov"><div class="modal sheet markpick" role="dialog" aria-label="${esc(t('markPickTitle', { name: m.name }))}" data-keep>
-    <h3>${markIcon(it.mod)}${esc(t('markPickTitle', { name: m.name }))}</h3><p>${tuskify(esc(m.text))} ${t('markPickNote', { n: it.cost })}</p>
+  const m = MARKS[it.mod], count = ui.markIds.length, cost = markPrice(it, count);
+  const offered = it.cards.filter(id => !S.mods[id]);
+  const cards = offered.map(id => {
+    const c = cardById(id), picked = ui.markIds.includes(id);
+    return `<button class="card s${c.suit}" data-act="markpick" data-id="${id}" aria-pressed="${picked}" ${!picked && count >= MARK_LIMIT ? 'disabled' : ''} aria-label="${esc(t('markOn', { card: cardName(c) }))}">${cardFace(picked ? { ...c, mod: it.mod } : c)}</button>`;
+  }).join('');
+  const prices = offered.slice(0, MARK_LIMIT).map((_, i) => `<span class="${count === i + 1 ? 'current' : ''}">${t('markCards', { n: i + 1 })} · ${TK(markPrice(it, i + 1))}</span>`).join('');
+  return `<div class="veil" data-act="closeov"><div class="modal sheet markpick" role="dialog" aria-modal="true" aria-label="${esc(t('markPickTitle', { name: m.name }))}" data-keep>
+    <h3>${markIcon(it.mod)}${esc(t('markPickTitle', { name: m.name }))}</h3><p>${tuskify(esc(m.text))} ${t('markPickNote')}</p>
+    <div class="mark-prices">${prices}</div>
     <div class="pickrow">${cards}</div>
-    <button class="btn small ghost" data-act="closeov">${t('close')}</button></div></div>`;
+    <div class="mark-total" role="status">${t('markTotal', { tk: TK(cost) })}${cost > S.kina ? `<small>${t('needTusks', { n: cost - S.kina })}</small>` : ''}</div>
+    <div class="mark-actions"><button class="btn small ghost" data-act="closeov">${t('close')}</button>
+    <button class="btn small go" data-act="markconfirm" ${canBuy(S, it, ui.markIds) ? '' : 'disabled'}>${t('markConfirm')}</button></div></div></div>`;
 }
 function appSheetHTML() {
   const k = deviceKind();
@@ -3810,7 +3895,7 @@ function titleHTML() {
     <div class="rivalpick" role="group" aria-label="${t('raceKazens')}"><span class="rf">${chiefArt('rival', 'f', '')}</span><span>${t('raceKazens')}</span>${Object.keys(RIVAL_MODES).map(m => `<button class="${ui.rivalMode === m ? 'on' : ''}" data-act="rival" data-m="${m}" aria-pressed="${ui.rivalMode === m}">${m === 'off' ? t('off') : RIVAL_MODES[m].label}</button>`).join('')}</div>
     <div class="langpick" role="group" aria-label="${t('language')}">${Object.keys(LANGS).map(l => `<button class="${LANG === l ? 'on' : ''}" data-act="setlang" data-l="${l}" lang="${LANG_TAG[l]}" aria-pressed="${LANG === l}">${LANGS[l]}</button>`).join('')}</div>
     ${getAppBtn()}
-    ${ui.best ? `<div class="chip">${t('furthest', { market: MARKETS[Math.min(ui.best, MAX_ROUND) - 1].name, n: ui.best, max: MAX_ROUND })}</div>` : ''}
+    ${ui.best ? `<div class="chip">${ui.best > MAX_ROUND ? `∞ ${t('endlessBest', { n: ui.best })}` : t('furthest', { market: marketAt(ui.best).name, n: ui.best, max: MAX_ROUND })}</div>` : ''}
     <details class="how"${innerWidth > 760 ? ' open' : ''}><summary><h3>${t('howItWorks')}</h3></summary><ul>
       ${t('how', { max: MAX_ROUND }).map(x => `<li>${x}</li>`).join('')}
     </ul>
@@ -3831,12 +3916,12 @@ function tauntHTML(target) {
     <div class="speech"><b>${esc(b.name)}</b><p>${near ? t('soClose') : ''}${esc(list[ui.tauntI] || list[0])}</p><button class="ghost small" data-act="taunt">${t('anotherOne')}</button></div></div>`;
 }
 function endHTML(won) {
-  const target = targetOf(S, Math.min(S.round, MAX_ROUND), Math.min(S.stage || 0, BOSS_STAGE));
+  const target = targetOf(S), short = marketAt(S.round).short;
   return `<div class="center-col"><div class="sheet">
-    <div class="tag">${won ? t('allDone', { n: MAX_ROUND }) : t('marketNofM', { n: S.round, max: MAX_ROUND, lvl: LEVELS[S.stage || 0].name })}</div>
-    <h2>${won ? t('pomYours') : ui.lostTo === 'rival' && R ? esc(t('rivalFirst', { name: R.name, short: MARKETS[Math.min(S.round, MAX_ROUND) - 1].short })) : t('handsRanOut', { short: MARKETS[Math.min(S.round, MAX_ROUND) - 1].short })}</h2>
+    <div class="tag">${won ? t('allDone', { n: MAX_ROUND }) : roundLabel()}</div>
+    <h2>${won ? t('pomYours') : ui.lostTo === 'rival' && R ? esc(t('rivalFirst', { name: R.name, short })) : t('handsRanOut', { short })}</h2>
     ${won && R ? `<p class="round-sub" style="margin:-6px 0 0">${esc(t('beatEvery', { name: R.name }))}</p>` : ''}
-    ${routeHTML(won ? MAX_ROUND + 1 : S.round, !won)}
+    ${routeHTML(won ? null : S.round, !won)}
     ${won ? '' : tauntHTML(target)}
     <div class="lines">
       ${won ? '' : `<div><span>${t('sales')}</span><span>${S.score} / ${target}</span></div>`}
@@ -3845,7 +3930,11 @@ function endHTML(won) {
       <div><span>${t('guidesWith')}</span><span>${S.wantok.length}</span></div>
     </div>
     ${S.wantok.length ? `<div class="slots" style="flex-wrap:wrap">${S.wantok.map(id => wantokHTML(id)).join('')}</div>` : ''}
-    <button class="btn play" data-act="start">${won ? t('playAgain') : t('tryAgain')}</button>
+    ${won ? `<div class="endless-choice">
+      <p>${t('endlessNote', { x: ENDLESS_GROWTH })}</p>
+      <button class="btn go" data-act="endless">∞ ${t('continueEndless')}</button>
+      <button class="btn small ghost" data-act="restart">${t('finishGame')}</button>
+    </div>` : `<button class="btn play" data-act="start">${t('tryAgain')}</button>`}
   </div></div>`;
 }
 
@@ -3876,6 +3965,7 @@ function render() {
   else body = endHTML(true);
   $('#app').innerHTML = headerHTML() + body;
   $('#layer').innerHTML = overlayHTML() + (ui.toast ? `<div class="toast" role="status">${tuskify(esc(ui.toast))}</div>` : '');
+  $('#app').inert = ui.overlay === 'mark';
 }
 // tap a Chief and they mutter at you; every third time you hear the whole market around them
 function chiefTalks(who, id) {
@@ -3905,7 +3995,7 @@ function startGame() {
     setTimeout(() => { if (ui.screen === 'play' && !ui.busy) say(t('tipTable')); }, 2600); } } catch (e) {}
 }
 function announceBoss() {
-  const b = S.twist, m = MARKETS[S.round - 1];
+  const b = S.twist, m = marketAt(S.round);
   if (b) setTimeout(() => say(t('bossRound', { name: b.name, says: b.says })), 500);
   else if (!S.stage) setTimeout(() => say(t('bossLater', { market: m.name, name: curBoss().name })), 500);
 }
@@ -3974,9 +4064,19 @@ async function doPlay() {
     if (R) ui.rivalBought = rivalBetween(R);       // your cousin gets paid and shops too
     if (S.stage === BOSS_STAGE) saveBest(S.round);
     if (isLastRound(S)) ui.screen = 'won';
-    else { S.payout = roundPayout(S); ui.screen = 'payout'; runSlot(); }
+    else beginPayout();
   } else { ui.screen = 'lost'; ui.tauntI = null; pickTaunt(); saveBest(S.round - 1); setTimeout(() => sfx.laugh(), 900); }
   render();
+}
+
+function beginPayout() {
+  S.payout = roundPayout(S); ui.screen = 'payout'; runSlot();
+}
+function advanceRound() {
+  nextRound(S);
+  // Campaign records count markets cleared; Endless records the highest market entered.
+  if (!S.stage && S.round > MAX_ROUND) saveBest(S.round);
+  rivalSync(); ui.screen = 'play'; ui.picked = null; render(); announceBoss();
 }
 
 document.addEventListener('click', e => {
@@ -4008,8 +4108,21 @@ document.addEventListener('click', e => {
   if (act === 'taunt') { pickTaunt(); sfx.laugh(); return render(); }
   if (act === 'sound') { sfx.toggle(); el.innerHTML = IC(sfx.on ? 'sound' : 'mute'); el.title = sfx.on ? t('soundOn') : t('soundOff'); el.setAttribute('aria-pressed', sfx.on); return; }
   if (act === 'closeov') { ui.overlay = null; return render(); }
-  if (act === 'markpick') { const it = S.shop && S.shop[ui.markI], id = +el.dataset.id; if (it && buy(S, it, id)) { ui.overlay = null; sfx.clunk && sfx.clunk(1); say(t('markDone', { mark: MARKS[it.mod].name, card: cardName(cardById(id)) })); } return; }
   if (!S || ui.busy) return;
+  if (ui.overlay === 'mark') {
+    const it = S.shop[ui.markI];
+    if (act === 'markpick') {
+      const id = +el.dataset.id, index = ui.markIds.indexOf(id);
+      if (index >= 0) ui.markIds.splice(index, 1);
+      else if (ui.markIds.length < MARK_LIMIT) ui.markIds.push(id);
+      $('#layer').innerHTML = markPickHTML();
+      $(`.markpick [data-id="${id}"]`)?.focus({ preventScroll: true });
+    } else if (act === 'markconfirm' && buy(S, it, ui.markIds)) {
+      ui.overlay = null; sfx.clunk && sfx.clunk(1);
+      say(t('markDone', { mark: MARKS[it.mod].name, n: ui.markIds.length }));
+    }
+    return;
+  }
   if (act === 'sort') { S.sort = el.dataset.by; sortHand(S); return render(); }
   if (act === 'sortnext') { if (ui.busy || ui.screen !== 'play') return; S.sort = S.sort === 'suit' ? 'rank' : 'suit'; sortHand(S); sfx.unlock(); return render(); }
   if (act === 'play') return tablePlay();
@@ -4019,6 +4132,7 @@ document.addEventListener('click', e => {
   if (act === 'rchief') { const w = WANTOK[el.dataset.id]; chiefTalks(R, el.dataset.id); return say(t('rchief', { who: R ? t('rivalOwner', { name: R.name }) : '', bubu: bubuName(R, el.dataset.id), text: w.text })); }
   if (act === 'stallinfo') { const l = LEVELS[S.stage || 0]; return say(t('stallInfo', { lvl: l.name, en: l.en })); }
   if (act === 'bossinfo') { const b = curBoss(); return say(t('bossInfo', { later: S.twist ? '' : t('laterToday'), name: b.name, text: b.text })); }
+  if (act === 'endless' && ui.screen === 'won' && isLastRound(S)) { beginPayout(); return render(); }
   if (act === 'slotskip') return finishSlot();
   if (act === 'market') { S.kina += S.payout.total; S.shop = genShop(S); ui.rerolls = 0; ui.screen = 'shop'; ui.picked = null; return render(); }
   if (act === 'buy') { const it = S.shop[+el.dataset.i]; if (!it || it.sold) return;
@@ -4027,14 +4141,19 @@ document.addEventListener('click', e => {
       say(full ? t('needFull') : pocket ? t('needPocket') : t('needTusks', { n: it.cost - S.kina }));
       return shake(`.item[data-i="${el.dataset.i}"]`);
     }
-    if (it.kind === 'mark') { ui.overlay = 'mark'; ui.markI = +el.dataset.i; return render(); }
+    if (it.kind === 'mark') {
+      ui.overlay = 'mark'; ui.markI = +el.dataset.i; ui.markIds = [];
+      render(); $('.markpick .card')?.focus({ preventScroll: true }); return;
+    }
     if (buy(S, it)) { say(it.kind === 'wantok' ? t('joins', { name: WANTOK[it.id].name }) : it.kind === 'food' ? t('inPocket', { name: KAIKAI[it.id].name }) : it.kind === 'stori' ? t('nowLevel', { hand: HANDS[it.type].name, n: S.levels[it.type] }) : t('circleGrown')); } return; }
   if (act === 'reroll') { const cost = 3 + ui.rerolls; if (S.kina >= cost) { S.kina -= cost; ui.rerolls++; S.shop = genShop(S); render(); } else { say(t('stockCosts', { n: cost })); shake('.scard.reroll'); } return; }
   if (act === 'sellfood') { if (ui.screen !== 'shop') return; const r = sellFood(S, +el.dataset.i); if (r) { sfx.clunk(1); say(t('soldFood', { name: KAIKAI[r.f].name, n: r.n })); } return; }
   if (act === 'eat') { if (ui.screen !== 'play') return; const f = eatFood(S, +el.dataset.i); if (f) { sfx.eat(); say(t('foodSays', { name: KAIKAI[f].name, text: KAIKAI[f].text })); } return; }
-  if (act === 'choose') { const ev = ui.event; if (!ev || !applyChoice(S, R, ev, +el.dataset.i)) return; ui.event = null; sfx.clunk(2); nextRound(S); rivalSync(); ui.screen = 'play'; ui.picked = null; render(); return announceBoss(); }
-  if (act === 'next' && S.stage === BOSS_STAGE && !isLastRound(S)) { ui.event = pickEvent(); ui.screen = 'pmv'; sfx.lever(); return render(); }
-  if (act === 'next') { nextRound(S); rivalSync(); ui.screen = 'play'; ui.picked = null; render(); return announceBoss(); }
+  if (act === 'choose') { const ev = ui.event; if (!ev || !applyChoice(S, R, ev, +el.dataset.i)) return; ui.event = null; sfx.clunk(2); return advanceRound(); }
+  if (act === 'next' && ui.screen === 'shop') {
+    if (S.stage !== BOSS_STAGE) return advanceRound();
+    ui.event = pickEvent(); ui.screen = 'pmv'; sfx.lever(); return render();
+  }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.overlay) { ui.overlay = null; render(); } });
 document.addEventListener('keydown', e => {

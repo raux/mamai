@@ -1,5 +1,7 @@
 /* Balance check: a bot plays whole runs, alone or racing the rival cousin, turn by turn.
-   node sim.js [games]        T='[...]' overrides the market targets. */
+   node sim.js [games]        T='[...]' overrides the market targets.
+   MARK_LIMIT=3 lets the player buy the largest affordable bundle; default 1 for comparison.
+   THROUGH=16 continues campaign wins into Endless, stopping after market 16. */
 const L = require('../src/logic.js');
 if (process.env.T) L.TARGETS.splice(0, 99, ...JSON.parse(process.env.T));
 if (process.env.EFF) { const [e, h] = JSON.parse(process.env.EFF); L.RIVAL_MODES.easy.eff = e; L.RIVAL_MODES.hard.eff = h; }   // e.g. EFF='[[0.2,0.5],[0.35,0.75]]'
@@ -16,15 +18,17 @@ function playRound(S, R, care) {
   }
 }
 
+const through = Number(process.env.THROUGH || L.TARGETS.length);
+if (!Number.isSafeInteger(through) || through < L.TARGETS.length) throw Error('Invalid THROUGH market');
 function runGame(care, shop, mode) {
   const S = L.newGame(), R = mode ? L.newRival(mode) : null;
-  for (S.round = 1; S.round <= L.TARGETS.length; S.round++) for (S.stage = 0; S.stage <= L.BOSS_STAGE; S.stage++) {
+  for (S.round = 1; S.round <= through; S.round++) for (S.stage = 0; S.stage <= L.BOSS_STAGE; S.stage++) {
     const out = playRound(S, R, care);
     if (out !== 'won') return { won: false, round: S.round, stage: S.stage, how: out };
     S.kina += L.roundPayout(S).total;
-    if (shop) L.botShop(S);
+    if (shop) L.botShop(S, markLimit);
     if (R) L.rivalBetween(R);
-    if (S.stage === L.BOSS_STAGE && S.round < L.TARGETS.length && EVENTS) { const ev = L.pickEvent(); L.applyChoice(S, R, ev, L.botChoose(S, ev)); }   // the PMV ride
+    if (S.stage === L.BOSS_STAGE && S.round < through && EVENTS) { const ev = L.pickEvent(); L.applyChoice(S, R, ev, L.botChoose(S, ev)); }   // the PMV ride
   }
   return { won: true };
 }
@@ -32,6 +36,8 @@ function runGame(care, shop, mode) {
 const EVENTS = process.env.NOEVENTS ? false : true;
 if (process.env.NOFOOD) for (const k of Object.keys(L.KAIKAI)) L.KAIKAI[k].cost = 999;      // nobody can afford food
 if (process.env.NOWANTOK) for (const k of Object.keys(L.REGION_OF)) delete L.REGION_OF[k];  // no regions, no bonus
+const markLimit = Number(process.env.MARK_LIMIT || 1);
+if (!Number.isInteger(markLimit) || markLimit < 1 || markLimit > L.MARK_LIMIT) throw Error('Invalid MARK_LIMIT');
 const N = +process.argv[2] || 400;
 const RUNS = [
   ['alone, never discards, no shop', 0, false, null],
@@ -49,6 +55,15 @@ for (const [label, care, shop, mode] of RUNS.filter(r => !process.env.ONLY || r[
   }
   const lost = N - wins;
   const bar = Object.keys(dist).sort((a, b) => a - b).map(k => `M${k}:${Math.round(100 * dist[k] / N)}%`).join(' ');
+  if (through > L.TARGETS.length) {
+    let reached = wins;
+    const counts = [];
+    for (let r = through; r > L.TARGETS.length; r--) {
+      reached += dist[r] || 0;
+      if (reached) counts.unshift(`M${r}:${reached}`);
+    }
+    console.log(`${label}: reached in Endless (of ${N}): ${counts.join(' ') || 'none'}`);
+  }
   console.log(`${label.padEnd(34)} win ${(100 * wins / N).toFixed(0).padStart(3)}%   losses -> ${bar}` +
     (lost ? `   at moning ${Math.round(100 * stageLoss[0] / lost)}% apinun ${Math.round(100 * stageLoss[1] / lost)}% boss ${Math.round(100 * stageLoss[2] / lost)}%` : '') +
     (mode && lost ? `   beaten by cousin ${Math.round(100 * byRival / lost)}%` : ''));

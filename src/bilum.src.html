@@ -112,6 +112,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rivalrow .rbar i { display: block; height: 100%; background: linear-gradient(90deg, #1e6b74, #8fd8e0); transition: width .6s ease; }
 .mkn { display: inline-flex; align-items: baseline; margin-right: 7px; padding: 1px 7px 0; border-radius: 8px; background: var(--ink); color: var(--ground); font-family: var(--f-big); font-size: .72em; line-height: 1.25; vertical-align: 3px; }
 .mkn small { font-size: .7em; opacity: .7; }
+.mkn.endless { background: var(--gold); color: #241604; }
+.endless-choice { display: grid; gap: 10px; text-align: center; padding-top: 10px; border-top: 1px solid var(--line); }
+.endless-choice p { margin: 0; line-height: 1.4; }
 .rgap { display: flex; align-items: center; gap: 8px; padding: 4px 9px; border-radius: 10px; font-size: 12px; font-weight: 800; border: 1px solid var(--line); background: var(--ground); }
 .rgap .gn { font-family: var(--f-big); font-weight: 400; font-size: 17px; min-width: 42px; }
 .rgap.ahead { border-color: var(--leaf); } .rgap.ahead .gn { color: var(--leaf); }
@@ -308,13 +311,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .item .tile .pricetag svg, .scard .pricetag svg, .pricetag .tk svg { width: 20px; height: 20px; }
 .item .tile .pricetag .ic, .item .tile .pricetag .fi { width: 18px; height: 18px; }
 .scard.reroll .pricetag { right: -8px; top: -10px; }
-/* picking which card gets the mark */
+/* Preview a mark on the selected cards before paying. */
 .markpick { max-width: 520px; text-align: center; justify-items: center; }
 .markpick h3 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 22px; display: inline-flex; align-items: center; gap: 8px; }
 .markpick h3 .mki { width: 30px; height: 30px; }
 .markpick .pickrow { display: flex; gap: 8px; justify-content: center; width: 100%; }
 .markpick .pickrow .card { flex: 1 1 0; max-width: 84px; cursor: pointer; }
-.markpick .pickrow .card:hover, .markpick .pickrow .card:focus-visible { transform: translateY(-6px); box-shadow: 0 0 0 3px var(--gold), 0 10px 14px -8px rgba(0,0,0,.7); }
+.markpick .pickrow .card[aria-pressed=true] { transform: translateY(-5px); box-shadow: 0 0 0 3px var(--gold), 0 10px 14px -8px rgba(0,0,0,.7); }
+.markpick .pickrow .card:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
+.markpick .pickrow .card:disabled { cursor: not-allowed; opacity: .45; transform: none; }
+.mark-prices, .mark-actions { display: flex; gap: 8px; justify-content: center; align-items: center; width: 100%; }
+.mark-prices > span { flex: 1; padding: 5px 1px; border: 1px solid var(--line); border-radius: 9px; font-weight: 800; font-size: 13px; }
+.mark-prices .current { border-color: var(--gold-text); color: var(--gold-text); background: rgba(252,209,22,.1); }
+.mark-total { font-size: 17px; font-weight: 800; }
+.mark-total small { display: block; color: var(--pink-text); }
 .markpick p { margin: 0; color: var(--muted); font-size: 14px; }
 .item.cant .pricetag { background: #4a2a2a; color: #ff9aa5; }
 .pricetag.full { background: var(--ground-3); color: var(--muted); padding: 4px 8px; gap: 3px; }
@@ -842,6 +852,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 [data-theme="light"] .slot { border-color: #cdb894; }
 [data-theme="light"] .pocket { background: rgba(80,120,60,.08); }
 [data-theme="light"] .target .big { text-shadow: none; }
+/* Longer Endless scores share the phone HUD with the hand counters. */
+#aside .target.endless { container-type: inline-size; grid-template-columns: minmax(0, 1fr); }
+#aside .target.endless .big { flex-wrap: wrap; gap: 3px; font-size: clamp(16px, 10cqw, 34px); }
+#aside .target.endless .big .goal { font-size: 1em; gap: 2px; padding: 1px 4px; }
+#aside .target.endless .big .tg { width: .85em; height: .85em; }
+#aside .target.endless .big .of { font-size: .75em; }
+@container (max-width: 149px) {
+  #aside .target.endless .big { flex-direction: column; gap: 2px; font-size: 17px; }
+  #aside .target.endless .big .of { display: none; }
+}
 [data-theme="light"] .stat .n { text-shadow: none; }
 [data-theme="light"] .chip { background: var(--ground-2); }
 [data-theme="light"] .card { border-color: rgba(60,40,20,.28); }
@@ -917,6 +937,12 @@ body:has(.tutorial[open]) { overflow: hidden; }
 .langpick button { background: var(--ground-2); border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; font-weight: 800; font-size: 14px; color: var(--muted); }
 .langpick button.on { background: var(--ink); border-color: var(--ink); color: var(--ground); }
 .langbtn { font-weight: 800; font-size: 13px; min-width: 40px; }
+@media (max-width: 405px) {
+  .bar:has(.money) { gap: 3px; }
+  .bar .ghost.icon { min-width: 32px; padding-inline: 4px; }
+  .bar .chip.money { padding-inline: 4px; }
+  .bar:has(.money) .brand { font-size: clamp(14px, 4.5vw, 18px); }
+}
 @media (max-width: 760px) { .langpick { display: none; } }   /* phones: the EN / 日 / 中 button in the top bar does the job */
 </style>
 
@@ -1168,14 +1194,20 @@ function headerHTML() {
   return `<div class="bar"><div class="brand">MAMAI<i></i></div>${rd}${btns}</div>`;
 }
 
+function roundLabel() {
+  const lvl = LEVELS[S.stage].name;
+  return S.round > MAX_ROUND ? `${t('endlessMarket', { n: S.round })} · ${lvl}` : t('marketNofM', { n: S.round, max: MAX_ROUND, lvl });
+}
 function asideHTML() {
-  const target = targetOf(S);
+  const target = targetOf(S), market = marketAt(S.round), endless = S.round > MAX_ROUND;
+  const label = endless ? t('endlessMarket', { n: S.round }) : t('marketNum', { n: S.round, max: MAX_ROUND });
+  const tip = endless ? `${label}: ${market.line}` : t('marketOf', { n: S.round, max: MAX_ROUND, line: market.line });
   const pct = Math.min(100, Math.round(100 * S.score / target));
   const tw = S.twist, boss = curBoss();
   return `
-    <div class="rhead" title="${esc(t('marketOf', { n: S.round, max: MAX_ROUND, line: MARKETS[S.round - 1].line }))}"><div class="round-name"><span class="mkn" aria-label="${esc(t('marketNum', { n: S.round, max: MAX_ROUND }))}">${S.round}<small>/${MAX_ROUND}</small></span>${MARKETS[S.round - 1].name}</div>${dayHTML()}</div>
+    <div class="rhead" title="${esc(tip)}"><div class="round-name"><span class="mkn${endless ? ' endless' : ''}" aria-label="${esc(label)}">${endless ? `∞ ${S.round}` : `${S.round}<small>/${MAX_ROUND}</small>`}</span>${market.name}</div>${dayHTML()}</div>
     ${tw ? bossHTML(tw) : stallHTML()}
-    <div class="target" title="${t('salesTarget')}"><div class="big"><span>${S.score}</span><span class="of">/</span><span class="goal">${IC('target', 'tg')}${target}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>
+    <div class="target${endless ? ' endless' : ''}" title="${t('salesTarget')}"><div class="big"><span>${S.score}</span><span class="of">/</span><span class="goal">${IC('target', 'tg')}${target}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>
     <div class="stats">
       <div class="stat hands" title="${t('handsLeftTip')}" aria-label="${t('handsLeftAria', { n: S.handsLeft })}">${IC('hand')}<div class="n">${S.handsLeft}</div></div>
       <div class="stat disc" title="${t('discLeftTip')}" aria-label="${t('discLeftAria', { n: S.discardsLeft })}">${IC('disc')}<div class="n">${S.discardsLeft}</div></div>
@@ -1266,7 +1298,7 @@ function ruleIcon(b) {
   else if (b.hands) { inner = IC('hand') + `<b>${b.hands}</b>`; }
   return `<span class="ri${strike ? ' strike' : ''}" title="${esc(b.text)}">${inner}</span>`;
 }
-const curBoss = () => MARKETS[Math.min(S.round, MAX_ROUND) - 1].boss;
+const curBoss = () => marketAt(S.round).boss;
 /* the day at one market: Moning, Apinun, then the boss */
 function dayHTML(shown) {
   const st = shown == null ? (S.stage || 0) : shown, b = curBoss();
@@ -1276,8 +1308,9 @@ function dayHTML(shown) {
     return `<li class="${cls}${i === BOSS_STAGE ? ' bosslvl' : ''}"${i === st ? ' aria-current="step"' : ''} title="${esc(l.name)} (${esc(l.en)})" aria-label="${esc(l.name)}">${label}</li>`;
   }).join('<li class="sep" aria-hidden="true"></li>')}</ol>`;
 }
-/* The PMV route: eight stops. cur = the market you are at (0 = not started, 9 = all done). */
-function routeHTML(cur, stuck, full) {
+/* Only show the current lap. 0 = not started, null = campaign victory with every stop checked. */
+function routeHTML(round, stuck, full) {
+  const cur = round === null ? MARKETS.length + 1 : round ? (round - 1) % MARKETS.length + 1 : 0;
   return `<ol class="route${full ? ' full' : ''}" aria-label="${t('marketsAria')}">${MARKETS.map((m, i) => {
     const n = i + 1, st = n < cur ? 'done' : n === cur ? (stuck ? 'stuck' : 'here') : '';
     const b = m.boss;
@@ -1362,7 +1395,7 @@ const BUS = `<svg class="bus" viewBox="0 0 160 76" aria-hidden="true"><g class="
   <g class="wheels"><circle cx="36" cy="55" r="9" fill="#1b1210"/><circle cx="36" cy="55" r="3.500" fill="#cfc6b5"/><circle cx="122" cy="55" r="9" fill="#1b1210"/><circle cx="122" cy="55" r="3.500" fill="#cfc6b5"/></g>
   <path d="M0 68h160" stroke="#3a2f28" stroke-width="3" stroke-dasharray="14 10" class="road"/></svg>`;
 function pmvHTML() {
-  const ev = ui.event, next = MARKETS[Math.min(S.round, MAX_ROUND - 1)];
+  const ev = ui.event, next = marketAt(S.round + 1);
   return `<div class="center-col"><div class="sheet pmv">
     <div class="tag">${esc(t('onPmv', { short: next.short }))}</div>
     ${BUS}
@@ -1378,12 +1411,12 @@ function pmvHTML() {
 function payoutHTML() {
   const p = S.payout;
   return `<div class="center-col"><div class="sheet">
-    <div class="tag">${t('marketNofM', { n: S.round, max: MAX_ROUND, lvl: LEVELS[S.stage].name })}</div>
+    <div class="tag">${roundLabel()}</div>
     ${S.stage === BOSS_STAGE
-      ? `<h2>${t('soldOutAt', { short: MARKETS[S.round - 1].short })}</h2>
+      ? `<h2>${t('soldOutAt', { short: marketAt(S.round).short })}</h2>
     <p class="round-sub" style="margin:-6px 0 0">${esc(t('youBeat', { name: curBoss().name, role: LANG === 'en' ? curBoss().role.toLowerCase() : curBoss().role }))}</p>
     ${routeHTML(S.round + 1)}`
-      : `<h2>${t('lvlDoneAt', { lvl: LEVELS[S.stage].name, short: MARKETS[S.round - 1].short })}</h2>
+      : `<h2>${t('lvlDoneAt', { lvl: LEVELS[S.stage].name, short: marketAt(S.round).short })}</h2>
     <p class="round-sub" style="margin:-6px 0 0">${esc(S.stage + 1 === BOSS_STAGE ? t('nextBoss', { name: curBoss().name }) : t('nextLvl', { lvl: LEVELS[S.stage + 1].name, name: curBoss().name }))}</p>
     ${dayHTML(S.stage + 1)}`}
     ${R ? rivalPayoutHTML() : ''}
@@ -1409,9 +1442,11 @@ function itemHTML(it, i) {
   const full = it.kind === 'wantok' && S.wantok.length >= S.slots, pocketFull = it.kind === 'food' && (S.food || []).length >= foodSlots(S);
   // the card itself is the Buy button; the price hangs on a tag in the corner
   const state = it.sold ? 'sold' : full || pocketFull ? 'full' : afford ? 'can' : 'cant';
-  const tagHTML = it.sold ? `<span class="pricetag sold">${IC('tick')}</span>` : (full || pocketFull) ? `<span class="pricetag full" title="${full ? t('guidesFullTip') : t('pocketFullTip')}">${IC('full')}${full ? IC('guides') : FOOD_ICON('sago')}</span>` : `<span class="pricetag">${TK(it.cost)}</span>`;
+  const maxCards = it.kind === 'mark' ? Math.min(MARK_LIMIT, it.cards.length) : 1;
+  const price = maxCards > 1 ? `${it.cost}–${markPrice(it, maxCards)}` : it.cost;
+  const tagHTML = it.sold ? `<span class="pricetag sold">${IC('tick')}</span>` : (full || pocketFull) ? `<span class="pricetag full" title="${full ? t('guidesFullTip') : t('pocketFullTip')}">${IC('full')}${full ? IC('guides') : FOOD_ICON('sago')}</span>` : `<span class="pricetag">${TK(price)}</span>`;
   const special = it.kind === 'wantok' && WANTOK[it.id].specialRare;
-  const aria = t(it.sold ? 'itemTaken' : full ? 'itemGuidesFull' : pocketFull ? 'itemPocketFull' : 'itemBuy', { name, n: it.cost }) + (special ? `, ${t('specialRare')}` : '');
+  const aria = t(it.sold ? 'itemTaken' : full ? 'itemGuidesFull' : pocketFull ? 'itemPocketFull' : 'itemBuy', { name, n: price }) + (special ? `, ${t('specialRare')}` : '');
   return `<div class="item ${state}" style="--tint:${tint}" data-act="buy" data-i="${i}" role="button" tabindex="${it.sold ? -1 : 0}" aria-label="${esc(aria)}"${it.sold ? ' aria-disabled="true"' : ''}><div class="tile">${tile}${tagHTML}</div><h4>${esc(name)}${reg}</h4>${special ? `<span class="special-rare">${esc(t('specialRare'))}</span>` : ''}${prov ? `<div class="provline">${esc(prov)}</div>` : ''}<p>${tuskify(esc(text))}${quip ? ` <em class="quip">${esc(quip)}</em>` : ''}</p></div>`;
 }
 
@@ -1423,7 +1458,7 @@ function rerollCardHTML(rr) {
 }
 function nextCardHTML() {
   let icon, label, aria;
-  if (S.stage === BOSS_STAGE) { icon = IC('bus'); label = MARKETS[S.round].short; aria = t('catchPmv', { name: MARKETS[S.round].name }); }
+  if (S.stage === BOSS_STAGE) { const next = marketAt(S.round + 1); icon = IC('bus'); label = next.short; aria = t('catchPmv', { name: next.name }); }
   else if (S.stage + 1 === BOSS_STAGE) { const b = curBoss(); icon = `<span class="nface" style="--tint:${CHIEFS[b.id].vest}">${chiefArt(b.id, b.g, '')}</span>`; label = b.name; aria = t('face', { name: b.name }); }
   else { const l = LEVELS[S.stage + 1]; icon = IC(S.stage + 1 === 1 ? 'sun' : 'rise'); label = l.name; aria = t('backFor', { lvl: l.name }); }
   return `<div class="scard go${S.stage + 1 === BOSS_STAGE ? ' boss' : ''}" data-act="next" role="button" tabindex="0" aria-label="${esc(aria)}">
@@ -1432,7 +1467,7 @@ function nextCardHTML() {
 function shopHTML() {
   const rr = 3 + ui.rerolls;
   return `<div class="center-col" style="max-width:860px"><div class="sheet">
-    <div class="market-head"><div><div class="tag">${S.stage === BOSS_STAGE ? t('afterMarket', { market: MARKETS[S.round - 1].name }) : t('afterLvl', { lvl: LEVELS[S.stage].name, short: MARKETS[S.round - 1].short })}</div><h2>${t('stoa')}</h2></div></div>
+    <div class="market-head"><div><div class="tag">${S.stage === BOSS_STAGE ? t('afterMarket', { market: marketAt(S.round).name }) : t('afterLvl', { lvl: LEVELS[S.stage].name, short: marketAt(S.round).short })}</div><h2>${t('stoa')}</h2></div></div>
     ${S.stage === BOSS_STAGE ? routeHTML(S.round + 1) : routeHTML(S.round)}
     <div class="market">${S.shop.map(itemHTML).join('')}</div>
     <div class="stoa-cards">${rerollCardHTML(rr)}${nextCardHTML()}</div>
@@ -1457,15 +1492,22 @@ function deviceKind() {
   if (/Safari\//.test(ua) && !/Chrome|Chromium|Edg\//.test(ua)) return 'mac-safari';
   return 'desktop';
 }
-/* choose which of five cards from your bilum gets the mark you are buying */
 function markPickHTML() {
   const it = S.shop && S.shop[ui.markI]; if (!it || it.sold) { ui.overlay = null; return ''; }
-  const m = MARKS[it.mod];
-  const cards = it.cards.map(id => { const c = cardById(id); return `<button class="card s${c.suit}" data-act="markpick" data-id="${id}" aria-label="${esc(t('markOn', { card: cardName(c) }))}">${cardFace(c)}</button>`; }).join('');
-  return `<div class="veil" data-act="closeov"><div class="modal sheet markpick" role="dialog" aria-label="${esc(t('markPickTitle', { name: m.name }))}" data-keep>
-    <h3>${markIcon(it.mod)}${esc(t('markPickTitle', { name: m.name }))}</h3><p>${tuskify(esc(m.text))} ${t('markPickNote', { n: it.cost })}</p>
+  const m = MARKS[it.mod], count = ui.markIds.length, cost = markPrice(it, count);
+  const offered = it.cards.filter(id => !S.mods[id]);
+  const cards = offered.map(id => {
+    const c = cardById(id), picked = ui.markIds.includes(id);
+    return `<button class="card s${c.suit}" data-act="markpick" data-id="${id}" aria-pressed="${picked}" ${!picked && count >= MARK_LIMIT ? 'disabled' : ''} aria-label="${esc(t('markOn', { card: cardName(c) }))}">${cardFace(picked ? { ...c, mod: it.mod } : c)}</button>`;
+  }).join('');
+  const prices = offered.slice(0, MARK_LIMIT).map((_, i) => `<span class="${count === i + 1 ? 'current' : ''}">${t('markCards', { n: i + 1 })} · ${TK(markPrice(it, i + 1))}</span>`).join('');
+  return `<div class="veil" data-act="closeov"><div class="modal sheet markpick" role="dialog" aria-modal="true" aria-label="${esc(t('markPickTitle', { name: m.name }))}" data-keep>
+    <h3>${markIcon(it.mod)}${esc(t('markPickTitle', { name: m.name }))}</h3><p>${tuskify(esc(m.text))} ${t('markPickNote')}</p>
+    <div class="mark-prices">${prices}</div>
     <div class="pickrow">${cards}</div>
-    <button class="btn small ghost" data-act="closeov">${t('close')}</button></div></div>`;
+    <div class="mark-total" role="status">${t('markTotal', { tk: TK(cost) })}${cost > S.kina ? `<small>${t('needTusks', { n: cost - S.kina })}</small>` : ''}</div>
+    <div class="mark-actions"><button class="btn small ghost" data-act="closeov">${t('close')}</button>
+    <button class="btn small go" data-act="markconfirm" ${canBuy(S, it, ui.markIds) ? '' : 'disabled'}>${t('markConfirm')}</button></div></div></div>`;
 }
 function appSheetHTML() {
   const k = deviceKind();
@@ -1558,7 +1600,7 @@ function titleHTML() {
     <div class="rivalpick" role="group" aria-label="${t('raceKazens')}"><span class="rf">${chiefArt('rival', 'f', '')}</span><span>${t('raceKazens')}</span>${Object.keys(RIVAL_MODES).map(m => `<button class="${ui.rivalMode === m ? 'on' : ''}" data-act="rival" data-m="${m}" aria-pressed="${ui.rivalMode === m}">${m === 'off' ? t('off') : RIVAL_MODES[m].label}</button>`).join('')}</div>
     <div class="langpick" role="group" aria-label="${t('language')}">${Object.keys(LANGS).map(l => `<button class="${LANG === l ? 'on' : ''}" data-act="setlang" data-l="${l}" lang="${LANG_TAG[l]}" aria-pressed="${LANG === l}">${LANGS[l]}</button>`).join('')}</div>
     ${getAppBtn()}
-    ${ui.best ? `<div class="chip">${t('furthest', { market: MARKETS[Math.min(ui.best, MAX_ROUND) - 1].name, n: ui.best, max: MAX_ROUND })}</div>` : ''}
+    ${ui.best ? `<div class="chip">${ui.best > MAX_ROUND ? `∞ ${t('endlessBest', { n: ui.best })}` : t('furthest', { market: marketAt(ui.best).name, n: ui.best, max: MAX_ROUND })}</div>` : ''}
     <details class="how"${innerWidth > 760 ? ' open' : ''}><summary><h3>${t('howItWorks')}</h3></summary><ul>
       ${t('how', { max: MAX_ROUND }).map(x => `<li>${x}</li>`).join('')}
     </ul>
@@ -1579,12 +1621,12 @@ function tauntHTML(target) {
     <div class="speech"><b>${esc(b.name)}</b><p>${near ? t('soClose') : ''}${esc(list[ui.tauntI] || list[0])}</p><button class="ghost small" data-act="taunt">${t('anotherOne')}</button></div></div>`;
 }
 function endHTML(won) {
-  const target = targetOf(S, Math.min(S.round, MAX_ROUND), Math.min(S.stage || 0, BOSS_STAGE));
+  const target = targetOf(S), short = marketAt(S.round).short;
   return `<div class="center-col"><div class="sheet">
-    <div class="tag">${won ? t('allDone', { n: MAX_ROUND }) : t('marketNofM', { n: S.round, max: MAX_ROUND, lvl: LEVELS[S.stage || 0].name })}</div>
-    <h2>${won ? t('pomYours') : ui.lostTo === 'rival' && R ? esc(t('rivalFirst', { name: R.name, short: MARKETS[Math.min(S.round, MAX_ROUND) - 1].short })) : t('handsRanOut', { short: MARKETS[Math.min(S.round, MAX_ROUND) - 1].short })}</h2>
+    <div class="tag">${won ? t('allDone', { n: MAX_ROUND }) : roundLabel()}</div>
+    <h2>${won ? t('pomYours') : ui.lostTo === 'rival' && R ? esc(t('rivalFirst', { name: R.name, short })) : t('handsRanOut', { short })}</h2>
     ${won && R ? `<p class="round-sub" style="margin:-6px 0 0">${esc(t('beatEvery', { name: R.name }))}</p>` : ''}
-    ${routeHTML(won ? MAX_ROUND + 1 : S.round, !won)}
+    ${routeHTML(won ? null : S.round, !won)}
     ${won ? '' : tauntHTML(target)}
     <div class="lines">
       ${won ? '' : `<div><span>${t('sales')}</span><span>${S.score} / ${target}</span></div>`}
@@ -1593,7 +1635,11 @@ function endHTML(won) {
       <div><span>${t('guidesWith')}</span><span>${S.wantok.length}</span></div>
     </div>
     ${S.wantok.length ? `<div class="slots" style="flex-wrap:wrap">${S.wantok.map(id => wantokHTML(id)).join('')}</div>` : ''}
-    <button class="btn play" data-act="start">${won ? t('playAgain') : t('tryAgain')}</button>
+    ${won ? `<div class="endless-choice">
+      <p>${t('endlessNote', { x: ENDLESS_GROWTH })}</p>
+      <button class="btn go" data-act="endless">∞ ${t('continueEndless')}</button>
+      <button class="btn small ghost" data-act="restart">${t('finishGame')}</button>
+    </div>` : `<button class="btn play" data-act="start">${t('tryAgain')}</button>`}
   </div></div>`;
 }
 
@@ -1624,6 +1670,7 @@ function render() {
   else body = endHTML(true);
   $('#app').innerHTML = headerHTML() + body;
   $('#layer').innerHTML = overlayHTML() + (ui.toast ? `<div class="toast" role="status">${tuskify(esc(ui.toast))}</div>` : '');
+  $('#app').inert = ui.overlay === 'mark';
 }
 // tap a Chief and they mutter at you; every third time you hear the whole market around them
 function chiefTalks(who, id) {
@@ -1653,7 +1700,7 @@ function startGame() {
     setTimeout(() => { if (ui.screen === 'play' && !ui.busy) say(t('tipTable')); }, 2600); } } catch (e) {}
 }
 function announceBoss() {
-  const b = S.twist, m = MARKETS[S.round - 1];
+  const b = S.twist, m = marketAt(S.round);
   if (b) setTimeout(() => say(t('bossRound', { name: b.name, says: b.says })), 500);
   else if (!S.stage) setTimeout(() => say(t('bossLater', { market: m.name, name: curBoss().name })), 500);
 }
@@ -1722,9 +1769,19 @@ async function doPlay() {
     if (R) ui.rivalBought = rivalBetween(R);       // your cousin gets paid and shops too
     if (S.stage === BOSS_STAGE) saveBest(S.round);
     if (isLastRound(S)) ui.screen = 'won';
-    else { S.payout = roundPayout(S); ui.screen = 'payout'; runSlot(); }
+    else beginPayout();
   } else { ui.screen = 'lost'; ui.tauntI = null; pickTaunt(); saveBest(S.round - 1); setTimeout(() => sfx.laugh(), 900); }
   render();
+}
+
+function beginPayout() {
+  S.payout = roundPayout(S); ui.screen = 'payout'; runSlot();
+}
+function advanceRound() {
+  nextRound(S);
+  // Campaign records count markets cleared; Endless records the highest market entered.
+  if (!S.stage && S.round > MAX_ROUND) saveBest(S.round);
+  rivalSync(); ui.screen = 'play'; ui.picked = null; render(); announceBoss();
 }
 
 document.addEventListener('click', e => {
@@ -1756,8 +1813,21 @@ document.addEventListener('click', e => {
   if (act === 'taunt') { pickTaunt(); sfx.laugh(); return render(); }
   if (act === 'sound') { sfx.toggle(); el.innerHTML = IC(sfx.on ? 'sound' : 'mute'); el.title = sfx.on ? t('soundOn') : t('soundOff'); el.setAttribute('aria-pressed', sfx.on); return; }
   if (act === 'closeov') { ui.overlay = null; return render(); }
-  if (act === 'markpick') { const it = S.shop && S.shop[ui.markI], id = +el.dataset.id; if (it && buy(S, it, id)) { ui.overlay = null; sfx.clunk && sfx.clunk(1); say(t('markDone', { mark: MARKS[it.mod].name, card: cardName(cardById(id)) })); } return; }
   if (!S || ui.busy) return;
+  if (ui.overlay === 'mark') {
+    const it = S.shop[ui.markI];
+    if (act === 'markpick') {
+      const id = +el.dataset.id, index = ui.markIds.indexOf(id);
+      if (index >= 0) ui.markIds.splice(index, 1);
+      else if (ui.markIds.length < MARK_LIMIT) ui.markIds.push(id);
+      $('#layer').innerHTML = markPickHTML();
+      $(`.markpick [data-id="${id}"]`)?.focus({ preventScroll: true });
+    } else if (act === 'markconfirm' && buy(S, it, ui.markIds)) {
+      ui.overlay = null; sfx.clunk && sfx.clunk(1);
+      say(t('markDone', { mark: MARKS[it.mod].name, n: ui.markIds.length }));
+    }
+    return;
+  }
   if (act === 'sort') { S.sort = el.dataset.by; sortHand(S); return render(); }
   if (act === 'sortnext') { if (ui.busy || ui.screen !== 'play') return; S.sort = S.sort === 'suit' ? 'rank' : 'suit'; sortHand(S); sfx.unlock(); return render(); }
   if (act === 'play') return tablePlay();
@@ -1767,6 +1837,7 @@ document.addEventListener('click', e => {
   if (act === 'rchief') { const w = WANTOK[el.dataset.id]; chiefTalks(R, el.dataset.id); return say(t('rchief', { who: R ? t('rivalOwner', { name: R.name }) : '', bubu: bubuName(R, el.dataset.id), text: w.text })); }
   if (act === 'stallinfo') { const l = LEVELS[S.stage || 0]; return say(t('stallInfo', { lvl: l.name, en: l.en })); }
   if (act === 'bossinfo') { const b = curBoss(); return say(t('bossInfo', { later: S.twist ? '' : t('laterToday'), name: b.name, text: b.text })); }
+  if (act === 'endless' && ui.screen === 'won' && isLastRound(S)) { beginPayout(); return render(); }
   if (act === 'slotskip') return finishSlot();
   if (act === 'market') { S.kina += S.payout.total; S.shop = genShop(S); ui.rerolls = 0; ui.screen = 'shop'; ui.picked = null; return render(); }
   if (act === 'buy') { const it = S.shop[+el.dataset.i]; if (!it || it.sold) return;
@@ -1775,14 +1846,19 @@ document.addEventListener('click', e => {
       say(full ? t('needFull') : pocket ? t('needPocket') : t('needTusks', { n: it.cost - S.kina }));
       return shake(`.item[data-i="${el.dataset.i}"]`);
     }
-    if (it.kind === 'mark') { ui.overlay = 'mark'; ui.markI = +el.dataset.i; return render(); }
+    if (it.kind === 'mark') {
+      ui.overlay = 'mark'; ui.markI = +el.dataset.i; ui.markIds = [];
+      render(); $('.markpick .card')?.focus({ preventScroll: true }); return;
+    }
     if (buy(S, it)) { say(it.kind === 'wantok' ? t('joins', { name: WANTOK[it.id].name }) : it.kind === 'food' ? t('inPocket', { name: KAIKAI[it.id].name }) : it.kind === 'stori' ? t('nowLevel', { hand: HANDS[it.type].name, n: S.levels[it.type] }) : t('circleGrown')); } return; }
   if (act === 'reroll') { const cost = 3 + ui.rerolls; if (S.kina >= cost) { S.kina -= cost; ui.rerolls++; S.shop = genShop(S); render(); } else { say(t('stockCosts', { n: cost })); shake('.scard.reroll'); } return; }
   if (act === 'sellfood') { if (ui.screen !== 'shop') return; const r = sellFood(S, +el.dataset.i); if (r) { sfx.clunk(1); say(t('soldFood', { name: KAIKAI[r.f].name, n: r.n })); } return; }
   if (act === 'eat') { if (ui.screen !== 'play') return; const f = eatFood(S, +el.dataset.i); if (f) { sfx.eat(); say(t('foodSays', { name: KAIKAI[f].name, text: KAIKAI[f].text })); } return; }
-  if (act === 'choose') { const ev = ui.event; if (!ev || !applyChoice(S, R, ev, +el.dataset.i)) return; ui.event = null; sfx.clunk(2); nextRound(S); rivalSync(); ui.screen = 'play'; ui.picked = null; render(); return announceBoss(); }
-  if (act === 'next' && S.stage === BOSS_STAGE && !isLastRound(S)) { ui.event = pickEvent(); ui.screen = 'pmv'; sfx.lever(); return render(); }
-  if (act === 'next') { nextRound(S); rivalSync(); ui.screen = 'play'; ui.picked = null; render(); return announceBoss(); }
+  if (act === 'choose') { const ev = ui.event; if (!ev || !applyChoice(S, R, ev, +el.dataset.i)) return; ui.event = null; sfx.clunk(2); return advanceRound(); }
+  if (act === 'next' && ui.screen === 'shop') {
+    if (S.stage !== BOSS_STAGE) return advanceRound();
+    ui.event = pickEvent(); ui.screen = 'pmv'; sfx.lever(); return render();
+  }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.overlay) { ui.overlay = null; render(); } });
 document.addEventListener('keydown', e => {

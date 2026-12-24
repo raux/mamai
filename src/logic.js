@@ -343,7 +343,16 @@ const LEVELS = [
   { id: 'bos',    name: 'Bos',    en: 'The boss', x: 2,  pay: 5 },
 ];
 const BOSS_STAGE = LEVELS.length - 1;
-const targetOf = (S, round = S.round, stage = S.stage || 0) => Math.round(TARGETS[round - 1] * LEVELS[stage].x / 10) * 10;
+const MAX_ROUND = TARGETS.length; // campaign length; round numbers keep rising in Endless
+const ENDLESS_GROWTH = 1.5;
+const marketAt = round => MARKETS[(round - 1) % MARKETS.length];
+function targetOf(S, round = S.round, stage = S.stage || 0) {
+  const factor = LEVELS[stage].x;
+  if (round <= MAX_ROUND) return Math.round(TARGETS[round - 1] * factor / 10) * 10;
+  // Scale from the original final market and round only once, after the stage multiplier.
+  const base = TARGETS[MAX_ROUND - 1] * ENDLESS_GROWTH ** (round - MAX_ROUND);
+  return Math.min(Number.MAX_VALUE, Math.round(base * factor));
+}
 /* Every market has a boss vendor with one house rule (Balatro's boss blind).
    Rule keys: debuff (a suit scores nothing), debuffFace (J, Q, K score nothing), hands, discards, handSize.
    why = the short word stamped on a card that does not score. Names and lines are to be checked. */
@@ -376,7 +385,6 @@ const BOSSES = [
 MARKETS.forEach((m, i) => { m.boss = BOSSES[i]; });
 const TWISTS = Object.fromEntries(MARKETS.map((m, i) => [i + 1, m.boss]));
 const isDebuffed = (S, c) => { const tw = S && S.twist; return !!(tw && ((tw.debuff !== undefined && c.suit === tw.debuff) || (tw.debuffFace && c.rank >= 11 && c.rank <= 13))); };
-const MAX_ROUND = TARGETS.length;
 
 function derived(S) {
   let handSize = 8, hands = 4, discards = 3;
@@ -468,7 +476,7 @@ function drawUp(S) {
   sortHand(S);
 }
 function startRound(S) {
-  S.twist = (S.stage || 0) === BOSS_STAGE ? (TWISTS[S.round] || null) : null;   // the boss rule only in the boss round
+  S.twist = (S.stage || 0) === BOSS_STAGE ? marketAt(S.round).boss : null;   // the boss rule only in the boss round
   const d = derived(S);
   S.deck = shuffle(makeDeck().map(c => (S.mods && S.mods[c.id] ? { ...c, mod: S.mods[c.id] } : c)));
   S.hand = []; S.discard = []; S.sel = new Set();
@@ -516,7 +524,8 @@ function nextRound(S) {
   else { S.round += 1; S.stage = 0; }
   startRound(S);
 }
-const isLastRound = S => S.round >= MAX_ROUND && (S.stage || 0) >= BOSS_STAGE;
+// Offer the choice to continue only at the campaign finale, never on later laps.
+const isLastRound = S => S.round === MAX_ROUND && S.stage === BOSS_STAGE;
 function roundPayout(S) {
   const base = LEVELS[S.stage || 0].pay;
   const spare = S.handsLeft * (1 + sumPassive(S, 'spareBonus'));
@@ -536,31 +545,46 @@ function genShop(S) {
   const type = HAND_ORDER[Math.floor(Math.random() * HAND_ORDER.length)];
   items.push({ kind: 'stori', type, cost: 3 });
   if (Math.random() < 0.5) { const food = FOOD_IDS[Math.floor(Math.random() * FOOD_IDS.length)]; items.push({ kind: 'food', id: food, cost: KAIKAI[food].cost }); }   // kaikai is on sale half the time
-  if (Math.random() < 0.6) { const mod = MARK_IDS[Math.floor(Math.random() * MARK_IDS.length)]; items.push({ kind: 'mark', mod, cost: MARKS[mod].cost, cards: markChoices(S) }); }   // a mark is on sale most visits
+  if (Math.random() < 0.6) {
+    const mod = MARK_IDS[Math.floor(Math.random() * MARK_IDS.length)], cards = markChoices(S);
+    if (cards.length) items.push({ kind: 'mark', mod, cost: MARKS[mod].cost, cards });
+  }
   if (S.slots < 7 && Math.random() < 0.4) items.push({ kind: 'bilum', cost: 8 });
   return items;
 }
-/* five cards from your bilum to choose from when you buy a mark: ones with no mark yet */
+/* Choose up to three unmarked cards from the offer. Each extra card costs 3, capped at 10 total. */
+const MARK_LIMIT = 3;
+function markPrice(item, count) {
+  if (count === 0) return 0;
+  if (!Number.isInteger(count) || count < 1 || count > MARK_LIMIT) return Infinity;
+  return Math.min(10, item.cost + 3 * (count - 1));
+}
 function markChoices(S, n = 5) { return shuffle(makeDeck().filter(c => !(S.mods && S.mods[c.id]))).slice(0, n).map(c => c.id); }
 const cardById = id => { const s = Math.floor(id / 20), r = id % 20; return { id, rank: r, suit: s }; };
 function sellPrice(id) { return Math.floor(WANTOK[id].cost / 2); }
 /* kaikai you are carrying can be sold back at the Stoa for half its price */
 const foodSellPrice = f => Math.max(1, Math.floor(KAIKAI[f].cost / 2));
 function sellFood(S, i) { const f = S.food && S.food[i]; if (!f) return null; S.food.splice(i, 1); const n = foodSellPrice(f); S.kina += n; return { f, n }; }
-function canBuy(S, item) {
+function canBuy(S, item, ids) {
   if (item.sold || S.kina < item.cost) return false;
   if (item.kind === 'wantok' && S.wantok.length >= S.slots) return false;
-  if (item.kind === 'mark' && !(item.cards && item.cards.length)) return false;
+  if (item.kind === 'mark') {
+    if (!MARK_IDS.includes(item.mod) || !item.cards?.length) return false;
+    const available = id => item.cards.includes(id) && !S.mods[id];
+    if (ids === undefined) return item.cards.some(available); // shop tile, before selection
+    return Array.isArray(ids) && ids.length > 0 && ids.length <= MARK_LIMIT &&
+      new Set(ids).size === ids.length && ids.every(available) && S.kina >= markPrice(item, ids.length);
+  }
   if (item.kind === 'food' && (S.food || []).length >= foodSlots(S)) return false;
   return true;
 }
-function buy(S, item, cardId) {
-  if (!canBuy(S, item)) return false;
-  if (item.kind === 'mark' && !item.cards.includes(cardId)) return false;   // a mark needs a card
-  S.kina -= item.cost;
+function buy(S, item, cardIds) {
+  const ids = Array.isArray(cardIds) ? cardIds : [cardIds];
+  if (!canBuy(S, item, ids)) return false;
+  S.kina -= item.kind === 'mark' ? markPrice(item, ids.length) : item.cost;
   item.sold = true;
   if (item.kind === 'wantok') { S.wantok.push(item.id); S.gender = S.gender || {}; S.gender[item.id] = genderOf(S, item.id); }
-  else if (item.kind === 'mark') { S.mods = S.mods || {}; S.mods[cardId] = item.mod; }
+  else if (item.kind === 'mark') { for (const id of ids) S.mods[id] = item.mod; }
   else if (item.kind === 'stori') S.levels[item.type] = (S.levels[item.type] || 1) + 1;
   else if (item.kind === 'food') { S.food = S.food || []; S.food.push(item.id); }
   else if (item.kind === 'bilum') S.slots += 1;
@@ -657,7 +681,7 @@ function botTurn(S, care = 1.15, eff = 1) {
     return { tossed, ate, played: p.played, res: p.res, out };
   }
 }
-function botShop(S) {
+function botShop(S, markLimit = 1) { // simulations may opt into bundles; rivals still buy singles
   const shop = genShop(S);
   const rank = x => x.kind === 'wantok' ? AI_CHIEFS.indexOf(x.id) / 2 : x.kind === 'stori' ? 5 + AI_STORI.indexOf(x.type) * 0.1 : x.kind === 'food' ? 15 : x.kind === 'mark' ? 18 : 20;
   const order = [...shop].sort((a, b) => rank(a) - rank(b)), bought = [];
@@ -665,7 +689,13 @@ function botShop(S) {
   for (const it of order) {
     if (it.kind === 'bilum' && S.wantok.length < S.slots) continue;
     if (it.kind === 'stori' && !['pair', 'twopair', 'three', 'flush', 'straight', 'fh', 'high'].includes(it.type)) continue;
-    if (buy(S, it, it.kind === 'mark' ? it.cards[0] : undefined)) bought.push(it);
+    let ids;
+    if (it.kind === 'mark') {
+      let count = Math.min(markLimit, MARK_LIMIT, it.cards.length);
+      while (count > 0 && markPrice(it, count) > S.kina) count--;
+      ids = it.cards.slice(0, count);
+    }
+    if (buy(S, it, ids)) bought.push(it);
   }
   return bought;
 }
@@ -688,7 +718,7 @@ function rivalStart(R, S) { R.round = S.round; R.stage = S.stage || 0; startRoun
 /* the rival's turn; out is 'won' when they reach the target first */
 function rivalTurn(R) {
   if (R.handsLeft < 1 || R.score >= targetOf(R) || !R.hand.length) return null;
-  const [e0, e1] = R.effRange, eff = e0 + (e1 - e0) * (R.round - 1) / (MAX_ROUND - 1);   // the Kazens get better market by market
+  const [e0, e1] = R.effRange, eff = e0 + (e1 - e0) * (Math.min(R.round, MAX_ROUND) - 1) / (MAX_ROUND - 1);   // keep final-market skill in Endless
   return botTurn(R, R.care, eff);
 }
 /* between rounds the rival is paid and shops too */
@@ -696,5 +726,5 @@ function rivalBetween(R) { R.kina += roundPayout(R).total; return botShop(R); }
 
 if (typeof module !== 'undefined') {
   module.exports = { evaluate, computeScore, previewScore, newGame, startRound, playHand, commitHand, discardSel,
-    roundPayout, genShop, nextRound, setLuck, foodSellPrice, sellFood, MARKS, MARK_IDS, markChoices, cardById, foodSlots, hasSuit, PROVINCE_BUBU, BUBU_POWERS, REGIONS, REGION_OF, wantokSets, wantokEffect, KAIKAI, FOOD_IDS, FOOD_SLOTS, canEat, eatFood, PMV_EVENTS, pickEvent, applyChoice, botEat, botChoose, botBest, botTurn, botShop, newRival, rivalStart, rivalTurn, rivalBetween, RIVAL_MODES, RIVALS, isLastRound, targetOf, LEVELS, BOSS_STAGE, MARKETS, BOSSES, isDebuffed, buy, canBuy, sellPrice, derived, WANTOK, WANTOK_IDS, quipFor, genderOf, rollGender, TARGETS, HANDS, HAND_ORDER, makeDeck, chipVal, TWISTS };
+    roundPayout, genShop, nextRound, setLuck, foodSellPrice, sellFood, MARKS, MARK_IDS, MARK_LIMIT, markPrice, markChoices, cardById, foodSlots, hasSuit, PROVINCE_BUBU, BUBU_POWERS, REGIONS, REGION_OF, wantokSets, wantokEffect, KAIKAI, FOOD_IDS, FOOD_SLOTS, canEat, eatFood, PMV_EVENTS, pickEvent, applyChoice, botEat, botChoose, botBest, botTurn, botShop, newRival, rivalStart, rivalTurn, rivalBetween, RIVAL_MODES, RIVALS, isLastRound, marketAt, targetOf, LEVELS, BOSS_STAGE, MARKETS, BOSSES, isDebuffed, buy, canBuy, sellPrice, derived, WANTOK, WANTOK_IDS, quipFor, genderOf, rollGender, TARGETS, HANDS, HAND_ORDER, makeDeck, chipVal, TWISTS };
 }

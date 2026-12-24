@@ -1,5 +1,5 @@
 import os; os.makedirs('shots', exist_ok=True); PREVIEW = 'file://' + os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'build', 'preview.html')   # run from the repo root
-"""Marks on cards and the 44 Bubus in the browser: buy a mark in the Stoa, pick the card, see it on the table,
+"""Marks on cards and the 44 Bubus in the browser: preview and confirm a bundle in the Stoa, see it on the table,
 play it and watch the scoring steps; held-card and twice-counting Bubus light up the right cards."""
 import asyncio, sys
 from playwright.async_api import async_playwright
@@ -13,14 +13,24 @@ async def main():
                 errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
                 await pg.goto(PREVIEW); await pg.wait_for_timeout(300)
                 await pg.click('[data-act=start]'); await pg.wait_for_timeout(2600)
-                await pg.evaluate("S.kina=30; S.payout=roundPayout(S); ui.screen='shop'; S.shop=[{kind:'mark',mod:'paia',cost:5,cards:markChoices(S)},{kind:'wantok',id:'kundu_f',cost:6,g:'f'},{kind:'wantok',id:'trikangaru_m',cost:7,g:'m'},{kind:'mark',mod:'olkala',cost:5,cards:markChoices(S)}]; render()")
+                await pg.evaluate("S.kina=30; S.payout=roundPayout(S); ui.screen='shop'; S.shop=[{kind:'mark',mod:'paia',cost:5,cards:[9,29,49,69,8]},{kind:'wantok',id:'kundu_f',cost:6,g:'f'},{kind:'wantok',id:'trikangaru_m',cost:7,g:'m'},{kind:'mark',mod:'olkala',cost:5,cards:markChoices(S)}]; render()")
                 await pg.wait_for_timeout(300); await pg.screenshot(path=f'{D}mk-{name}-{lang}-stoa.png')
                 await pg.click('.item[data-i="0"]'); await pg.wait_for_timeout(300)
                 n = await pg.locator('.markpick .card').count()
                 await pg.screenshot(path=f'{D}mk-{name}-{lang}-pick.png')
                 over = await pg.evaluate("document.documentElement.scrollHeight - innerHeight")
                 cid = await pg.evaluate("S.shop[0].cards[0]")
-                await pg.click(f'.markpick .card[data-id="{cid}"]'); await pg.wait_for_timeout(300)
+                confirm = pg.locator('[data-act=markconfirm]')
+                assert n == 5 and await confirm.is_disabled()
+                for i, total in enumerate([5, 8, 10]):
+                    await pg.locator('.markpick .card').nth(i).click()
+                    assert await pg.locator('.mark-total .tk').inner_text() == str(total)
+                assert await pg.locator('.markpick .card:disabled').count() == 2
+                assert await pg.evaluate('S.kina === 30 && !S.shop[0].sold && !Object.keys(S.mods).length')
+                await pg.locator('.markpick .card').nth(2).click()
+                assert await pg.locator('.mark-total .tk').inner_text() == '8'
+                await confirm.click(); await pg.wait_for_timeout(300)
+                assert await pg.evaluate("S.kina === 22 && S.shop[0].sold && S.mods[9] === 'paia' && S.mods[29] === 'paia' && !S.mods[49]")
                 print(name, lang, 'picker cards', n, '| overflow', over, '| painted', await pg.evaluate(f"S.mods[{cid}]"), '| tusks', await pg.evaluate("S.kina"), '| toast', await pg.evaluate("ui.toast"))
                 await pg.click('.item[data-i="1"]'); await pg.click('.item[data-i="2"]'); await pg.wait_for_timeout(200)
                 # put the marked card in hand, plus Q and K to hold
