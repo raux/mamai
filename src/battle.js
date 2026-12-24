@@ -20,7 +20,7 @@ const battle = (() => {
       if (!w) return `<span class="vacant" aria-hidden="true">${IC('guides')}</span>`;
       const lit = scoring?.steps.some(step => step.id === id || step.by === id);
       const label = esc(`${bubuName(who, id)}: ${w.text}`);
-      return `<button class="bubu${lit ? ' lit' : ''}" data-act="duelInfo" data-id="${id}" data-side="${theirs ? 'away' : 'home'}" style="--tint:${w.tint}" aria-label="${label}" title="${label}">${chiefArt(w.art, genderOf(who, id), 'art')}<span>${esc(w.name)}</span></button>`;
+      return `<button class="bubu${lit ? ' lit' : ''}" data-act="duelInfo" data-id="${id}" data-side="${theirs ? 'away' : 'home'}" style="--tint:${w.tint}" aria-label="${label}" title="${label}">${chiefArt(w.art, genderOf(who, id), 'art', theirs ? 'away' : 'home')}<span>${esc(w.name)}</span></button>`;
     }).join('');
   }
   function team(who, scoring) {
@@ -277,6 +277,7 @@ const battle = (() => {
       : `${num(res.chips)} × ${num(res.mult)} = ${num(res.total)}`);
     $('.duel .estimate').innerHTML = numbers(title,res,res);
     const owner = theirs ? R : S;
+    side.querySelector('.avatar').classList.add('celebrate');
     sfx.total(before.score + res.total >= targetOf(owner));
     await Promise.all([countUp(theirs,before.score,res),pop(side.querySelector('.totals b'),'+'+num(res.total))]);
     side.innerHTML = team(owner,res);

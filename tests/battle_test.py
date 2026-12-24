@@ -33,6 +33,14 @@ async def exchange(browser, mode, width, height, lang):
     }''', lang)
     assert await page.locator('.common button:disabled').count() == 2
     assert await page.locator('#opponent .back').count() == 6
+    if mode == 'reduce':
+        assert not await page.locator('.portrait').count()
+    else:
+        assert await page.locator('#away .avatar .blink').count() == 1
+        assert await page.evaluate('''() => {
+            const phase = seat => document.querySelector(seat + ' .avatar').style.getPropertyValue('--phase');
+            return phase('#home') !== phase('#away');
+        }''')
     assert await page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not await page.locator('.duel-actions').count()
     assert await page.is_disabled('.middle [data-act=play]')

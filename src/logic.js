@@ -301,6 +301,7 @@ const KAIKAI = {
 const FOOD_IDS = Object.keys(KAIKAI);
 function canEat(S, i) {
   const f = S.food && S.food[i]; if (!f) return false;
+  if (S.twist?.noDiscards && (f === 'kaukau' || f === 'kulau')) return false;
   if (f === 'kulau') return S.hand.length > 0 && canReplace(S, S.hand.length);
   if (f === 'mumu') return !S.feast;
   return true;
@@ -334,52 +335,58 @@ const MARKETS = [
   { name: '9-Mile Market',   short: '9-Mile',   line: 'Out on the highway. The PMVs stop here on the way into town.' },
   { name: 'Gordons Market',  short: 'Gordons',  line: 'The big one. Everybody in Moresby is here.' },
 ];
-/* Each market is a day of three rounds: Moning (morning), Apinun (afternoon), then the Bos, the boss vendor.
-   TARGETS is each market's base sales target; the rounds multiply it, like Balatro's small, big and boss blinds. */
-const TARGETS = [300, 550, 1100, 2000, 3800, 7000, 12000, 19500];
+// Moning, Apinun, Bos. Each stage has its own curve, shared by both seats.
+const TARGETS = [
+  [  300,   500,   700], // Tokarara
+  [  550,   950,  1400], // Gerehu
+  [ 1200,  1950,  2700], // Waigani
+  [ 2200,  3500,  5000], // Lareva
+  [ 4200,  6700,  9300], // Boroko
+  [ 7600, 12100, 16500], // Koki
+  [13100, 20000, 26500], // 9-Mile
+  [21000, 33000, 45000], // Gordons
+];
 const LEVELS = [
-  { id: 'moning', name: 'Moning', en: 'Morning', x: 1,   pay: 3 },
-  { id: 'apinun', name: 'Apinun', en: 'Afternoon', x: 1.5, pay: 4 },
-  { id: 'bos',    name: 'Bos',    en: 'The boss', x: 2,  pay: 5 },
+  { id: 'moning', name: 'Moning', en: 'Morning', pay: 3 },
+  { id: 'apinun', name: 'Apinun', en: 'Afternoon', pay: 4 },
+  { id: 'bos',    name: 'Bos',    en: 'The boss', pay: 5 },
 ];
 const BOSS_STAGE = LEVELS.length - 1;
 const MAX_ROUND = TARGETS.length; // campaign length; round numbers keep rising in Endless
 const ENDLESS_GROWTH = 1.5;
 const marketAt = round => MARKETS[(round - 1) % MARKETS.length];
 function targetOf(S, round = S.round, stage = S.stage || 0) {
-  const factor = LEVELS[stage].x;
-  if (round <= MAX_ROUND) return Math.round(TARGETS[round - 1] * factor / 10) * 10;
-  // Scale from the original final market and round only once, after the stage multiplier.
-  const base = TARGETS[MAX_ROUND - 1] * ENDLESS_GROWTH ** (round - MAX_ROUND);
-  return Math.min(Number.MAX_VALUE, Math.round(base * factor));
+  if (round <= MAX_ROUND) return TARGETS[round - 1][stage];
+  const base = TARGETS[MAX_ROUND - 1][stage];
+  return Math.min(Number.MAX_VALUE, Math.round(base * ENDLESS_GROWTH ** (round - MAX_ROUND)));
 }
-/* Every market has a boss vendor with one house rule (Balatro's boss blind).
-   Rule keys: debuff (a suit scores nothing), debuffFace (J, Q, K score nothing), hands, discards, handSize.
+/* Bosses can combine card debuffs with limits on plays, swaps and hand size.
+   noDiscards overrides all discard bonuses, including food.
    why = the short word stamped on a card that does not score. Names and lines are to be checked. */
 const BOSSES = [
   { id: 'bkaukau', g: 'f', name: 'Aunty Kaukau', role: 'Sweet potato seller', discards: -1,
     text: 'Haggles over every toea. One less discard.', says: 'That is my best price. That is also my worst price.',
-    taunts: ['Three hundred kina target and you brought small change?', 'Go home, eat some kaukau, try again tomorrow.', 'My grandson plays better than this, and he is four.'] },
+    taunts: ['A target that big and you brought small change?', 'Go home, eat some kaukau, try again tomorrow.', 'My grandson plays better than this, and he is four.'] },
   { id: 'bpikjoe', g: 'm', name: 'Pikman Joe', role: 'Pig seller', debuff: PIK, why: 'loose',
     text: 'His pigs got loose. Pik cards score nothing.', says: 'Has anyone seen a pig? Big one. Answers to Joe.',
     taunts: ['You lost to a man who cannot find his own pig.', 'Even my pig did better, and my pig ran away.', 'Come back when you can catch something.'] },
-  { id: 'bambrela', g: 'm', name: 'Mista Ambrela', role: 'Umbrella seller', debuff: HANTA, why: 'wet',
-    text: 'It is raining and he is the only one smiling. Hanta cards are soaked and score nothing.', says: 'Rain is my best friend.',
+  { id: 'bambrela', g: 'm', name: 'Mista Ambrela', role: 'Umbrella seller', debuff: HANTA, why: 'wet', discards: -1,
+    text: 'Rain soaks Hanta cards: no points. One fewer discard.', says: 'Rain is my best friend.',
     taunts: ['You should have bought an umbrella. And better cards.', 'Ten kina for an umbrella. You can cry under it.', 'The rain stopped. Your luck did not start.'] },
-  { id: 'baibika', g: 'f', name: 'Mama Aibika', role: 'Greens seller', debuff: GADEN, why: 'wilted',
-    text: 'Says hers are the only greens worth buying. Gaden cards score nothing.', says: 'Your greens are tired. Mine are fresh.',
+  { id: 'baibika', g: 'f', name: 'Mama Aibika', role: 'Greens seller', debuff: GADEN, why: 'wilted', discards: -2,
+    text: 'Wilted Gaden cards score nothing. Two fewer discards.', says: 'Your greens are tired. Mine are fresh.',
     taunts: ['Your hand wilted faster than my greens.', 'Fresh greens, tired player.', 'Go plant something. Maybe that will grow better.'] },
   { id: 'bolgeta', g: 'f', name: 'Mama Olgeta', role: 'Sells everything', handSize: -1,
     text: 'Her stall spills into yours. Your hand holds one card less.', says: 'Move over, I need room for the soap.',
     taunts: ['I sell everything except a winning hand. You needed one.', 'Move over, the next customer is better.', 'No refunds, no returns, no second chances. Okay, one.'] },
-  { id: 'bkapten', g: 'm', name: 'Kapten Pis', role: 'Fish boss', debuff: PIS, why: 'off',
-    text: 'Nobody sells fish at Koki but him. Pis cards score nothing.', says: 'My fish. My wharf. My rules.',
+  { id: 'bkapten', g: 'm', name: 'Kapten Pis', role: 'Fish boss', debuff: PIS, why: 'off', handSize: -1,
+    text: 'Pis cards score nothing. Hold one fewer card.', says: 'My fish. My wharf. My rules.',
     taunts: ['You came all the way to Koki and the fish beat you.', 'Throw this one back. Too small.', 'My wharf, my rules, your loss.'] },
-  { id: 'bsikon', g: 'f', name: 'Mama Sikon', role: 'Scone seller', debuffFace: true, why: 'no change',
-    text: 'Only takes small change. J, Q and K score nothing.', says: 'No big notes. Small coins only.',
+  { id: 'bsikon', g: 'f', name: 'Mama Sikon', role: 'Scone seller', debuffFace: true, why: 'no change', hands: -1,
+    text: 'J, Q and K score nothing. Play one fewer hand.', says: 'No big notes. Small coins only.',
     taunts: ['Small change, small hand, small score.', 'Here, take a scone. You look like you need it.', 'That game was half-baked.'] },
-  { id: 'bkwin', g: 'f', name: 'Kwin Bilong Gordons', role: 'Market queen', discards: -99,
-    text: 'Gordons is packed and she runs it. No discards.', says: 'Everything here goes through me.',
+  { id: 'bkwin', g: 'f', name: 'Kwin Bilong Gordons', role: 'Market queen', noDiscards: true, handSize: -1,
+    text: 'No discards or swaps. Hold one fewer card.', says: 'Everything here goes through me.',
     taunts: ['So close to the crown. Close is not a crown.', 'Gordons is too big for you, liklik.', 'Everybody in Moresby saw that. Everybody.'] },
 ];
 MARKETS.forEach((m, i) => { m.boss = BOSSES[i]; });
@@ -395,7 +402,7 @@ function derived(S) {
   }
   const tw = S.twist;
   if (tw) { hands += tw.hands || 0; discards += tw.discards || 0; handSize += tw.handSize || 0; }
-  return { handSize, hands: Math.max(1, hands), discards: Math.max(0, discards) };
+  return { handSize, hands: Math.max(1, hands), discards: tw?.noDiscards ? 0 : Math.max(0, discards) };
 }
 
 /* Score a played set. Returns every step, so the screen can tick through them. */
@@ -494,7 +501,11 @@ function startRound(S, battle = false) {
   S.deck = shuffle(makeDeck().map(c => (S.mods && S.mods[c.id] ? { ...c, mod: S.mods[c.id] } : c)));
   S.hand = []; S.discard = []; S.sel = new Set();
   S.handsLeft = d.hands; S.discardsLeft = d.discards; S.score = 0; S.last = null; S.feast = false;
-  if (S.road) { S.handsLeft = Math.max(1, S.handsLeft + (S.road.hands || 0)); S.discardsLeft = Math.max(0, S.discardsLeft + (S.road.discards || 0)); S.road = null; }
+  if (S.road) {
+    S.handsLeft = Math.max(1, S.handsLeft + (S.road.hands || 0));
+    if (!S.twist?.noDiscards) S.discardsLeft = Math.max(0, S.discardsLeft + (S.road.discards || 0));
+    S.road = null;
+  }
   S.phase = 'play';
   drawUp(S);
 }

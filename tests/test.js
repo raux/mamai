@@ -114,21 +114,21 @@ t('isDebuffed always answers true or false, never undefined', () => { const S = 
 t('three rounds per market: Moning, Apinun, then the boss', () => {
   const S = L.newGame(); L.startRound(S);
   assert.equal(S.stage, 0); assert.equal(S.twist, null); assert.equal(L.targetOf(S), 300);
-  L.nextRound(S); assert.equal(S.round, 1); assert.equal(S.stage, 1); assert.equal(S.twist, null); assert.equal(L.targetOf(S), 450);
-  L.nextRound(S); assert.equal(S.stage, 2); assert.equal(S.twist.name, 'Aunty Kaukau'); assert.equal(L.targetOf(S), 600);
+  L.nextRound(S); assert.equal(S.round, 1); assert.equal(S.stage, 1); assert.equal(S.twist, null); assert.equal(L.targetOf(S), 500);
+  L.nextRound(S); assert.equal(S.stage, 2); assert.equal(S.twist.name, 'Aunty Kaukau'); assert.equal(L.targetOf(S), 700);
   L.nextRound(S); assert.equal(S.round, 2); assert.equal(S.stage, 0); assert.equal(S.twist, null);
   assert.ok(!L.isLastRound(S)); S.round = 8; S.stage = 2; assert.ok(L.isLastRound(S));
 });
 t('Endless scales each stage from Gordons without compounding rounding errors', () => {
   const S = L.newGame();
-  for (const [i, base] of [300, 550, 1100, 2000, 3800, 7000, 12000, 19500].entries()) {
-    for (const [stage, x] of [1, 1.5, 2].entries()) assert.equal(L.targetOf(S, i + 1, stage), Math.round(base * x / 10) * 10);
-  }
-  for (const [round, ...targets] of [[9, 29250, 43875, 58500], [10, 43875, 65813, 87750],
-    [11, 65813, 98719, 131625], [12, 98719, 148078, 197438]]) {
+  for (const [round, ...targets] of [
+    [1, 300, 500, 700], [2, 550, 950, 1400], [3, 1200, 1950, 2700], [4, 2200, 3500, 5000],
+    [5, 4200, 6700, 9300], [6, 7600, 12100, 16500], [7, 13100, 20000, 26500], [8, 21000, 33000, 45000],
+    [9, 31500, 49500, 67500], [10, 47250, 74250, 101250],
+    [11, 70875, 111375, 151875], [12, 106313, 167063, 227813]]) {
     assert.deepEqual(L.LEVELS.map((_, i) => L.targetOf(S, round, i)), targets);
   }
-  assert.equal(L.targetOf(S, 17, 0), Math.round(19500 * 1.5 ** 9));
+  assert.equal(L.targetOf(S, 17, 0), Math.round(21000 * 1.5 ** 9));
 });
 t('only the campaign finale offers victory; later laps repeat all boss rules and rival targets', () => {
   const S = L.newGame(), R = L.newRival('easy');
@@ -143,7 +143,7 @@ t('only the campaign finale offers victory; later laps repeat all boss rules and
   }
 });
 t('entering Endless retains the run while dealing a fresh hand', () => {
-  const S = L.newGame(); S.round = 8; S.stage = 2; S.score = 39000;
+  const S = L.newGame(); S.round = 8; S.stage = 2; S.score = L.targetOf(S);
   S.wantok.push('kanu_m'); S.levels.pair = 4; S.kina = 22; S.mods[9] = 'paia'; S.stats.handsPlayed = 70;
   L.nextRound(S);
   assert.equal(S.score, 0); assert.equal(S.round, 9); assert.equal(S.stats.handsPlayed, 70);
@@ -306,6 +306,24 @@ t('both bots use the same pair, rotate once and preserve every private deck card
       assert.equal(new Set([...p.hand, ...p.shared].map(c => c.id)).size, p.hand.length+2);
     }
   }
+});
+t('all eight boss budgets apply to both seats and only at the boss stage', () => {
+  const budgets = [[6,4,4],[6,4,5],[6,4,4],[6,4,3],[5,4,5],[5,4,5],[6,3,5],[5,4,0]];
+  for (const [i, expected] of budgets.entries()) {
+    for (const stage of [0,1,2]) {
+      for (const p of duel(i+1,stage)) {
+        assert.deepEqual([p.hand.length,p.handsLeft,p.discardsLeft],stage === 2 ? expected : [6,4,5]);
+        assert.equal(p.shared.length,2);
+      }
+    }
+  }
+});
+t('Gordons blocks bonus discards and swaps without consuming food', () => {
+  const S = L.newGame(); S.round = 8; S.stage = 2; S.wantok = ['wev_f']; S.road = {discards:1};
+  L.startRound(S); S.food = ['kaukau','kulau'];
+  assert.equal(S.discardsLeft,0); assert.equal(S.hand.length,7);
+  assert.equal(L.eatFood(S,0),null); assert.equal(L.eatFood(S,1),null);
+  assert.deepEqual(S.food,['kaukau','kulau']);
 });
 t('passives and bosses change private capacity and discards, never the shared pair', () => {
   const [S,R] = duel(5,1); S.wantok = ['trikangaru_f']; L.nextRound(S); L.rivalStart(R,S);

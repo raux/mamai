@@ -40,20 +40,37 @@ async def main():
         assert await page.evaluate('[S.round,S.stage,R.round,R.stage,R.score,S.exchange]') == [1,1,1,1,0,1]
 
         await page.evaluate('S.round=8; S.stage=2; startRound(S,true); rivalSync(); S.score=targetOf(S)-1; render()')
+        assert await page.locator('.match .ri').count() == 2
+        assert await page.evaluate('[S,R].every(p => p.hand.length === 5 && !p.discardsLeft)')
         await click('duelCard')
+        assert await page.is_disabled('#homeBin')
         await click('play')
         await click('endless')
         await click('market')
         await page.click('[data-act=next]')
         await click('choose')
-        assert await page.evaluate('S.round === 9 && R.round === 9 && S.shared === R.shared && targetOf(R) === 29250')
+        assert await page.evaluate('S.round === 9 && R.round === 9 && S.shared === R.shared && targetOf(R) === 31500')
 
+        assert await page.evaluate("document.body.dataset.market === 'bkaukau' && document.body.dataset.stage === 'moning'")
         await click('restart')
+        assert not await page.locator('body[data-market]').count()
         await page.click('[data-act=rival][data-m=off]')
         await click('start')
         assert await page.evaluate('!R && !S.shared && S.hand.length === 8')
         assert await page.locator('#felt').count() == 1
         assert not await page.locator('.duel').count()
+        for width in (320, 390):
+            await page.set_viewport_size({'width': width, 'height': 640})
+            assert await page.evaluate('''() => {
+                const surfaces = new Set();
+                for (let round = 1; round <= 8; round++) for (let stage = 0; stage <= 2; stage++) {
+                    S.round = round; S.stage = stage; startRound(S); S.score = targetOf(S) - 1; render();
+                    surfaces.add(getComputedStyle(document.querySelector('.felt')).backgroundImage);
+                    const rect = s => document.querySelector(s).getBoundingClientRect();
+                    if (rect('.target .goal').right > rect('.stats').left) return false;
+                }
+                return surfaces.size === 24;
+            }''')
         await browser.close()
         assert not errors, errors
 

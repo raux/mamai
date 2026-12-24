@@ -1,9 +1,20 @@
 /* Balance check: a bot plays whole runs, alone or racing the rival cousin, turn by turn.
-   node sim.js [games]        T='[...]' overrides the market targets.
+   node sim.js [games]        T='[[300,500,700],...]' overrides the eight markets.
+   SEED=6705 repeats a balance run with the same random stream.
    MARK_LIMIT=3 lets the player buy the largest affordable bundle; default 1 for comparison.
    THROUGH=16 continues campaign wins into Endless, stopping after market 16. */
+if (process.env.SEED) {
+  let seed = Number(process.env.SEED);
+  if (!Number.isSafeInteger(seed)) throw Error('Invalid SEED');
+  Math.random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+}
 const L = require('../src/logic.js');
-if (process.env.T) L.TARGETS.splice(0, 99, ...JSON.parse(process.env.T));
+if (process.env.T) {
+  // Retain the old simulator's flat morning-only input for baseline comparisons.
+  const rows = JSON.parse(process.env.T).map(v => Array.isArray(v) ? v : [v, Math.round(v * 1.5 / 10) * 10, v * 2]);
+  if (rows.length !== L.TARGETS.length || rows.some(row => row.length !== 3 || !row.every(n => Number.isFinite(n) && n > 0))) throw Error('Invalid targets');
+  L.TARGETS.splice(0, rows.length, ...rows);
+}
 if (process.env.EFF) { const [e, h] = JSON.parse(process.env.EFF); L.RIVAL_MODES.easy.eff = e; L.RIVAL_MODES.hard.eff = h; }   // e.g. EFF='[[0.2,0.5],[0.35,0.75]]'
 
 // one round; the player bot moves first each turn, then the rival (if any)

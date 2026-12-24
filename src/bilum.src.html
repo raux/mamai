@@ -819,15 +819,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 [data-theme="light"] .slot { border-color: #cdb894; }
 [data-theme="light"] .pocket { background: rgba(80,120,60,.08); }
 [data-theme="light"] .target .big { text-shadow: none; }
-/* Longer Endless scores share the phone HUD with the hand counters. */
-#aside .target.endless { container-type: inline-size; grid-template-columns: minmax(0, 1fr); }
-#aside .target.endless .big { flex-wrap: wrap; gap: 3px; font-size: clamp(16px, 10cqw, 34px); }
-#aside .target.endless .big .goal { font-size: 1em; gap: 2px; padding: 1px 4px; }
-#aside .target.endless .big .tg { width: .85em; height: .85em; }
-#aside .target.endless .big .of { font-size: .75em; }
+/* Fit the score to its own column, not the viewport: counters share the phone HUD. */
+#aside .target { container-type: inline-size; grid-template-columns: minmax(0, 1fr); }
+#aside .target .big { flex-wrap: wrap; gap: 3px; font-size: clamp(16px, 15cqw, 36px); }
+#aside .target.long .big { font-size: clamp(16px, 11cqw, 32px); }
+#aside .target .big .goal { font-size: 1em; gap: 2px; padding: 1px 4px; }
+#aside .target .big .tg { width: .85em; height: .85em; }
+#aside .target .big .of { font-size: .75em; }
 @container (max-width: 149px) {
-  #aside .target.endless .big { flex-direction: column; gap: 2px; font-size: 17px; }
-  #aside .target.endless .big .of { display: none; }
+  #aside .target.long .big { flex-direction: column; gap: 2px; font-size: 17px; }
+  #aside .target.long .big .of { display: none; }
 }
 [data-theme="light"] .stat .n { text-shadow: none; }
 [data-theme="light"] .chip { background: var(--ground-2); }
@@ -1038,6 +1039,97 @@ body:has(.duel) { padding-block: 7px; }
   .duel .pocket { gap:2px; padding:1px; }.duel .pocket .food { width:26px; height:26px; }.duel .pocket .empty { display:none; }
 }
 @media(max-width:380px){.duel .counts svg { display:none; }.duel .match { font-size:14px; }.duel .scoring .estimate small { display:none; }}
+
+/* Market colours travel with the vendor across languages and Endless laps.
+   Cloth, home stall, rival stall and trim never recolour the playing cards. */
+[data-market="bkaukau"] { --cloth:#205837; --home:#14724b; --away:#91422d; --trim:#ffce63; }
+[data-market="bpikjoe"] { --cloth:#135755; --home:#007572; --away:#b44914; --trim:#ffac55; }
+[data-market="bambrela"] { --cloth:#1c395a; --home:#305888; --away:#505574; --trim:#dae7f8; }
+[data-market="baibika"] { --cloth:#673628; --home:#925526; --away:#963b26; --trim:#ffc269; }
+[data-market="bolgeta"] { --cloth:#48295f; --home:#663c92; --away:#87376c; --trim:#ffda73; }
+[data-market="bkapten"] { --cloth:#094862; --home:#066594; --away:#a14240; --trim:#ffa18a; }
+[data-market="bsikon"] { --cloth:#52202c; --home:#414350; --away:#a01137; --trim:#ff8e90; }
+[data-market="bkwin"] { --cloth:#241c25; --home:#69501c; --away:#8a1421; --trim:#ffdb60; }
+body[data-market] {
+  --lit:color-mix(in srgb,var(--cloth),#e8fff0 7%);
+  --shade:color-mix(in srgb,var(--cloth),#080711 55%);
+  --stall-depth:32%;
+  --table-surface:radial-gradient(ellipse at 45% 34%,var(--lit),var(--cloth) 53%,var(--shade));
+  background-color:color-mix(in srgb,var(--ground),var(--cloth) 42%);
+}
+body[data-stage="apinun"] {
+  --lit:color-mix(in srgb,var(--cloth),#fb9443 14%);
+  --shade:color-mix(in srgb,var(--cloth),#210b15 67%);
+  --stall-depth:44%;
+}
+body[data-stage="bos"] {
+  --lit:color-mix(in srgb,var(--cloth),var(--trim) 9%);
+  --shade:color-mix(in srgb,var(--cloth),#07050c 85%);
+  --stall-depth:59%;
+  --table-surface:radial-gradient(ellipse,var(--lit),var(--cloth) 28%,var(--shade) 83%);
+}
+[data-theme="light"] body[data-market] { background-color:color-mix(in srgb,var(--ground),var(--cloth) 10%); }
+body[data-market] :is(#aside,.sheet,.bilum,.readout) {
+  background-color:color-mix(in srgb,var(--ground-2),var(--cloth) 10%);
+  border-color:color-mix(in srgb,var(--line),var(--home) 54%);
+}
+body[data-market] :is(.duel .green,.felt) { background:var(--table-surface); }
+body[data-market] .zone:not(.live):not(.aim) { background:#0002; }
+body[data-market] :is(.duel .arena,.felt) { border-color:color-mix(in srgb,var(--trim),var(--shade) 38%); }
+body[data-market] .duel .green { border-image:repeating-linear-gradient(125deg,var(--shade) 0 3px,var(--trim) 3px 7px,var(--cloth) 7px 8px) 5; }
+.duel #away { --stall:var(--away); }
+.duel #home { --stall:var(--home); }
+.duel :is(#away,#home) { background:linear-gradient(110deg,var(--stall),color-mix(in srgb,var(--stall),#0c0714 var(--stall-depth)) 47%,var(--shade)); }
+.duel .bench.active { box-shadow:inset 0 0 20px color-mix(in srgb,var(--trim) 18%,transparent); }
+.duel .track i { background:linear-gradient(90deg,var(--team),var(--trim)); }
+body[data-market] :is(.duel .match strong,.target .goal) { color:var(--trim); }
+[data-theme="light"] body[data-market] :is(.duel .match strong,.target .goal) { color:var(--cloth); }
+body[data-market] .bar-fill { background:linear-gradient(90deg,var(--home),var(--trim)); }
+body[data-market] :is(.day .here:not(.bosslvl),.mkn:not(.endless)) { background:var(--trim); color:#21171a; border-color:var(--trim); }
+body[data-market] .scard.go:not(.boss) :is(.nic,.arr) { background:var(--home); }
+.route li[data-market] i { outline:2px solid var(--trim); outline-offset:-3px; }
+body[data-stage="bos"] :is(.duel .arena,.felt) { border-color:var(--trim); box-shadow:0 0 20px color-mix(in srgb,var(--trim) 28%,transparent),inset 0 0 30px #0006; }
+body[data-stage="bos"] .boss:not(.empty) { background:color-mix(in srgb,var(--away) 18%,transparent); border-color:var(--away); }
+.duel .match .ri { padding:2px 4px; font-size:13px; }
+.duel .match .ri .ic { width:16px; height:16px; }
+@media(max-width:420px){
+  .duel .match .ri,.boss .ri { font-size:11px; padding:2px 3px; }
+  .duel .match .ri .ic,.boss .ri .ic { width:14px; height:14px; }
+  .duel .match button { min-width:0; }
+  .duel .match .boss-icon { flex:none; }
+}
+
+/* Portraits share SVG geometry, not an animation clock. Three blinks per
+   cycle with uneven pauses. Keep the outer tile and its hit area still. */
+@media (prefers-reduced-motion:no-preference) {
+  .portrait .breath { transform-origin:24px 45px; animation:portrait-idle var(--cycle) ease-in-out var(--phase) infinite; }
+  .portrait .blink { transform-origin:24px 26px; animation:portrait-blink var(--cycle) ease-in-out var(--phase) infinite; }
+  .portrait .hat { transform-origin:24px 16px; animation:portrait-tilt var(--cycle) ease-in-out var(--phase) infinite; }
+  .portrait .brows { transform-origin:24px 21px; }
+  [data-stage="bos"] :is(.boss-icon,.boss .portrait,.taunt .portrait) .brows { transform:translateY(var(--glare)) scaleX(.97); }
+  .portrait :is(.mouth,.smile) { transform-origin:24px 35px; }
+  :is(.bubu.now,.wt.pop,.celebrate) .mouth { animation:portrait-rest .48s ease; }
+  :is(.bubu.now,.wt.pop,.celebrate) .smile { animation:portrait-smile .48s ease; }
+  :is(.bubu.now,.wt.pop,.celebrate) .brows { animation:portrait-lift .38s ease; }
+}
+@keyframes portrait-idle {
+  0%,27%,55%,82%,100% { transform:none; }
+  13%,68% { transform:scaleY(.985); }
+  40% { transform:rotate(-1.3deg) scaleY(.99); }
+  91% { transform:rotate(.8deg); }
+}
+@keyframes portrait-blink {
+  0%,21%,22.2%,53%,54.2%,92%,93.2%,100% { transform:scaleY(1); }
+  21.55%,53.55%,92.55% { transform:scaleY(.09); }
+}
+@keyframes portrait-tilt {
+  0%,17%,25%,69%,77%,100% { transform:none; }
+  20%,73% { transform:rotate(-2.8deg) translateY(-.45px); }
+  23%,75% { transform:rotate(1.1deg); }
+}
+@keyframes portrait-rest { 20%,75% { opacity:0; } }
+@keyframes portrait-smile { 20%,75% { opacity:1; transform:scaleX(1.06); } }
+@keyframes portrait-lift { 40% { transform:translateY(-1.1px); } }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1184,7 +1276,11 @@ const cardFace = c => `<span class="cr">${rankLabel(c.rank)}</span>${suitSvg(c.s
 const markBadge = (m, cls = 'mk') => `<svg class="tat" viewBox="0 0 100 140" aria-hidden="true"><use href="#tat-${m}"/></svg><svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><use href="#mk-${m}"/></svg>`;
 const markIcon = (m, cls = 'mki') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><use href="#mk-${m}"/></svg>`;
 function suitSvg(s, cls) { return `<svg class="${cls}" viewBox="0 0 32 32" aria-hidden="true"><use href="#suit-${SUITS[s].id}"/></svg>`; }
-function chiefArt(id, g, cls) { return artSvg(g === 'f' ? id + '-f' : id, cls); }
+function chiefArt(id, g, cls, seat = '') {
+  const key = g === 'f' ? id + '-f' : id;
+  if (REDUCED || cls === 'bf') return artSvg(key, cls);
+  return portraitSvg(id, key, cls, seat);
+}
 function artSvg(id, cls) { return `<svg class="${cls}" viewBox="0 0 48 48" aria-hidden="true"><use href="#w-${id}"/></svg>`; }
 const cardName = c => t('cardName', { rank: rankLabel(c.rank), suit: SUITS[c.suit].name }) + (c.mod ? ' (' + MARKS[c.mod].name + ')' : '');
 
@@ -1266,7 +1362,8 @@ function bilumHTML() {
   }
   const sets = wantokSets(S);
   const setChips = Object.keys(sets).map(r => `<span class="set" title="${esc(t('setTitle', { name: REGIONS[r].name, text: REGIONS[r].text }))}" aria-label="${esc(t('setAria', { en: REGIONS[r].en, n: sets[r] }))}">${REGION_ICON(r)}${sets[r]}</span>`).join('');
-  return `<div class="bilum"><div class="bilum-label" title="${t('guidesTitle')}" aria-label="${esc(t('guidesAria', { n: S.wantok.length, max: S.slots }))}">${IC('guides')}<span>${S.wantok.length}/${S.slots}</span>${setChips}</div><div class="trayrow"><div class="slots">${cells.join('')}</div>${pocketHTML()}</div>${infoHTML()}</div>`;
+  const scored = ui.anim && ui.anim.i === ui.anim.res.steps.length;
+  return `<div class="bilum${scored ? ' celebrate' : ''}"><div class="bilum-label" title="${t('guidesTitle')}" aria-label="${esc(t('guidesAria', { n: S.wantok.length, max: S.slots }))}">${IC('guides')}<span>${S.wantok.length}/${S.slots}</span>${setChips}</div><div class="trayrow"><div class="slots">${cells.join('')}</div>${pocketHTML()}</div>${infoHTML()}</div>`;
 }
 /* the kaikai pocket: two slots; tap food to eat it during a round */
 function pocketHTML() {
@@ -1301,7 +1398,7 @@ function asideHTML() {
   return `
     <div class="rhead" title="${esc(tip)}"><div class="round-name"><span class="mkn${endless ? ' endless' : ''}" aria-label="${esc(label)}">${endless ? `∞ ${S.round}` : `${S.round}<small>/${MAX_ROUND}</small>`}</span>${market.name}</div>${dayHTML()}</div>
     ${tw ? bossHTML(tw) : stallHTML()}
-    <div class="target${endless ? ' endless' : ''}" title="${t('salesTarget')}"><div class="big"><span>${S.score}</span><span class="of">/</span><span class="goal">${IC('target', 'tg')}${target}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>
+    <div class="target${Math.max(S.score, target) >= 1000 ? ' long' : ''}" title="${t('salesTarget')}"><div class="big"><span>${S.score}</span><span class="of">/</span><span class="goal">${IC('target', 'tg')}${target}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>
     <div class="stats">
       <div class="stat hands" title="${t('handsLeftTip')}" aria-label="${t('handsLeftAria', { n: S.handsLeft })}">${IC('hand')}<div class="n">${S.handsLeft}</div></div>
       <div class="stat disc" title="${t('discLeftTip')}" aria-label="${t('discLeftAria', { n: S.discardsLeft })}">${IC('disc')}<div class="n">${S.discardsLeft}</div></div>
@@ -1369,14 +1466,15 @@ const REGION_ICON = r => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"
 const SUIT_ICON = s => `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#suit-${SUITS[s].id}"/></svg>`;
 /* the boss rule as an icon: a struck-out suit, JQK struck out, or a discard / hand-size penalty */
 function ruleIcon(b) {
-  let inner = '', strike = false;
-  if (b.debuff !== undefined) { inner = SUIT_ICON(b.debuff); strike = true; }
-  else if (b.debuffFace) { inner = '<b class="jqk">JQK</b>'; strike = true; }
-  else if (b.discards <= -99) { inner = IC('disc'); strike = true; }
-  else if (b.discards) { inner = IC('disc') + `<b>${b.discards}</b>`; }
-  else if (b.handSize) { inner = IC('hand') + `<b>${b.handSize}</b>`; }
-  else if (b.hands) { inner = IC('hand') + `<b>${b.hands}</b>`; }
-  return `<span class="ri${strike ? ' strike' : ''}" title="${esc(b.text)}">${inner}</span>`;
+  const badge = (content, strike = false) => `<span class="ri${strike ? ' strike' : ''}" title="${esc(b.text)}">${content}</span>`;
+  let rules = '';
+  if (b.debuff !== undefined) rules += badge(SUIT_ICON(b.debuff), true);
+  if (b.debuffFace) rules += badge('<b class="jqk">JQK</b>', true);
+  if (b.noDiscards) rules += badge(IC('disc'), true);
+  if (b.discards) rules += badge(IC('disc') + `<b>${b.discards}</b>`);
+  if (b.handSize) rules += badge(IC('hand') + `<b>${b.handSize}</b>`);
+  if (b.hands) rules += badge(IC('play') + `<b>${b.hands}</b>`);
+  return rules;
 }
 const curBoss = () => marketAt(S.round).boss;
 /* the day at one market: Moning, Apinun, then the boss */
@@ -1394,7 +1492,7 @@ function routeHTML(round, stuck, full) {
   return `<ol class="route${full ? ' full' : ''}" aria-label="${t('marketsAria')}">${MARKETS.map((m, i) => {
     const n = i + 1, st = n < cur ? 'done' : n === cur ? (stuck ? 'stuck' : 'here') : '';
     const b = m.boss;
-    return `<li class="${st}"${n === cur ? ' aria-current="step"' : ''} title="${esc(m.name)}: ${esc(b.name)}"><i style="--tint:${CHIEFS[b.id].vest}">${chiefArt(b.id, b.g, '')}${n < cur ? '<b>\u2713</b>' : ''}</i><span>${m.short}</span></li>`;
+    return `<li class="${st}" data-market="${b.id}"${n === cur ? ' aria-current="step"' : ''} title="${esc(m.name)}: ${esc(b.name)}"><i style="--tint:${CHIEFS[b.id].vest}">${chiefArt(b.id, b.g, '')}${n < cur ? '<b>\u2713</b>' : ''}</i><span>${m.short}</span></li>`;
   }).join('')}</ol>`;
 }
 
@@ -1714,7 +1812,7 @@ function endHTML(won) {
       <div><span>${t('biggestHand')}</span><span>${S.stats.bestHand}</span></div>
       <div><span>${t('guidesWith')}</span><span>${S.wantok.length}</span></div>
     </div>
-    ${S.wantok.length ? `<div class="slots" style="flex-wrap:wrap">${S.wantok.map(id => wantokHTML(id)).join('')}</div>` : ''}
+    ${S.wantok.length ? `<div class="slots${won ? ' celebrate' : ''}" style="flex-wrap:wrap">${S.wantok.map(id => wantokHTML(id)).join('')}</div>` : ''}
     ${won ? `<div class="endless-choice">
       <p>${t('endlessNote', { x: ENDLESS_GROWTH })}</p>
       <button class="btn go" data-act="endless">∞ ${t('continueEndless')}</button>
@@ -1742,6 +1840,9 @@ function render() {
   const scr = ui.screen;
   let body;
   if (scr === 'play' && R && ui.busy) return; // the exchange owns the DOM until it settles
+  const theme = document.body.dataset;
+  if (scr === 'title') { delete theme.market; delete theme.stage; }
+  else { theme.market = curBoss().id; theme.stage = LEVELS[S.stage].id; }
   $('#app').inert = ui.overlay === 'duelInfo' || ui.overlay === 'mark';
   if (scr === 'play') { renderPlay(); $('#layer').innerHTML = overlayHTML() + (ui.toast ? `<div class="toast" role="status">${tuskify(esc(ui.toast))}</div>` : ''); return; }
   ui.boardBuilt = false;

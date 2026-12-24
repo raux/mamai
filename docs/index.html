@@ -925,15 +925,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 [data-theme="light"] .slot { border-color: #cdb894; }
 [data-theme="light"] .pocket { background: rgba(80,120,60,.08); }
 [data-theme="light"] .target .big { text-shadow: none; }
-/* Longer Endless scores share the phone HUD with the hand counters. */
-#aside .target.endless { container-type: inline-size; grid-template-columns: minmax(0, 1fr); }
-#aside .target.endless .big { flex-wrap: wrap; gap: 3px; font-size: clamp(16px, 10cqw, 34px); }
-#aside .target.endless .big .goal { font-size: 1em; gap: 2px; padding: 1px 4px; }
-#aside .target.endless .big .tg { width: .85em; height: .85em; }
-#aside .target.endless .big .of { font-size: .75em; }
+/* Fit the score to its own column, not the viewport: counters share the phone HUD. */
+#aside .target { container-type: inline-size; grid-template-columns: minmax(0, 1fr); }
+#aside .target .big { flex-wrap: wrap; gap: 3px; font-size: clamp(16px, 15cqw, 36px); }
+#aside .target.long .big { font-size: clamp(16px, 11cqw, 32px); }
+#aside .target .big .goal { font-size: 1em; gap: 2px; padding: 1px 4px; }
+#aside .target .big .tg { width: .85em; height: .85em; }
+#aside .target .big .of { font-size: .75em; }
 @container (max-width: 149px) {
-  #aside .target.endless .big { flex-direction: column; gap: 2px; font-size: 17px; }
-  #aside .target.endless .big .of { display: none; }
+  #aside .target.long .big { flex-direction: column; gap: 2px; font-size: 17px; }
+  #aside .target.long .big .of { display: none; }
 }
 [data-theme="light"] .stat .n { text-shadow: none; }
 [data-theme="light"] .chip { background: var(--ground-2); }
@@ -1144,6 +1145,97 @@ body:has(.duel) { padding-block: 7px; }
   .duel .pocket { gap:2px; padding:1px; }.duel .pocket .food { width:26px; height:26px; }.duel .pocket .empty { display:none; }
 }
 @media(max-width:380px){.duel .counts svg { display:none; }.duel .match { font-size:14px; }.duel .scoring .estimate small { display:none; }}
+
+/* Market colours travel with the vendor across languages and Endless laps.
+   Cloth, home stall, rival stall and trim never recolour the playing cards. */
+[data-market="bkaukau"] { --cloth:#205837; --home:#14724b; --away:#91422d; --trim:#ffce63; }
+[data-market="bpikjoe"] { --cloth:#135755; --home:#007572; --away:#b44914; --trim:#ffac55; }
+[data-market="bambrela"] { --cloth:#1c395a; --home:#305888; --away:#505574; --trim:#dae7f8; }
+[data-market="baibika"] { --cloth:#673628; --home:#925526; --away:#963b26; --trim:#ffc269; }
+[data-market="bolgeta"] { --cloth:#48295f; --home:#663c92; --away:#87376c; --trim:#ffda73; }
+[data-market="bkapten"] { --cloth:#094862; --home:#066594; --away:#a14240; --trim:#ffa18a; }
+[data-market="bsikon"] { --cloth:#52202c; --home:#414350; --away:#a01137; --trim:#ff8e90; }
+[data-market="bkwin"] { --cloth:#241c25; --home:#69501c; --away:#8a1421; --trim:#ffdb60; }
+body[data-market] {
+  --lit:color-mix(in srgb,var(--cloth),#e8fff0 7%);
+  --shade:color-mix(in srgb,var(--cloth),#080711 55%);
+  --stall-depth:32%;
+  --table-surface:radial-gradient(ellipse at 45% 34%,var(--lit),var(--cloth) 53%,var(--shade));
+  background-color:color-mix(in srgb,var(--ground),var(--cloth) 42%);
+}
+body[data-stage="apinun"] {
+  --lit:color-mix(in srgb,var(--cloth),#fb9443 14%);
+  --shade:color-mix(in srgb,var(--cloth),#210b15 67%);
+  --stall-depth:44%;
+}
+body[data-stage="bos"] {
+  --lit:color-mix(in srgb,var(--cloth),var(--trim) 9%);
+  --shade:color-mix(in srgb,var(--cloth),#07050c 85%);
+  --stall-depth:59%;
+  --table-surface:radial-gradient(ellipse,var(--lit),var(--cloth) 28%,var(--shade) 83%);
+}
+[data-theme="light"] body[data-market] { background-color:color-mix(in srgb,var(--ground),var(--cloth) 10%); }
+body[data-market] :is(#aside,.sheet,.bilum,.readout) {
+  background-color:color-mix(in srgb,var(--ground-2),var(--cloth) 10%);
+  border-color:color-mix(in srgb,var(--line),var(--home) 54%);
+}
+body[data-market] :is(.duel .green,.felt) { background:var(--table-surface); }
+body[data-market] .zone:not(.live):not(.aim) { background:#0002; }
+body[data-market] :is(.duel .arena,.felt) { border-color:color-mix(in srgb,var(--trim),var(--shade) 38%); }
+body[data-market] .duel .green { border-image:repeating-linear-gradient(125deg,var(--shade) 0 3px,var(--trim) 3px 7px,var(--cloth) 7px 8px) 5; }
+.duel #away { --stall:var(--away); }
+.duel #home { --stall:var(--home); }
+.duel :is(#away,#home) { background:linear-gradient(110deg,var(--stall),color-mix(in srgb,var(--stall),#0c0714 var(--stall-depth)) 47%,var(--shade)); }
+.duel .bench.active { box-shadow:inset 0 0 20px color-mix(in srgb,var(--trim) 18%,transparent); }
+.duel .track i { background:linear-gradient(90deg,var(--team),var(--trim)); }
+body[data-market] :is(.duel .match strong,.target .goal) { color:var(--trim); }
+[data-theme="light"] body[data-market] :is(.duel .match strong,.target .goal) { color:var(--cloth); }
+body[data-market] .bar-fill { background:linear-gradient(90deg,var(--home),var(--trim)); }
+body[data-market] :is(.day .here:not(.bosslvl),.mkn:not(.endless)) { background:var(--trim); color:#21171a; border-color:var(--trim); }
+body[data-market] .scard.go:not(.boss) :is(.nic,.arr) { background:var(--home); }
+.route li[data-market] i { outline:2px solid var(--trim); outline-offset:-3px; }
+body[data-stage="bos"] :is(.duel .arena,.felt) { border-color:var(--trim); box-shadow:0 0 20px color-mix(in srgb,var(--trim) 28%,transparent),inset 0 0 30px #0006; }
+body[data-stage="bos"] .boss:not(.empty) { background:color-mix(in srgb,var(--away) 18%,transparent); border-color:var(--away); }
+.duel .match .ri { padding:2px 4px; font-size:13px; }
+.duel .match .ri .ic { width:16px; height:16px; }
+@media(max-width:420px){
+  .duel .match .ri,.boss .ri { font-size:11px; padding:2px 3px; }
+  .duel .match .ri .ic,.boss .ri .ic { width:14px; height:14px; }
+  .duel .match button { min-width:0; }
+  .duel .match .boss-icon { flex:none; }
+}
+
+/* Portraits share SVG geometry, not an animation clock. Three blinks per
+   cycle with uneven pauses. Keep the outer tile and its hit area still. */
+@media (prefers-reduced-motion:no-preference) {
+  .portrait .breath { transform-origin:24px 45px; animation:portrait-idle var(--cycle) ease-in-out var(--phase) infinite; }
+  .portrait .blink { transform-origin:24px 26px; animation:portrait-blink var(--cycle) ease-in-out var(--phase) infinite; }
+  .portrait .hat { transform-origin:24px 16px; animation:portrait-tilt var(--cycle) ease-in-out var(--phase) infinite; }
+  .portrait .brows { transform-origin:24px 21px; }
+  [data-stage="bos"] :is(.boss-icon,.boss .portrait,.taunt .portrait) .brows { transform:translateY(var(--glare)) scaleX(.97); }
+  .portrait :is(.mouth,.smile) { transform-origin:24px 35px; }
+  :is(.bubu.now,.wt.pop,.celebrate) .mouth { animation:portrait-rest .48s ease; }
+  :is(.bubu.now,.wt.pop,.celebrate) .smile { animation:portrait-smile .48s ease; }
+  :is(.bubu.now,.wt.pop,.celebrate) .brows { animation:portrait-lift .38s ease; }
+}
+@keyframes portrait-idle {
+  0%,27%,55%,82%,100% { transform:none; }
+  13%,68% { transform:scaleY(.985); }
+  40% { transform:rotate(-1.3deg) scaleY(.99); }
+  91% { transform:rotate(.8deg); }
+}
+@keyframes portrait-blink {
+  0%,21%,22.2%,53%,54.2%,92%,93.2%,100% { transform:scaleY(1); }
+  21.55%,53.55%,92.55% { transform:scaleY(.09); }
+}
+@keyframes portrait-tilt {
+  0%,17%,25%,69%,77%,100% { transform:none; }
+  20%,73% { transform:rotate(-2.8deg) translateY(-.45px); }
+  23%,75% { transform:rotate(1.1deg); }
+}
+@keyframes portrait-rest { 20%,75% { opacity:0; } }
+@keyframes portrait-smile { 20%,75% { opacity:1; transform:scaleX(1.06); } }
+@keyframes portrait-lift { 40% { transform:translateY(-1.1px); } }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1521,6 +1613,7 @@ const KAIKAI = {
 const FOOD_IDS = Object.keys(KAIKAI);
 function canEat(S, i) {
   const f = S.food && S.food[i]; if (!f) return false;
+  if (S.twist?.noDiscards && (f === 'kaukau' || f === 'kulau')) return false;
   if (f === 'kulau') return S.hand.length > 0 && canReplace(S, S.hand.length);
   if (f === 'mumu') return !S.feast;
   return true;
@@ -1554,52 +1647,58 @@ const MARKETS = [
   { name: '9-Mile Market',   short: '9-Mile',   line: 'Out on the highway. The PMVs stop here on the way into town.' },
   { name: 'Gordons Market',  short: 'Gordons',  line: 'The big one. Everybody in Moresby is here.' },
 ];
-/* Each market is a day of three rounds: Moning (morning), Apinun (afternoon), then the Bos, the boss vendor.
-   TARGETS is each market's base sales target; the rounds multiply it, like Balatro's small, big and boss blinds. */
-const TARGETS = [300, 550, 1100, 2000, 3800, 7000, 12000, 19500];
+// Moning, Apinun, Bos. Each stage has its own curve, shared by both seats.
+const TARGETS = [
+  [  300,   500,   700], // Tokarara
+  [  550,   950,  1400], // Gerehu
+  [ 1200,  1950,  2700], // Waigani
+  [ 2200,  3500,  5000], // Lareva
+  [ 4200,  6700,  9300], // Boroko
+  [ 7600, 12100, 16500], // Koki
+  [13100, 20000, 26500], // 9-Mile
+  [21000, 33000, 45000], // Gordons
+];
 const LEVELS = [
-  { id: 'moning', name: 'Moning', en: 'Morning', x: 1,   pay: 3 },
-  { id: 'apinun', name: 'Apinun', en: 'Afternoon', x: 1.5, pay: 4 },
-  { id: 'bos',    name: 'Bos',    en: 'The boss', x: 2,  pay: 5 },
+  { id: 'moning', name: 'Moning', en: 'Morning', pay: 3 },
+  { id: 'apinun', name: 'Apinun', en: 'Afternoon', pay: 4 },
+  { id: 'bos',    name: 'Bos',    en: 'The boss', pay: 5 },
 ];
 const BOSS_STAGE = LEVELS.length - 1;
 const MAX_ROUND = TARGETS.length; // campaign length; round numbers keep rising in Endless
 const ENDLESS_GROWTH = 1.5;
 const marketAt = round => MARKETS[(round - 1) % MARKETS.length];
 function targetOf(S, round = S.round, stage = S.stage || 0) {
-  const factor = LEVELS[stage].x;
-  if (round <= MAX_ROUND) return Math.round(TARGETS[round - 1] * factor / 10) * 10;
-  // Scale from the original final market and round only once, after the stage multiplier.
-  const base = TARGETS[MAX_ROUND - 1] * ENDLESS_GROWTH ** (round - MAX_ROUND);
-  return Math.min(Number.MAX_VALUE, Math.round(base * factor));
+  if (round <= MAX_ROUND) return TARGETS[round - 1][stage];
+  const base = TARGETS[MAX_ROUND - 1][stage];
+  return Math.min(Number.MAX_VALUE, Math.round(base * ENDLESS_GROWTH ** (round - MAX_ROUND)));
 }
-/* Every market has a boss vendor with one house rule (Balatro's boss blind).
-   Rule keys: debuff (a suit scores nothing), debuffFace (J, Q, K score nothing), hands, discards, handSize.
+/* Bosses can combine card debuffs with limits on plays, swaps and hand size.
+   noDiscards overrides all discard bonuses, including food.
    why = the short word stamped on a card that does not score. Names and lines are to be checked. */
 const BOSSES = [
   { id: 'bkaukau', g: 'f', name: 'Aunty Kaukau', role: 'Sweet potato seller', discards: -1,
     text: 'Haggles over every toea. One less discard.', says: 'That is my best price. That is also my worst price.',
-    taunts: ['Three hundred kina target and you brought small change?', 'Go home, eat some kaukau, try again tomorrow.', 'My grandson plays better than this, and he is four.'] },
+    taunts: ['A target that big and you brought small change?', 'Go home, eat some kaukau, try again tomorrow.', 'My grandson plays better than this, and he is four.'] },
   { id: 'bpikjoe', g: 'm', name: 'Pikman Joe', role: 'Pig seller', debuff: PIK, why: 'loose',
     text: 'His pigs got loose. Pik cards score nothing.', says: 'Has anyone seen a pig? Big one. Answers to Joe.',
     taunts: ['You lost to a man who cannot find his own pig.', 'Even my pig did better, and my pig ran away.', 'Come back when you can catch something.'] },
-  { id: 'bambrela', g: 'm', name: 'Mista Ambrela', role: 'Umbrella seller', debuff: HANTA, why: 'wet',
-    text: 'It is raining and he is the only one smiling. Hanta cards are soaked and score nothing.', says: 'Rain is my best friend.',
+  { id: 'bambrela', g: 'm', name: 'Mista Ambrela', role: 'Umbrella seller', debuff: HANTA, why: 'wet', discards: -1,
+    text: 'Rain soaks Hanta cards: no points. One fewer discard.', says: 'Rain is my best friend.',
     taunts: ['You should have bought an umbrella. And better cards.', 'Ten kina for an umbrella. You can cry under it.', 'The rain stopped. Your luck did not start.'] },
-  { id: 'baibika', g: 'f', name: 'Mama Aibika', role: 'Greens seller', debuff: GADEN, why: 'wilted',
-    text: 'Says hers are the only greens worth buying. Gaden cards score nothing.', says: 'Your greens are tired. Mine are fresh.',
+  { id: 'baibika', g: 'f', name: 'Mama Aibika', role: 'Greens seller', debuff: GADEN, why: 'wilted', discards: -2,
+    text: 'Wilted Gaden cards score nothing. Two fewer discards.', says: 'Your greens are tired. Mine are fresh.',
     taunts: ['Your hand wilted faster than my greens.', 'Fresh greens, tired player.', 'Go plant something. Maybe that will grow better.'] },
   { id: 'bolgeta', g: 'f', name: 'Mama Olgeta', role: 'Sells everything', handSize: -1,
     text: 'Her stall spills into yours. Your hand holds one card less.', says: 'Move over, I need room for the soap.',
     taunts: ['I sell everything except a winning hand. You needed one.', 'Move over, the next customer is better.', 'No refunds, no returns, no second chances. Okay, one.'] },
-  { id: 'bkapten', g: 'm', name: 'Kapten Pis', role: 'Fish boss', debuff: PIS, why: 'off',
-    text: 'Nobody sells fish at Koki but him. Pis cards score nothing.', says: 'My fish. My wharf. My rules.',
+  { id: 'bkapten', g: 'm', name: 'Kapten Pis', role: 'Fish boss', debuff: PIS, why: 'off', handSize: -1,
+    text: 'Pis cards score nothing. Hold one fewer card.', says: 'My fish. My wharf. My rules.',
     taunts: ['You came all the way to Koki and the fish beat you.', 'Throw this one back. Too small.', 'My wharf, my rules, your loss.'] },
-  { id: 'bsikon', g: 'f', name: 'Mama Sikon', role: 'Scone seller', debuffFace: true, why: 'no change',
-    text: 'Only takes small change. J, Q and K score nothing.', says: 'No big notes. Small coins only.',
+  { id: 'bsikon', g: 'f', name: 'Mama Sikon', role: 'Scone seller', debuffFace: true, why: 'no change', hands: -1,
+    text: 'J, Q and K score nothing. Play one fewer hand.', says: 'No big notes. Small coins only.',
     taunts: ['Small change, small hand, small score.', 'Here, take a scone. You look like you need it.', 'That game was half-baked.'] },
-  { id: 'bkwin', g: 'f', name: 'Kwin Bilong Gordons', role: 'Market queen', discards: -99,
-    text: 'Gordons is packed and she runs it. No discards.', says: 'Everything here goes through me.',
+  { id: 'bkwin', g: 'f', name: 'Kwin Bilong Gordons', role: 'Market queen', noDiscards: true, handSize: -1,
+    text: 'No discards or swaps. Hold one fewer card.', says: 'Everything here goes through me.',
     taunts: ['So close to the crown. Close is not a crown.', 'Gordons is too big for you, liklik.', 'Everybody in Moresby saw that. Everybody.'] },
 ];
 MARKETS.forEach((m, i) => { m.boss = BOSSES[i]; });
@@ -1615,7 +1714,7 @@ function derived(S) {
   }
   const tw = S.twist;
   if (tw) { hands += tw.hands || 0; discards += tw.discards || 0; handSize += tw.handSize || 0; }
-  return { handSize, hands: Math.max(1, hands), discards: Math.max(0, discards) };
+  return { handSize, hands: Math.max(1, hands), discards: tw?.noDiscards ? 0 : Math.max(0, discards) };
 }
 
 /* Score a played set. Returns every step, so the screen can tick through them. */
@@ -1714,7 +1813,11 @@ function startRound(S, battle = false) {
   S.deck = shuffle(makeDeck().map(c => (S.mods && S.mods[c.id] ? { ...c, mod: S.mods[c.id] } : c)));
   S.hand = []; S.discard = []; S.sel = new Set();
   S.handsLeft = d.hands; S.discardsLeft = d.discards; S.score = 0; S.last = null; S.feast = false;
-  if (S.road) { S.handsLeft = Math.max(1, S.handsLeft + (S.road.hands || 0)); S.discardsLeft = Math.max(0, S.discardsLeft + (S.road.discards || 0)); S.road = null; }
+  if (S.road) {
+    S.handsLeft = Math.max(1, S.handsLeft + (S.road.hands || 0));
+    if (!S.twist?.noDiscards) S.discardsLeft = Math.max(0, S.discardsLeft + (S.road.discards || 0));
+    S.road = null;
+  }
   S.phase = 'play';
   drawUp(S);
 }
@@ -2021,7 +2124,7 @@ const EYES = {
   side: () => `<path d="M14.9 25.2Q18.8 21 22.6 25Q22.2 30.2 19 30.3Q15.7 30.1 14.9 25.2ZM25.4 25Q29.2 21 33.1 25.2Q32.2 30.1 29 30.3Q25.8 30.2 25.4 25Z" fill="#fff9ee"/><ellipse cx="17.9" cy="26.1" rx="1.9" ry="2.7" fill="#543122"/><ellipse cx="27.9" cy="26.1" rx="1.9" ry="2.7" fill="#543122"/><circle cx="17.9" cy="26.2" r="1.2" fill="${INK}"/><circle cx="27.9" cy="26.2" r="1.2" fill="${INK}"/><g fill="#fff"><circle cx="17.2" cy="24.9" r=".75"/><circle cx="27.2" cy="24.9" r=".75"/></g><path d="M14.8 25.2Q18.8 21 22.7 25 M25.3 25Q29.2 21 33.2 25.2" fill="none" stroke="${INK}" stroke-width="1.1" stroke-linecap="round"/>`,
   happy: () => `<path d="M15.2 27.1 Q18.8 22.2 22.5 27.1 M25.5 27.1 Q29.2 22.2 32.8 27.1" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/><path d="M16.3 28.3q2.3 1 4.6 0 M27.1 28.3q2.3 1 4.6 0" fill="none" stroke="#fff4dd" stroke-opacity=".65" stroke-width=".65" stroke-linecap="round"/>`,
   squint: () => `<path d="M15.500 26.500h7M25.500 26.500h7" stroke="${INK}" stroke-width="2.200" stroke-linecap="round"/><circle cx="19" cy="26.800" r="1" fill="${INK}"/><circle cx="29" cy="26.800" r="1" fill="${INK}"/>`,
-  jitter: () => `<ellipse cx="19" cy="26" rx="3.700" ry="4.200" fill="#fff9ee"/><ellipse cx="29" cy="26" rx="3.700" ry="4.200" fill="#fff9ee"/><ellipse cx="19" cy="26" rx="1.7" ry="2.3" fill="#543122"/><ellipse cx="29" cy="26" rx="1.7" ry="2.3" fill="#543122"/><circle cx="19" cy="26" r=".9" fill="${INK}"/><circle cx="29" cy="26" r=".9" fill="${INK}"/><g fill="#fff"><circle cx="18.3" cy="24.8" r=".65"/><circle cx="28.3" cy="24.8" r=".65"/></g><path d="M38 17.500c1.500 2 .5 3.500-.5 4-1-.5-1.500-2 .5-4z" fill="#8fd3ff"/>`,
+  jitter: () => `<ellipse cx="19" cy="26" rx="3.700" ry="4.200" fill="#fff9ee"/><ellipse cx="29" cy="26" rx="3.700" ry="4.200" fill="#fff9ee"/><ellipse cx="19" cy="26" rx="1.7" ry="2.3" fill="#543122"/><ellipse cx="29" cy="26" rx="1.7" ry="2.3" fill="#543122"/><circle cx="19" cy="26" r=".9" fill="${INK}"/><circle cx="29" cy="26" r=".9" fill="${INK}"/><g fill="#fff"><circle cx="18.3" cy="24.8" r=".65"/><circle cx="28.3" cy="24.8" r=".65"/></g>`,
   coin:   () => `<circle cx="19" cy="26" r="3.900" fill="#f2b632" stroke="#a8741a" stroke-width="1"/><circle cx="29" cy="26" r="3.900" fill="#f2b632" stroke="#a8741a" stroke-width="1"/><rect x="18.200" y="23.500" width="1.600" height="5" rx=".8" fill="#a8741a"/><rect x="28.200" y="23.500" width="1.600" height="5" rx=".8" fill="#a8741a"/>`,
   shades: () => `<path d="M13.500 23.500h21v2.200c0 3-2 4.500-4.500 4.500s-4.500-1.500-4.500-4.200h-3c0 2.700-2 4.200-4.500 4.200s-4.500-1.500-4.500-4.500z" fill="${INK}"/><path d="M16 25l3-1.200M26 25l3-1.200" stroke="#9fb6c4" stroke-width="1.200" stroke-linecap="round"/>`,
   glasses: () => `<circle cx="19" cy="26" r="4.300" fill="#fff9ee" stroke="${INK}" stroke-width="1.300"/><circle cx="29" cy="26" r="4.300" fill="#fff9ee" stroke="${INK}" stroke-width="1.300"/><path d="M23.300 25.500h1.400" stroke="${INK}" stroke-width="1.300"/><ellipse cx="19.800" cy="26" rx="1.8" ry="2.4" fill="#543122"/><ellipse cx="29.800" cy="26" rx="1.8" ry="2.4" fill="#543122"/><circle cx="19.800" cy="26" r="1.1" fill="${INK}"/><circle cx="29.800" cy="26" r="1.1" fill="${INK}"/><g fill="#fff"><circle cx="19.1" cy="24.9" r=".65"/><circle cx="29.1" cy="24.9" r=".65"/></g>`,
@@ -2203,7 +2306,10 @@ function chiefSymbol(id, g = 'm') {
   const beard = f ? '' : (idx % 2 === 0 ? `<path d="M13.500 31c.5 9 5 12.500 10.500 12.500S34 40 34.500 31c-3 5-6.500 6-10.500 6s-7.500-1-10.500-6z" fill="${HAIR}"/>` : `<path d="M16.500 40c2 2 5 3 7.500 3s5.500-1 7.500-3c-2 .8-5 1.200-7.500 1.200S18.500 40.800 16.500 40z" fill="${HAIR}"/>`);
   const stache = f ? '' : `<path d="M16.800 32.600c2.600-2.600 5.200-2.200 7.200-.6 2-1.600 4.600-2 7.200.6-2.400.1-4.600 1-7.200 1.400-2.600-.4-4.800-1.300-7.200-1.400z" fill="${HAIR}"/>`;
   const brows = f ? BROWS[c.brows]().replace(/stroke-width="3(\.2)?"/g, 'stroke-width="2"') : BROWS[c.brows]();
-  return `<symbol id="w-${id}${f ? '-f' : ''}" viewBox="0 0 48 48">${c.back}
+  const key = `w-${id}${f ? '-f' : ''}`;
+  return `<symbol id="${key}" viewBox="0 0 48 48">
+    <g id="${key}-back">${c.back}</g>
+    <g id="${key}-base">
     <path d="M3.500 48c1-6 8-9.500 20.500-9.500S43.500 42 44.500 48z" fill="${c.vest}" stroke="rgba(0,0,0,.25)" stroke-width=".8"/>
     <path d="M7 46c4-3 9-4 13-4M41 46c-4-3-9-4-13-4" fill="none" stroke="#fff" stroke-opacity=".15" stroke-width="1" stroke-linecap="round"/>
     ${f ? FEMALE.hair : ''}<rect x="19.500" y="38" width="9" height="5" rx="2" fill="${sh}"/>${shells}
@@ -2214,14 +2320,38 @@ function chiefSymbol(id, g = 'm') {
     <path d="M17 20c1.7-2.1 4.1-3.2 7-3.2s5.3 1.1 7 3.2" fill="none" stroke="#fff0d2" stroke-opacity=".22" stroke-width="1.1" stroke-linecap="round"/>${beard}
     <ellipse cx="15.5" cy="32" rx="2.5" ry="1.5" fill="#d4574a" opacity="${f ? '.32' : '.22'}"/><ellipse cx="32.5" cy="32" rx="2.5" ry="1.5" fill="#d4574a" opacity="${f ? '.32' : '.22'}"/>
     <path d="M14.4 33.7l1.3-1.1m.3 1.5 1.3-1.1m13.4 1.1 1.3-1.1m.3 1.5 1.3-1.1" stroke="#ef9b8a" stroke-width=".6" stroke-linecap="round" opacity=".8"/>
-    ${c.paint ? PAINT[c.paint]() : ''}${EYES[c.eyes]()}${f && !NOLASH.includes(c.eyes) ? FEMALE.lashes : ''}${brows}
-    <ellipse cx="24" cy="30.200" rx="2.800" ry="2.100" fill="${sh}"/><path d="M22.5 29.7q1-1.1 2.4-.7" fill="none" stroke="#fff0d2" stroke-opacity=".38" stroke-width=".7" stroke-linecap="round"/>
-    ${MOUTHS[c.mouth]()}${f ? FEMALE.lips + FEMALE.ears : stache}
-    ${c.front}${c.prop}</symbol>`;
+    ${c.paint ? PAINT[c.paint]() : ''}
+    ${c.eyes === 'jitter' ? '<path d="M38 17.500c1.500 2 .5 3.500-.5 4-1-.5-1.500-2 .5-4z" fill="#8fd3ff"/>' : ''}</g>
+    <g id="${key}-eyes">${EYES[c.eyes]()}${f && !NOLASH.includes(c.eyes) ? FEMALE.lashes : ''}</g>
+    <g id="${key}-brows">${brows}</g>
+    <g id="${key}-nose"><ellipse cx="24" cy="30.200" rx="2.800" ry="2.100" fill="${sh}"/><path d="M22.5 29.7q1-1.1 2.4-.7" fill="none" stroke="#fff0d2" stroke-opacity=".38" stroke-width=".7" stroke-linecap="round"/>
+    </g><g id="${key}-mouth">${MOUTHS[c.mouth]()}</g>
+    <g id="${key}-details">${f ? FEMALE.lips + FEMALE.ears : stache}</g>
+    <g id="${key}-front">${c.front}</g><g id="${key}-prop">${c.prop}</g></symbol>`;
+}
+// Refer to the original artwork by layer. Animating the local <use> elements
+// lets two seats display the same Bubu without blinking or reacting together.
+function portraitSvg(id, key, cls, seat) {
+  const c = CHIEFS[id];
+  let seed = 7;
+  for (const ch of `${key}:${cls}:${seat}`) seed = (Math.imul(seed, 31) + ch.charCodeAt(0)) >>> 0;
+  // A negative delay preserves the pose when a selection redraws the table.
+  const cycle = 14500 + seed % 3000;
+  const phase = ((document.timeline.currentTime || 0) + seed % 13771) % cycle;
+  const glare = Math.max(0, BOSSES.findIndex(b => b.id === id)) * .19;
+  const layer = (part, motion = part) => `<use class="${motion}" href="#w-${key}-${part}"/>`;
+  const blink = ['dot','side','jitter','happy'].includes(c.eyes);
+  return `<svg class="${cls} portrait" viewBox="0 0 48 48" aria-hidden="true" style="--cycle:${cycle}ms;--phase:-${phase}ms;--glare:${glare}px">
+    <g class="breath">${c.back ? layer('back','hat') : ''}${layer('base')}
+      ${layer('eyes',blink ? 'blink' : 'eyes')}${layer('brows')}${layer('nose')}
+      ${layer('mouth')}<use class="smile" href="#portrait-smile" opacity="0"/>${layer('details')}
+      ${c.front ? layer('front','hat') : ''}${c.prop ? layer('prop') : ''}
+    </g></svg>`;
 }
 if (typeof document !== 'undefined') {
   const defs = document.querySelector('svg defs');
-  if (defs) defs.insertAdjacentHTML('beforeend', Object.keys(CHIEFS).map(id => chiefSymbol(id, 'm') + chiefSymbol(id, 'f')).join(''));
+  if (defs) defs.insertAdjacentHTML('beforeend', `<g id="portrait-smile">${MOUTHS.grin()}</g>` +
+    Object.keys(CHIEFS).map(id => chiefSymbol(id, 'm') + chiefSymbol(id, 'f')).join(''));
 }
 
 /* ------------------------------------------------------------------
@@ -2973,7 +3103,7 @@ STR.en = {
     'Racing the <b>Kazens</b>: your cousin Kazen Kev or Kazen Kat sets up at the same markets. You take turns, one hand each. After both plays the left shared card leaves and a new one arrives on the right. If your cousin reaches the target first, you lose the round. They get tougher market by market.',
     'Buy <b>kaikai</b> (food) at the Stoa and eat it mid-round for an extra hand, an extra discard, a fresh hand, or a mumu feast that doubles your next hand. Pair Bubus from the same <b>region</b> for a Wantok bonus. Between markets, something always happens on the <b>PMV</b>.',
     'At the Stoa you can also buy a <b>mark</b> to paint onto up to 3 cards in your bilum for the rest of the run: <b>Bilas</b> +30 Chips, <b>Paia</b> +4 Mult, <b>Kina</b> earns a tusk, <b>Olkala</b> counts as every suit, <b>Laki</b> is a lucky roll. Marked cards wear a tattoo. You can also sell kaikai back at the Stoa: tap it in your pocket.',
-    'The boss round has a bigger target and the boss’s house rule. Beat all {max} bosses, ending at Gordons, to win.',
+    'Boss rounds raise the target. Some bosses block scoring cards and limit your plays or discards. Beat all {max} bosses, ending at Gordons, to win.',
   ],
   note: 'A first sketch. The four suits are the Pis (fishers), Hanta (hunters), Pik (pig keepers) and Gaden (gardeners). There are 44 Bubus: every province has a Bubu Ama (grandfather) and a Bubu Ina (grandmother), wearing that province’s icon, and each has a power of their own. Ama powers are loud (big Mult on certain hands); Ina powers are canny (Chips, cards in hand, cards that count twice, tusks and house rules). They are comic, loving caricatures of the elders who guide a family, played for laughs and with affection. The Tok Pisin names, the tone and every cultural reference are still to be checked with people from Papua New Guinea before this goes further.',
   // losing and winning
@@ -3065,7 +3195,7 @@ STR.ja = {
     '<b>いとこ（Kazen）</b>と競争：Kazen Kev か Kazen Kat が同じ市場に店を出します。1ハンドずつ交代。いとこが先に目標に届いたら、そのラウンドは負け。市場を進むほど強くなります。',
     'Stoaで<b>カイカイ</b>（食べ物）を買い、ラウンド中に食べると、ハンド+1、捨て札+1、手札の総入れ替え、次のハンドの倍率×2（ムームーのごちそう）が使えます。同じ<b>地方</b>のBubuを集めるとワントク（同郷）ボーナス。市場の間には、<b>PMV</b>で必ず何かが起こります。',
     'Stoaでは<b>しるし</b>も買えます。ビルムのカードに最大3枚まで描けて、そのランの間ずっと残ります：<b>Bilas</b> チップ+30、<b>Paia</b> 倍率+4、<b>Kina</b> 牙がもらえる、<b>Olkala</b> すべてのマークとして数える、<b>Laki</b> 運だめし。しるしのあるカードにはタトゥーが入ります。カイカイはStoaでポケットのものをタップすると売れます。',
-    'ボスのラウンドは目標が大きく、ボス独自のルールがあります。Gordons まで {max} 人のボスを全員倒せば勝ちです。',
+    'ボス戦は目標が高くなります。特定のカードが得点にならず、さらにハンドや捨て札の回数も減ることがあります。Gordons まで {max} 人のボスを全員倒せば勝ちです。',
   ],
   note: '試作版です。4つのマークは Pis（漁師）、Hanta（狩人）、Pik（豚飼い）、Gaden（農家）。Bubuは44人。どの州にも Bubu Ama（おじいちゃん）と Bubu Ina（おばあちゃん）がいて、州のシンボルを身につけ、それぞれ別の能力を持っています。Amaは豪快（特定の役で大きな倍率）、Inaは知恵者（チップ、手札、2回数えるカード、牙、ルール変更）。家族を導く長老たちを、愛情とユーモアをこめて描いた戯画です。トク・ピシンの名前や雰囲気、文化的な表現は、今後パプアニューギニアの方々に確認していただく予定です。',
   soClose: 'あと少し！ ', anotherOne: 'もう一言',
@@ -3153,7 +3283,7 @@ STR.zh = {
     '和<b>表亲（Kazen）</b>比赛：表亲 Kazen Kev 或 Kazen Kat 会在同一个市场摆摊。你们轮流出牌，一人一次。如果表亲先达到目标，这回合你就输了。市场越往后，表亲越厉害。',
     '在 Stoa 买 <b>kaikai</b>（食物），回合中吃掉可以多一次出牌、多一次弃牌、整手换牌，或者来一顿 mumu 大餐让下一手倍率翻倍。凑齐同一<b>地区</b>的 Bubu 有老乡（Wantok）加成。市场之间，坐 <b>PMV</b> 时总会发生点什么。',
     '在 Stoa 还能买<b>印记</b>，最多可画在布袋里的 3 张牌上，整局都在：<b>Bilas</b> 筹码 +30，<b>Paia</b> 倍率 +4，<b>Kina</b> 计分时得一颗猪牙，<b>Olkala</b> 算作所有花色，<b>Laki</b> 碰运气。有印记的牌会带上纹身。在 Stoa 点口袋里的 kaikai 还能把它卖掉。',
-    '老板回合目标更高，还有老板自己的规矩。一路打到 Gordons，打败全部 {max} 位老板就赢了。',
+    '老板回合目标更高。有些老板不仅让某些牌不计分，还会减少出牌或弃牌次数。一路打到 Gordons，打败全部 {max} 位老板就赢了。',
   ],
   note: '这是初版。四种花色是 Pis（渔民）、Hanta（猎人）、Pik（养猪人）和 Gaden（农夫）。一共有 44 位 Bubu：每个省都有一位 Bubu Ama（爷爷）和一位 Bubu Ina（奶奶），戴着该省的标志，各有自己的能力。Ama 的能力豪爽（特定牌型大倍率），Ina 的能力精明（筹码、手牌、计两次的牌、猪牙和改规矩）。他们是引导家族的长辈，以幽默和爱意画成的漫画形象。托克皮辛语的名字、语气和所有文化细节，之后都会请巴布亚新几内亚的朋友确认。',
   soClose: '就差一点！', anotherOne: '再来一句',
@@ -3274,24 +3404,24 @@ DT.ja.marketWord = '{short} 市場'; DT.zh.marketWord = '{short} 市场';
 DT.ja.levels = ['朝', '午後', 'ボス']; DT.zh.levels = ['早上', '下午', '老板'];
 
 DT.ja.bosses = {
-  bkaukau: { role: 'さつまいも売り', text: '1トエアまで値切る。捨て札が1回少ない。', says: 'これが最安値。そして最高値でもある。', taunts: ['目標は300キナなのに、小銭しか持ってこなかったの？', '家に帰ってカウカウを食べて、明日また来な。', 'うちの孫のほうが上手。しかも4歳。'] },
+  bkaukau: { role: 'さつまいも売り', text: '1トエアまで値切る。捨て札が1回少ない。', says: 'これが最安値。そして最高値でもある。', taunts: ['目標はあんなに高いのに、小銭しか持ってこなかったの？', '家に帰ってカウカウを食べて、明日また来な。', 'うちの孫のほうが上手。しかも4歳。'] },
   bpikjoe: { role: '豚売り', why: '脱走中', text: '豚が逃げ出した。Pikは得点しない。', says: '豚を見なかった？ でかいやつ。ジョーって呼ぶと来る。', taunts: ['自分の豚も見つけられない男に負けたね。', 'うちの豚のほうがまだ活躍した。逃げたけど。', '何か捕まえられるようになったら、また来な。'] },
-  bambrela: { role: '傘売り', why: 'ずぶ濡れ', text: '雨の中、笑っているのは彼だけ。Hantaは濡れて得点しない。', says: '雨はわたしの親友。', taunts: ['傘を買うべきだったね。いいカードも。', '傘は10キナ。その下で泣けばいい。', '雨はやんだ。でも運は始まらなかった。'] },
-  baibika: { role: '青菜売り', why: 'しおれた', text: '買う価値がある青菜はうちだけ、と言う。Gadenは得点しない。', says: 'あんたの青菜はくたびれてる。うちのは新鮮。', taunts: ['あんたの手札、うちの青菜より早くしおれた。', '新鮮な青菜、くたびれた客。', '何か植えてきな。そっちのほうが育つかも。'] },
+  bambrela: { role: '傘売り', why: 'ずぶ濡れ', text: '雨でHantaは得点なし。捨て札の回数が1回減る。', says: '雨はわたしの親友。', taunts: ['傘を買うべきだったね。いいカードも。', '傘は10キナ。その下で泣けばいい。', '雨はやんだ。でも運は始まらなかった。'] },
+  baibika: { role: '青菜売り', why: 'しおれた', text: 'しおれたGadenは得点なし。捨て札の回数が2回減る。', says: 'あんたの青菜はくたびれてる。うちのは新鮮。', taunts: ['あんたの手札、うちの青菜より早くしおれた。', '新鮮な青菜、くたびれた客。', '何か植えてきな。そっちのほうが育つかも。'] },
   bolgeta: { role: '何でも屋', text: '彼女の屋台があなたの屋台まではみ出してくる。手札が1枚少ない。', says: 'ちょっとどいて。石けんを置く場所がいるの。', taunts: ['何でも売ってるけど、勝てる手札だけは売ってない。必要だったのにね。', 'どいて。次のお客さんのほうが上手。', '返品なし、交換なし、やり直しなし。…まあ、1回だけね。'] },
-  bkapten: { role: '魚の親分', why: '売れない', text: 'コキで魚を売っていいのは彼だけ。Pisは得点しない。', says: 'わたしの魚。わたしの波止場。わたしのルール。', taunts: ['はるばるコキまで来て、魚に負けたね。', 'これはリリースだ。小さすぎる。', 'わたしの波止場、わたしのルール、あんたの負け。'] },
-  bsikon: { role: 'スコーン売り', why: 'おつりなし', text: '小銭しか受け取らない。J・Q・Kは得点しない。', says: 'お札はだめ。小銭だけ。', taunts: ['小銭、小さな手札、小さな得点。', 'はい、スコーン。必要そうな顔してるよ。', 'いまの勝負、生焼けだったね。'] },
-  bkwin: { role: '市場の女王', text: 'Gordonsは満員で、仕切っているのは彼女。捨て札なし。', says: 'ここのものは全部わたしを通る。', taunts: ['王冠まであと少し。でも「少し」は王冠じゃない。', 'Gordonsはあんたには大きすぎるよ、おちびさん。', 'モレスビーじゅうが見てた。全員ね。'] },
+  bkapten: { role: '魚の親分', why: '売れない', text: 'Pisは得点なし。手札が1枚減る。', says: 'わたしの魚。わたしの波止場。わたしのルール。', taunts: ['はるばるコキまで来て、魚に負けたね。', 'これはリリースだ。小さすぎる。', 'わたしの波止場、わたしのルール、あんたの負け。'] },
+  bsikon: { role: 'スコーン売り', why: 'おつりなし', text: 'J・Q・Kは得点なし。出せるハンドが1回減る。', says: 'お札はだめ。小銭だけ。', taunts: ['小銭、小さな手札、小さな得点。', 'はい、スコーン。必要そうな顔してるよ。', 'いまの勝負、生焼けだったね。'] },
+  bkwin: { role: '市場の女王', text: '捨て札も交換も禁止。手札が1枚減る。', says: 'ここのものは全部わたしを通る。', taunts: ['王冠まであと少し。でも「少し」は王冠じゃない。', 'Gordonsはあんたには大きすぎるよ、おちびさん。', 'モレスビーじゅうが見てた。全員ね。'] },
 };
 DT.zh.bosses = {
-  bkaukau: { role: '卖红薯的', text: '每一分钱都要讨价还价。弃牌少一次。', says: '这是我的最低价，也是我的最高价。', taunts: ['目标三百基那，你就带了这点零钱？', '回家吃点红薯，明天再来。', '我孙子都比你打得好，他才四岁。'] },
+  bkaukau: { role: '卖红薯的', text: '每一分钱都要讨价还价。弃牌少一次。', says: '这是我的最低价，也是我的最高价。', taunts: ['目标这么高，你就带了这点零钱？', '回家吃点红薯，明天再来。', '我孙子都比你打得好，他才四岁。'] },
   bpikjoe: { role: '卖猪的', why: '跑了', text: '他的猪跑了。Pik 不计分。', says: '有人看见一头猪吗？很大一头，叫它乔会答应。', taunts: ['你输给了一个连自己的猪都找不到的人。', '连我的猪都比你强，虽然它跑了。', '等你能抓住点什么再来吧。'] },
-  bambrela: { role: '卖伞的', why: '淋湿了', text: '下雨了，只有他一个人在笑。Hanta 被淋湿，不计分。', says: '雨是我最好的朋友。', taunts: ['你该买把伞的，再买几张好牌。', '一把伞十基那，你可以躲在下面哭。', '雨停了，你的运气却没来。'] },
-  baibika: { role: '卖青菜的', why: '蔫了', text: '说只有她的青菜才值得买。Gaden 不计分。', says: '你的菜蔫了，我的新鲜。', taunts: ['你的牌蔫得比我的菜还快。', '新鲜的青菜，蔫掉的玩家。', '去种点东西吧，说不定长得更好。'] },
+  bambrela: { role: '卖伞的', why: '淋湿了', text: 'Hanta 被淋湿，不计分。弃牌次数减少 1 次。', says: '雨是我最好的朋友。', taunts: ['你该买把伞的，再买几张好牌。', '一把伞十基那，你可以躲在下面哭。', '雨停了，你的运气却没来。'] },
+  baibika: { role: '卖青菜的', why: '蔫了', text: 'Gaden 枯萎，不计分。弃牌次数减少 2 次。', says: '你的菜蔫了，我的新鲜。', taunts: ['你的牌蔫得比我的菜还快。', '新鲜的青菜，蔫掉的玩家。', '去种点东西吧，说不定长得更好。'] },
   bolgeta: { role: '什么都卖', text: '她的摊子摆到你的摊子上来了。手牌少一张。', says: '让一让，我要地方放肥皂。', taunts: ['我什么都卖，就是不卖能赢的牌。你偏偏需要。', '让一让，下一位客人比你强。', '不退款，不退货，没有第二次机会。好吧，一次。'] },
-  bkapten: { role: '鱼老大', why: '卖不掉', text: '在 Koki 只有他能卖鱼。Pis 不计分。', says: '我的鱼，我的码头，我的规矩。', taunts: ['大老远来到 Koki，结果输给了鱼。', '这条放回去，太小了。', '我的码头，我的规矩，你的失败。'] },
-  bsikon: { role: '卖司康饼的', why: '找不开', text: '只收零钱。J、Q、K 不计分。', says: '不收大钞，只要零钱。', taunts: ['零钱，小牌，小分数。', '来，吃个司康饼。你看起来很需要。', '这一局，半生不熟。'] },
-  bkwin: { role: '市场女王', text: 'Gordons 人山人海，由她说了算。不能弃牌。', says: '这里所有东西都要经过我。', taunts: ['离王冠就差一点。可差一点不是王冠。', 'Gordons 对你来说太大了，小家伙。', '整个莫尔斯比都看见了。所有人。'] },
+  bkapten: { role: '鱼老大', why: '卖不掉', text: 'Pis 不计分。手牌上限减少 1 张。', says: '我的鱼，我的码头，我的规矩。', taunts: ['大老远来到 Koki，结果输给了鱼。', '这条放回去，太小了。', '我的码头，我的规矩，你的失败。'] },
+  bsikon: { role: '卖司康饼的', why: '找不开', text: 'J、Q、K 不计分。出牌次数减少 1 次。', says: '不收大钞，只要零钱。', taunts: ['零钱，小牌，小分数。', '来，吃个司康饼。你看起来很需要。', '这一局，半生不熟。'] },
+  bkwin: { role: '市场女王', text: '不能弃牌或换牌。手牌上限减少 1 张。', says: '这里所有东西都要经过我。', taunts: ['离王冠就差一点。可差一点不是王冠。', 'Gordons 对你来说太大了，小家伙。', '整个莫尔斯比都看见了。所有人。'] },
 };
 
 DT.ja.pmv = {
@@ -3519,7 +3649,11 @@ const cardFace = c => `<span class="cr">${rankLabel(c.rank)}</span>${suitSvg(c.s
 const markBadge = (m, cls = 'mk') => `<svg class="tat" viewBox="0 0 100 140" aria-hidden="true"><use href="#tat-${m}"/></svg><svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><use href="#mk-${m}"/></svg>`;
 const markIcon = (m, cls = 'mki') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><use href="#mk-${m}"/></svg>`;
 function suitSvg(s, cls) { return `<svg class="${cls}" viewBox="0 0 32 32" aria-hidden="true"><use href="#suit-${SUITS[s].id}"/></svg>`; }
-function chiefArt(id, g, cls) { return artSvg(g === 'f' ? id + '-f' : id, cls); }
+function chiefArt(id, g, cls, seat = '') {
+  const key = g === 'f' ? id + '-f' : id;
+  if (REDUCED || cls === 'bf') return artSvg(key, cls);
+  return portraitSvg(id, key, cls, seat);
+}
 function artSvg(id, cls) { return `<svg class="${cls}" viewBox="0 0 48 48" aria-hidden="true"><use href="#w-${id}"/></svg>`; }
 const cardName = c => t('cardName', { rank: rankLabel(c.rank), suit: SUITS[c.suit].name }) + (c.mod ? ' (' + MARKS[c.mod].name + ')' : '');
 
@@ -3601,7 +3735,8 @@ function bilumHTML() {
   }
   const sets = wantokSets(S);
   const setChips = Object.keys(sets).map(r => `<span class="set" title="${esc(t('setTitle', { name: REGIONS[r].name, text: REGIONS[r].text }))}" aria-label="${esc(t('setAria', { en: REGIONS[r].en, n: sets[r] }))}">${REGION_ICON(r)}${sets[r]}</span>`).join('');
-  return `<div class="bilum"><div class="bilum-label" title="${t('guidesTitle')}" aria-label="${esc(t('guidesAria', { n: S.wantok.length, max: S.slots }))}">${IC('guides')}<span>${S.wantok.length}/${S.slots}</span>${setChips}</div><div class="trayrow"><div class="slots">${cells.join('')}</div>${pocketHTML()}</div>${infoHTML()}</div>`;
+  const scored = ui.anim && ui.anim.i === ui.anim.res.steps.length;
+  return `<div class="bilum${scored ? ' celebrate' : ''}"><div class="bilum-label" title="${t('guidesTitle')}" aria-label="${esc(t('guidesAria', { n: S.wantok.length, max: S.slots }))}">${IC('guides')}<span>${S.wantok.length}/${S.slots}</span>${setChips}</div><div class="trayrow"><div class="slots">${cells.join('')}</div>${pocketHTML()}</div>${infoHTML()}</div>`;
 }
 /* the kaikai pocket: two slots; tap food to eat it during a round */
 function pocketHTML() {
@@ -3636,7 +3771,7 @@ function asideHTML() {
   return `
     <div class="rhead" title="${esc(tip)}"><div class="round-name"><span class="mkn${endless ? ' endless' : ''}" aria-label="${esc(label)}">${endless ? `∞ ${S.round}` : `${S.round}<small>/${MAX_ROUND}</small>`}</span>${market.name}</div>${dayHTML()}</div>
     ${tw ? bossHTML(tw) : stallHTML()}
-    <div class="target${endless ? ' endless' : ''}" title="${t('salesTarget')}"><div class="big"><span>${S.score}</span><span class="of">/</span><span class="goal">${IC('target', 'tg')}${target}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>
+    <div class="target${Math.max(S.score, target) >= 1000 ? ' long' : ''}" title="${t('salesTarget')}"><div class="big"><span>${S.score}</span><span class="of">/</span><span class="goal">${IC('target', 'tg')}${target}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>
     <div class="stats">
       <div class="stat hands" title="${t('handsLeftTip')}" aria-label="${t('handsLeftAria', { n: S.handsLeft })}">${IC('hand')}<div class="n">${S.handsLeft}</div></div>
       <div class="stat disc" title="${t('discLeftTip')}" aria-label="${t('discLeftAria', { n: S.discardsLeft })}">${IC('disc')}<div class="n">${S.discardsLeft}</div></div>
@@ -3667,7 +3802,7 @@ const battle = (() => {
       if (!w) return `<span class="vacant" aria-hidden="true">${IC('guides')}</span>`;
       const lit = scoring?.steps.some(step => step.id === id || step.by === id);
       const label = esc(`${bubuName(who, id)}: ${w.text}`);
-      return `<button class="bubu${lit ? ' lit' : ''}" data-act="duelInfo" data-id="${id}" data-side="${theirs ? 'away' : 'home'}" style="--tint:${w.tint}" aria-label="${label}" title="${label}">${chiefArt(w.art, genderOf(who, id), 'art')}<span>${esc(w.name)}</span></button>`;
+      return `<button class="bubu${lit ? ' lit' : ''}" data-act="duelInfo" data-id="${id}" data-side="${theirs ? 'away' : 'home'}" style="--tint:${w.tint}" aria-label="${label}" title="${label}">${chiefArt(w.art, genderOf(who, id), 'art', theirs ? 'away' : 'home')}<span>${esc(w.name)}</span></button>`;
     }).join('');
   }
   function team(who, scoring) {
@@ -3924,6 +4059,7 @@ const battle = (() => {
       : `${num(res.chips)} × ${num(res.mult)} = ${num(res.total)}`);
     $('.duel .estimate').innerHTML = numbers(title,res,res);
     const owner = theirs ? R : S;
+    side.querySelector('.avatar').classList.add('celebrate');
     sfx.total(before.score + res.total >= targetOf(owner));
     await Promise.all([countUp(theirs,before.score,res),pop(side.querySelector('.totals b'),'+'+num(res.total))]);
     side.innerHTML = team(owner,res);
@@ -4076,14 +4212,15 @@ const REGION_ICON = r => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"
 const SUIT_ICON = s => `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><use href="#suit-${SUITS[s].id}"/></svg>`;
 /* the boss rule as an icon: a struck-out suit, JQK struck out, or a discard / hand-size penalty */
 function ruleIcon(b) {
-  let inner = '', strike = false;
-  if (b.debuff !== undefined) { inner = SUIT_ICON(b.debuff); strike = true; }
-  else if (b.debuffFace) { inner = '<b class="jqk">JQK</b>'; strike = true; }
-  else if (b.discards <= -99) { inner = IC('disc'); strike = true; }
-  else if (b.discards) { inner = IC('disc') + `<b>${b.discards}</b>`; }
-  else if (b.handSize) { inner = IC('hand') + `<b>${b.handSize}</b>`; }
-  else if (b.hands) { inner = IC('hand') + `<b>${b.hands}</b>`; }
-  return `<span class="ri${strike ? ' strike' : ''}" title="${esc(b.text)}">${inner}</span>`;
+  const badge = (content, strike = false) => `<span class="ri${strike ? ' strike' : ''}" title="${esc(b.text)}">${content}</span>`;
+  let rules = '';
+  if (b.debuff !== undefined) rules += badge(SUIT_ICON(b.debuff), true);
+  if (b.debuffFace) rules += badge('<b class="jqk">JQK</b>', true);
+  if (b.noDiscards) rules += badge(IC('disc'), true);
+  if (b.discards) rules += badge(IC('disc') + `<b>${b.discards}</b>`);
+  if (b.handSize) rules += badge(IC('hand') + `<b>${b.handSize}</b>`);
+  if (b.hands) rules += badge(IC('play') + `<b>${b.hands}</b>`);
+  return rules;
 }
 const curBoss = () => marketAt(S.round).boss;
 /* the day at one market: Moning, Apinun, then the boss */
@@ -4101,7 +4238,7 @@ function routeHTML(round, stuck, full) {
   return `<ol class="route${full ? ' full' : ''}" aria-label="${t('marketsAria')}">${MARKETS.map((m, i) => {
     const n = i + 1, st = n < cur ? 'done' : n === cur ? (stuck ? 'stuck' : 'here') : '';
     const b = m.boss;
-    return `<li class="${st}"${n === cur ? ' aria-current="step"' : ''} title="${esc(m.name)}: ${esc(b.name)}"><i style="--tint:${CHIEFS[b.id].vest}">${chiefArt(b.id, b.g, '')}${n < cur ? '<b>\u2713</b>' : ''}</i><span>${m.short}</span></li>`;
+    return `<li class="${st}" data-market="${b.id}"${n === cur ? ' aria-current="step"' : ''} title="${esc(m.name)}: ${esc(b.name)}"><i style="--tint:${CHIEFS[b.id].vest}">${chiefArt(b.id, b.g, '')}${n < cur ? '<b>\u2713</b>' : ''}</i><span>${m.short}</span></li>`;
   }).join('')}</ol>`;
 }
 
@@ -4421,7 +4558,7 @@ function endHTML(won) {
       <div><span>${t('biggestHand')}</span><span>${S.stats.bestHand}</span></div>
       <div><span>${t('guidesWith')}</span><span>${S.wantok.length}</span></div>
     </div>
-    ${S.wantok.length ? `<div class="slots" style="flex-wrap:wrap">${S.wantok.map(id => wantokHTML(id)).join('')}</div>` : ''}
+    ${S.wantok.length ? `<div class="slots${won ? ' celebrate' : ''}" style="flex-wrap:wrap">${S.wantok.map(id => wantokHTML(id)).join('')}</div>` : ''}
     ${won ? `<div class="endless-choice">
       <p>${t('endlessNote', { x: ENDLESS_GROWTH })}</p>
       <button class="btn go" data-act="endless">∞ ${t('continueEndless')}</button>
@@ -4449,6 +4586,9 @@ function render() {
   const scr = ui.screen;
   let body;
   if (scr === 'play' && R && ui.busy) return; // the exchange owns the DOM until it settles
+  const theme = document.body.dataset;
+  if (scr === 'title') { delete theme.market; delete theme.stage; }
+  else { theme.market = curBoss().id; theme.stage = LEVELS[S.stage].id; }
   $('#app').inert = ui.overlay === 'duelInfo' || ui.overlay === 'mark';
   if (scr === 'play') { renderPlay(); $('#layer').innerHTML = overlayHTML() + (ui.toast ? `<div class="toast" role="status">${tuskify(esc(ui.toast))}</div>` : ''); return; }
   ui.boardBuilt = false;
