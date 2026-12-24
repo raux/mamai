@@ -992,12 +992,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .watch-tutorial .ic { color: var(--print-gold); }
 .watch-tutorial:hover { background: #ffffff18; }
 @media (max-width: 380px) { .hero .start-options .btn.play { padding-inline: 18px !important; } }
-.tutorial { width: min(1106px, 96vw); max-width: none; max-height: 96vh; max-height: 96dvh; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--ground-2); color: var(--ink); }
+.tutorial { width: min(562px, 96vw); width: min(562px, 96vw, max(304px, calc((96dvh - 90px) * 540 / 873 + 22px))); max-width: none; max-height: 96vh; max-height: 96dvh; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--ground-2); color: var(--ink); }
 .tutorial::backdrop { background: rgba(8,6,5,.84); }
 .tutorial form { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; text-align: left; }
 .tutorial h2 { margin: 0; font: 20px var(--f-display); }
 .tutorial small { color: var(--muted); font-size: 13px; }
 .tutorial img { display: block; width: 100%; height: auto; max-height: calc(96vh - 90px); max-height: calc(96dvh - 90px); object-fit: contain; }
+@media (orientation:landscape) and (max-height:520px) {
+  .tutorial[open] { display:flex; align-items:center; gap:12px; width:fit-content; max-width:96vw; }
+  .tutorial form { flex-direction:column; text-align:center; margin:0; max-width:160px; }
+  .tutorial img { width:auto; height:calc(96dvh - 24px); max-height:none; min-width:0; }
+}
 body:has(.tutorial[open]) { overflow: hidden; }
 .hero .route.full { box-sizing: border-box; padding: 10px; margin: 0; background: var(--print-paper); border-block: 2px dashed #92794e; }
 .hero .route.full::before { top: 30px; background: repeating-linear-gradient(90deg, #64543d 0 6px, transparent 6px 11px); }
@@ -1025,7 +1030,7 @@ body:has(.duel) { padding-block: 7px; }
 .duel :where(button:not(.food,.card)) { appearance:none; padding:0; background:none; border:0; font:inherit; color:inherit; touch-action:manipulation; }
 .duel button:disabled { cursor:default; }
 .duel button:enabled:hover { filter:brightness(1.13); }
-.duel .match, .duel .bench, .duel .totals, .duel .counts, .duel .crew, .duel .holds, .duel .pair, .duel .duel-actions, .duel .math, .duel .show-row { display:flex; align-items:center; justify-content:center; gap:8px; }
+.duel .match, .duel .bench, .duel .totals, .duel .counts, .duel .crew, .duel .holds, .duel .pair, .duel .replay, .duel .math, .duel .show-row { display:flex; align-items:center; justify-content:center; gap:8px; }
 .duel .match { justify-content:space-between; font:clamp(16px,2.4svh,25px) var(--f-big); margin:0 6px 6px; }
 .duel .match strong { color:var(--gold-text); font-weight:400; white-space:nowrap; }
 .duel .match button { display:flex; align-items:center; gap:6px; font:800 14px var(--f-body); }
@@ -1054,9 +1059,10 @@ body:has(.duel) { padding-block: 7px; }
 .duel .green { position:relative; isolation:isolate; display:grid; grid-template-columns:24% 52% 24%; grid-template-rows:calc(var(--scale)*10.5) calc(var(--scale)*24) calc(var(--scale)*17); place-items:center; background:radial-gradient(ellipse,#226653,#11493e 52%,#082d29); box-shadow:inset 0 0 50px #05161599; border-block:5px solid; border-image:repeating-linear-gradient(125deg,#ad793e 0 3px,#fbd08c 3px 7px,#7a4524 7px 8px) 5; }
 .duel .green::before { mask:linear-gradient(to right,black,transparent 25%,transparent 75%,black); opacity:.14; }
 .duel .holds { grid-area:1/1/2/4; gap:0; }
-.duel .back,.duel .stack,.deal-flight.back { width:var(--stack); aspect-ratio:5/7; border-radius:6px; background:var(--cardback); box-shadow:inset 0 0 0 2px #f6e2b7,inset 0 0 0 3px #331a0d,0 4px 6px #03141199; position:relative; }
+.duel .back,.duel .stack { position:relative; width:var(--stack); aspect-ratio:5/7; }
+.duel .back,.duel .stack,.deal-flight .back { border-radius:6px; background:var(--cardback); box-shadow:inset 0 0 0 2px #f6e2b7,inset 0 0 0 3px #331a0d,0 4px 6px #03141199; }
 .duel .back { margin-inline:-2px; transform:rotate(var(--a)); }
-.duel .back::after { content:'◆'; position:absolute; inset:27% 19%; background:#521c15; display:grid; place-items:center; color:#f3c37a; border:1px solid #f4ddad; border-radius:50%; font-size:11px; }
+.duel .back::after,.deal-flight .back::after { content:'◆'; position:absolute; inset:27% 19%; background:#521c15; display:grid; place-items:center; color:#f3c37a; border:1px solid #f4ddad; border-radius:50%; font-size:11px; }
 .duel .pack { display:grid; justify-items:center; align-content:center; gap:4px; grid-row:3; --accent:var(--mint); }
 .duel .pack.top { grid-row:1; --accent:var(--rose); }
 .duel .bin { grid-column:1; }.duel .draw { grid-column:3; }
@@ -1064,9 +1070,21 @@ body:has(.duel) { padding-block: 7px; }
 .duel .stack b { position:absolute; right:-8px; bottom:0; z-index:1; background:#0d1918; color:var(--accent); font:14px/1.3 var(--f-big); border:1px solid; border-radius:12px; padding:0 5px; }
 .duel .bin .stack { background:#051a1666; border:1px dashed #afd2b080; color:#c0d4c4; box-shadow:none; }
 .duel small { color:#c0d4c4; font:800 11px/1.2 var(--f-body); text-transform:uppercase; letter-spacing:1px; }
-.duel .middle { grid-area:2/2; display:grid; justify-items:center; gap:9px; }
+.duel .middle { grid-area:2/2; display:grid; justify-items:center; gap:9px; position:relative; }
+.duel .middle > button { position:absolute; inset:-6px -12px; z-index:1; border-radius:14px; }
+@media (max-height:750px) { .duel .middle { margin-bottom:10px; } }
+.duel .middle > button:enabled { border:1px dashed var(--amber); background:#ffcf570a; }
+.duel .middle > button:enabled:hover { background:#ffcf571a; }
+.duel .middle:has(button:enabled) > small { color:var(--amber); }
+.duel .middle > small svg { height:1em; width:1em; vertical-align:-.12em; }
+.duel button.pack { min-width:44px; min-height:44px; border-radius:8px; }
+.duel button.pack:enabled small,.duel .estimate button { color:var(--mint); }
+.duel #homeBin:enabled .stack { border-color:var(--rose); color:var(--rose); background:#69272b; }
+.duel #homeBin:enabled small { color:var(--rose); }
+.duel .estimate button { min-height:28px; font-size:12px; }
+.duel .estimate button:hover { text-decoration:underline; }
 .duel .pair { gap:15px; }.duel .common { display:grid; justify-items:center; gap:8px; }.duel .common:first-child small { color:var(--amber); }
-.duel .card,.deal-flight.card { flex:none; padding:0; max-width:none; box-shadow:0 3px 0 #b49271,0 7px 12px #05161088; border-radius:8px; }
+.duel .card,.deal-flight .card { flex:none; padding:0; max-width:none; box-shadow:0 3px 0 #b49271,0 7px 12px #05161088; border-radius:8px; }
 .duel .card:disabled { opacity:1; transform:none; }
 .duel .common .card { width:min(11svh,11vw,110px); }
 .duel .card.fixed,.duel .card[aria-pressed=true] { box-shadow:0 0 0 3px var(--amber),0 0 20px #ffda603d,0 8px 12px #061a18ac; }
@@ -1075,23 +1093,28 @@ body:has(.duel) { padding-block: 7px; }
 .duel .stack .card { width:100%; border-radius:5px; transform:rotate(-5deg); }
 .duel .private { grid-area:3/1/4/4; width:69%; gap:1.4%; margin-top:8px; }
 .duel .private .card { width:min(9.4svh,100px,calc((100% - 13%) / var(--count))); transform:rotate(var(--a)); }
-.duel .private .card[aria-pressed=true] { transform:translateY(-9px); }.duel .private .card:enabled:hover { transform:translateY(-11px); }
+.duel .private .card[aria-pressed=true] { transform:translateY(-9px); }
+@media (hover:hover) { .duel .private .card:enabled:hover { transform:translateY(-11px); } }
 .duel .leadbox,.duel .estimate { grid-row:2; display:grid; justify-items:center; gap:7px; text-align:center; max-width:100%; }
 .duel .leadbox { grid-column:1; }.duel .estimate { grid-column:3; }
 .duel .green strong { font:clamp(20px,min(3.4svh,2.9vw),36px)/1 var(--f-big); }
 .duel .leadbox strong { color:var(--mint); }.duel.reply .leadbox strong { color:var(--rose); }
 .duel .leadbox b { color:#ffe29b; }.duel .amount { font:clamp(24px,min(4.2svh,4vw),46px)/1 var(--f-big); color:var(--amber); text-shadow:0 2px 0 #0006; }
 .duel .math { font:18px var(--f-big); gap:5px; }.duel .math span { background:#2657a4; border-radius:6px; padding:2px 6px; }.duel .math span:last-child { background:#af3343; }
-.duel .duel-actions { gap:12px; padding:12px 0 5px; }
-.duel .move { min-height:clamp(42px,5.8svh,60px); padding:0 20px; border-radius:14px; background:linear-gradient(#443b33,#292522); color:var(--cream); border:1px solid #ffeabc39; box-shadow:0 4px 0 #080606; font:clamp(16px,2.2svh,23px) var(--f-big); min-width:100px; }
-.duel .move.main { background:linear-gradient(#ffdf72,#ffbc3b); color:#2c1d09; box-shadow:0 4px 0 #ab641e; min-width:215px; }
-.duel .move:disabled { opacity:.48; }.duel .move .fi { width:24px; height:24px; vertical-align:middle; }
-.duel .note-line { font-size:13px; text-align:center; color:var(--muted); margin-top:4px; }
+.duel .replay,.duel .note-line { min-height:42px; margin-top:4px; }
+.duel .replay button { min-height:40px; padding:0 10px; border-radius:10px; background:#443b33; color:var(--cream); }
+.duel .note-line { display:grid; place-items:center; font-size:13px; text-align:center; color:var(--muted); }
 .duel .reading { text-align:center; max-width:650px; flex:1; font:clamp(16px,2.2svh,23px) var(--f-big); }
 .duel .show-row { grid-area:2/1/3/4; gap:10px; }.duel .show-row .card { width:var(--show); }
 .duel .green.scoring .middle { visibility:hidden; }.duel .card.spent { opacity:.5; }
+.duel .show-row .card { transition:opacity .18s, box-shadow .16s; }
+.duel .bench { transition:box-shadow .24s; }
 .duel .card.now,.duel .bubu.now { filter:brightness(1.16); z-index:2; box-shadow:0 0 0 3px #fff6bd,0 0 25px #ffc047cc; opacity:1; }
 .deal-flight,.deal-bonus { position:fixed; z-index:50; margin:0; pointer-events:none; transition:none; }
+/* The fixed wrapper travels in viewport coordinates; only the faces turn over. */
+.deal-flight { transform-style:preserve-3d; }
+.deal-flight > * { position:absolute; inset:0; width:100%; height:100%; backface-visibility:hidden; transition:none; }
+.deal-flight .card + .back { transform:rotateY(180deg); }
 .deal-bonus { font:clamp(15px,2.3svh,26px) var(--f-big); background:#141d1c; border:1px solid #ffdb84; color:#ffdf79; border-radius:10px; padding:3px 8px; white-space:nowrap; box-shadow:0 3px 12px #0005; }
 @media(max-width:760px) {
   body:has(.duel) { padding-inline:max(5px,env(safe-area-inset-left),env(safe-area-inset-right)); padding-block:4px; }
@@ -1106,19 +1129,21 @@ body:has(.duel) { padding-block: 7px; }
   .duel .green { grid-template-columns:29% 42% 29%; grid-template-rows:calc(var(--h)*9) calc(var(--h)*19.5) calc(var(--h)*12); border-width:3px; }
   .duel .pack { grid-column:1/-1; justify-self:start; margin-inline:1.5%; gap:3px; }.duel .pack.top { margin-inline:5%; }.duel .pack.draw { justify-self:end; }
   .duel .pack small { font-size:8px; }.duel .stack b { font-size:10px; padding:0 3px; right:-4px; }
-  .duel .back { width:min(calc(var(--h)*4.6),calc(70vw / var(--count))); }.duel .back::after { font-size:9px; }
-  .duel .private { width:76%; gap:1.9%; margin-top:5px; }.duel .private .card { width:min(8.8svh,calc((100% - 10%) / min(6,var(--count)))); margin-inline:var(--overlap); border-radius:5px; }
+  .duel .back { width:min(calc(var(--h)*4.6),calc(70vw / var(--count))); }.duel .back::after,.deal-flight .back::after { font-size:9px; }
+  .duel .private { width:clamp(72%,calc(100% - 100px),76%); gap:1.9%; margin-top:5px; }.duel .private .card { width:min(8.8svh,calc((100% - 10%) / min(6,var(--count)))); margin-inline:var(--overlap); border-radius:5px; }
   .duel .private .card[aria-pressed=true] { transform:translateY(-6px); }.duel .card .check { width:14px; right:-4px; top:-5px; }
   .duel .card.fixed,.duel .card[aria-pressed=true] { box-shadow:0 0 0 2px var(--amber),0 3px 6px #081c15aa; }
   .duel .pair { gap:9px; }.duel .common { gap:6px; }.duel .common .card { width:min(17vw,8.8svh,82px); }.duel .middle { gap:7px; }
   .duel .leadbox,.duel .estimate { gap:5px; font-size:11px; }.duel .leadbox b { display:block; font:18px var(--f-big); }.duel .green strong { font-size:clamp(14px,4.5vw,21px); }
   .duel .math { gap:2px; font-size:13px; }.duel .math span { padding:1px 3px; }.duel .amount { font-size:clamp(16px,5.6vw,27px); }.duel small { font-size:9px; letter-spacing:.25px; }
-  .duel .duel-actions { gap:6px; padding:9px 2px 4px; }.duel .move { min-width:0; min-height:clamp(36px,5.6svh,48px); font-size:clamp(13px,3.8vw,17px); padding:0 8px; border-radius:10px; }.duel .move.main { flex:1; min-width:0; }
+  .duel button.pack { min-width:min(12%,44px); margin-inline:.5%; }
+  .duel .estimate button { font-size:10px; min-height:24px; }
+  .duel .middle > button { inset:-4px -6px; }
   .duel .note-line { font-size:11px; line-height:1.2; }.duel .reading { font-size:14px; }
   .duel .scoring .show-row { margin-bottom:calc(var(--h)*5); gap:8px; }.duel .scoring .leadbox { display:none; }.duel .scoring .estimate { grid-column:1/-1; display:flex; align-items:center; align-self:end; height:29%; gap:6px; }.duel .scoring .amount { font-size:17px; }
   .duel .pocket { gap:2px; padding:1px; }.duel .pocket .food { width:26px; height:26px; }.duel .pocket .empty { display:none; }
 }
-@media(max-width:380px){.duel .counts svg,.duel .move .ic { display:none; }.duel .move { padding-inline:5px; }.duel .match { font-size:14px; }.duel .scoring .estimate small { display:none; }}
+@media(max-width:380px){.duel .counts svg { display:none; }.duel .match { font-size:14px; }.duel .scoring .estimate small { display:none; }}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -2718,7 +2743,7 @@ const sfx = (() => {
   }
   function noise(dur, { vol = 0.25, at = 0, freq = 1200, q = 0.8, type = 'bandpass' } = {}) {
     const t = ctx.currentTime + at, n = Math.floor(ctx.sampleRate * dur), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    for (let i = 0; i < n; i++) d[i] = soundRandom() * 2 - 1;
     const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     src.buffer = buf; f.type = type; f.frequency.value = freq; f.Q.value = q;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -2734,6 +2759,8 @@ const sfx = (() => {
   const VOWELS = [[730, 1090], [530, 1840], [290, 2250], [570, 840], [320, 900], [650, 1700]];   // a e i o u ae
   const hashOf = str => { let h = 7; for (const c of String(str)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
   const seeded = seed => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  // Muting or skipping an animation must not advance the game's random stream.
+  const soundRandom = seeded(Date.now());
   let talking = null;                                         // the line being spoken now, so a new click cuts it off
   function bus(vol) {
     if (talking) { const old = talking; old.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.03); setTimeout(() => old.disconnect(), 400); }
@@ -2741,7 +2768,7 @@ const sfx = (() => {
   }
   function hiss(out, t, dur, freq, vol) {
     const n = Math.floor(ctx.sampleRate * dur), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    for (let i = 0; i < n; i++) d[i] = soundRandom() * 2 - 1;
     const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     src.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.4;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -2775,7 +2802,7 @@ const sfx = (() => {
   function market(dest, rnd, dur = 2.4) {
     const out = ctx.createGain(); out.gain.value = 0.55; out.connect(dest);   // sits behind the Chief's voice
     const t0 = ctx.currentTime, n = Math.floor(ctx.sampleRate * dur), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
-    let last = 0; for (let i = 0; i < n; i++) { last = last * 0.97 + (Math.random() * 2 - 1) * 0.3; d[i] = last; }   // soft, brown-ish noise
+    let last = 0; for (let i = 0; i < n; i++) { last = last * 0.97 + (soundRandom() * 2 - 1) * 0.3; d[i] = last; }   // soft, brown-ish noise
     const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     src.buffer = buf; f.type = 'bandpass'; f.frequency.value = 520; f.Q.value = 0.7;
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.35);
@@ -2826,7 +2853,7 @@ const sfx = (() => {
     rival() { if (!ready()) return; kundu(230, 0, 0.35); kundu(180, 0.12, 0.3); knock(hz(9), 0.22, 0.18); },
     // the Kina Masin: pull the lever, the reels tick, each line lands, then the jackpot
     lever() { if (!ready()) return; noise(0.12, { vol: 0.28, freq: 500, q: 0.7, type: 'lowpass' }); tone(160, 0.2, { type: 'square', vol: 0.08, to: 70 }); knock(hz(-5), 0.16, 0.25); },
-    tick() { if (!ready()) return; tone(hz(24) + Math.random() * 80, 0.025, { type: 'square', vol: 0.025 }); },
+    tick() { if (!ready()) return; tone(hz(24) + soundRandom() * 80, 0.025, { type: 'square', vol: 0.025 }); },
     clunk(n = 1) { if (!ready()) return; knock(hz(n * 2), 0, 0.3); tone(hz(n * 2 + 12), 0.12, { type: 'triangle', vol: 0.1, at: 0.03 }); },
     jackpot(amount = 10) {
       if (!ready()) return;
@@ -2884,7 +2911,7 @@ STR.en = {
   duelYou: 'You', duelTurn: 'Turn {n}', duelTarget: 'Target', duelHands: 'Hands', duelDrops: 'Discards',
   duelShared: 'Shared · locked', duelLeaves: 'Leaves', duelStays: 'Stays', duelPrivate: 'Private', duelPick: 'Pick 1–3 cards',
   duelClear: 'Clear', duelPlay: 'Play hand', duelDrop: 'Discard', duelSort: 'Sort', duelSkip: 'Skip', duelDeck: 'Deck',
-  duelHint: 'Both shared cards are required. Pick 1–3 private cards.', duelMax: 'Deselect a private card to swap it. Three maximum.',
+  duelHint: 'Pick 1–3 cards. Tap the shared pair to play, the left pile to discard or the deck to sort.', duelMax: 'Deselect a private card to swap it. Three maximum.',
   duelDeal: 'Dealing replacements', duelRotate: 'Rotating shared cards', duelRate: '{mode} rival · {score} × {rate}% = {total}',
   duelRules: 'Both players use both shared cards plus 1–3 private cards. Only cards in the scoring combination earn card points. After both plays, the left shared card leaves and a new one arrives on the right. Discarding replaces only private cards and does not end your turn.',
   specialRare: 'Special Rare', previewLuck: 'Laki chance not included', previewLuckShort: '+ possible Laki',
@@ -2936,8 +2963,8 @@ STR.en = {
   start: 'Start', raceKazens: 'Race the Kazens', off: 'Off', easy: 'Easy', hard: 'Hard',
   furthest: v => `Furthest: ${v.market}, <b>${v.n}</b> of ${v.max}${v.n >= v.max ? ' (all done)' : ''}`,
   howItWorks: 'How it works',
-  howToPlay: 'How to Play', tutorialInfo: '37 seconds · English captions',
-  tutorialAlt: 'Discard two cards, play three 10s and two 5s for a Full House, then collect tusks and buy a Bubu at the Stoa.',
+  howToPlay: 'How to Play', tutorialInfo: '48 seconds · English captions',
+  tutorialAlt: 'Kazen duel: tap the right deck to sort. Select 1–3 cards. Tap Clear to deselect, the left pile to discard or the two shared cards to play. Famili boosts a Full House to 480 points. After Kat plays, the shared cards rotate. Add a 5 to score 202 more and beat the 550 target.',
   how: [
     'Each <b>market</b> is a day of three rounds: <b>Moning</b>, <b>Apinun</b> (afternoon), then the <b>boss vendor</b>. Each round has a sales target, and you get a few <b>hands</b> and <b>discards</b> to reach it.',
     'In Solo, pick up to 5 cards from your bilum. In a race, add 1–3 private cards to both shared cards. Score is <b>Chips x Mult</b>.',
@@ -2986,7 +3013,7 @@ STR.ja = {
   duelYou: 'あなた', duelTurn: 'ターン {n}', duelTarget: '目標', duelHands: '残りハンド', duelDrops: '捨て札',
   duelShared: '共有・固定', duelLeaves: '交代', duelStays: '残る', duelPrivate: '手札', duelPick: '1〜3枚選択',
   duelClear: '解除', duelPlay: '出す', duelDrop: '捨てる', duelSort: '並べ替え', duelSkip: 'スキップ', duelDeck: '山札',
-  duelHint: '共有カードは両方必須。手札を1〜3枚選びます。', duelMax: '手札は最大3枚。1枚解除して入れ替えましょう。',
+  duelHint: '手札を1〜3枚選び、共有カードをタップして出します。左の捨て札で交換、右の山札で並べ替え。', duelMax: '手札は最大3枚。1枚解除して入れ替えましょう。',
   duelDeal: '手札を補充', duelRotate: '共有カードを交代', duelRate: '相手（{mode}）・{score} × {rate}% = {total}',
   duelRules: '両者とも共有カード2枚と自分の手札1〜3枚を使います。役を作るカードだけが加点対象です。両者が出したら左の共有カードが消え、右に新しいカードが加わります。捨てられるのは手札だけで、捨てても自分の番は続きます。',
   specialRare: 'スペシャルレア', previewLuck: 'Lakiの抽選結果は含まれません', previewLuckShort: '＋Laki抽選',
@@ -3028,8 +3055,8 @@ STR.ja = {
   start: 'スタート', raceKazens: 'いとこと競争', off: 'なし', easy: 'やさしい', hard: 'むずかしい',
   furthest: v => `最高記録：${v.market}（<b>${v.n}</b>/${v.max}）${v.n >= v.max ? '全クリア' : ''}`,
   howItWorks: '遊び方',
-  howToPlay: '遊び方を見る', tutorialInfo: '37秒 · 英語字幕',
-  tutorialAlt: '2枚捨てて、10を3枚と5を2枚出してフルハウスを作ります。豚の牙を受け取り、StoaでBubuを買います。',
+  howToPlay: '遊び方を見る', tutorialInfo: '48秒 · 英語字幕',
+  tutorialAlt: 'カゼンとの対戦。右の山札で並べ替え、手札を1〜3枚選びます。「解除」で選び直し、左の捨て札で交換、共有カードをタップして出します。Familiの効果でフルハウスが480点に。Katの手番の後、共有カードが交代します。5を加えて202点を獲得し、目標の550点を超えます。',
   how: [
     '<b>市場</b>は1日3ラウンド：<b>Moning</b>（朝）、<b>Apinun</b>（午後）、そして<b>ボスの売り手</b>。ラウンドごとに売上目標があり、決まった数の<b>ハンド</b>と<b>捨て札</b>で達成します。',
     'ソロでは手札から最大5枚を選びます。対戦では共有カード2枚と手札1〜3枚を使います。両者が出すと左の共有カードが消え、右に新しいカードが加わります。得点は<b>チップ×倍率</b>です。',
@@ -3074,7 +3101,7 @@ STR.zh = {
   duelYou: '你', duelTurn: '回合 {n}', duelTarget: '目标', duelHands: '出牌次数', duelDrops: '弃牌次数',
   duelShared: '共享 · 锁定', duelLeaves: '即将离开', duelStays: '保留', duelPrivate: '手牌', duelPick: '选 1–3 张',
   duelClear: '清空', duelPlay: '出牌', duelDrop: '弃牌', duelSort: '排序', duelSkip: '跳过', duelDeck: '牌堆',
-  duelHint: '两张共享牌已锁定。再选 1–3 张手牌。', duelMax: '最多选 3 张手牌。取消一张再换牌。',
+  duelHint: '选 1–3 张手牌，点共享牌出牌，点左侧弃牌堆换牌，点右侧牌堆排序。', duelMax: '最多选 3 张手牌。取消一张再换牌。',
   duelDeal: '补充手牌', duelRotate: '更换共享牌', duelRate: '对手（{mode}）· {score} × {rate}% = {total}',
   duelRules: '双方都要使用两张共享牌和 1–3 张手牌。只有组成牌型的牌才会贡献牌点。双方出牌后，左边的共享牌离开，右边补入一张新牌。弃牌只更换手牌，不会结束你的回合。',
   specialRare: '特别稀有', previewLuck: '不含 Laki 随机效果', previewLuckShort: '＋Laki随机',
@@ -3116,8 +3143,8 @@ STR.zh = {
   start: '开始', raceKazens: '和表亲比赛', off: '不比', easy: '简单', hard: '困难',
   furthest: v => `最远纪录：${v.market}（<b>${v.n}</b>/${v.max}）${v.n >= v.max ? '全部完成' : ''}`,
   howItWorks: '玩法',
-  howToPlay: '观看教程', tutorialInfo: '37 秒 · 英文字幕',
-  tutorialAlt: '弃掉两张牌，打出三张 10 和两张 5 组成葫芦，然后领取猪牙，在 Stoa 购买 Bubu。',
+  howToPlay: '观看教程', tutorialInfo: '48 秒 · 英文字幕',
+  tutorialAlt: 'Kazen 对战：点右侧牌堆排序，选 1–3 张手牌。点“清空”取消选择，点左侧弃牌堆换牌，或点共享牌出牌。Famili 让葫芦得分升至 480。Kat 出牌后，共享牌轮换。再出一张 5，获得 202 分，超过 550 分的目标。',
   how: [
     '每个<b>市场</b>是一天，分三个回合：<b>Moning</b>（早上）、<b>Apinun</b>（下午），最后是<b>摊主老板</b>。每回合都有销售目标，你有几次<b>出牌</b>和<b>弃牌</b>机会来达成。',
     '单人模式最多出 5 张手牌。对战时必须用两张共享牌和 1–3 张手牌。双方出牌后，左边的共享牌离开，右边补入一张新牌。得分 = <b>筹码 × 倍率</b>。',
@@ -3654,8 +3681,9 @@ const battle = (() => {
   }
   function piles(who, count = who.discard.length, deck = who.deck.length, top = who.discard.at(-1)) {
     const prefix = who === R ? '#away' : '#home';
-    $(prefix + 'Bin').innerHTML = `<div class="stack">${top ? face(top) : IC('disc')}<b>${count}</b></div><small>${t('duelDrop')}</small>`;
-    $(prefix + 'Draw').innerHTML = `<div class="stack"><b>${deck}</b></div><small>${t('duelDeck')}</small>`;
+    const discard = top ? `<span class="card static s${top.suit}">${cardFace(top)}</span>` : IC('disc');
+    $(prefix + 'Bin').innerHTML = `<span class="stack">${discard}<b>${count}</b></span><small>${t('duelDrop')}</small>`;
+    $(prefix + 'Draw').innerHTML = `<span class="stack"><b>${deck}</b></span><small>${who === S && !ui.busy ? t('duelSort') : t('duelDeck')}</small>`;
   }
   function turn(theirs, exchange, gap) {
     const lead = t(gap > 0 ? 'gapAhead' : gap < 0 ? 'gapBehind' : 'gapLevel', { name: R.name });
@@ -3669,13 +3697,18 @@ const battle = (() => {
       <div class="math"><span>${num(stage.chips)}</span>×<span>${num(stage.mult)}</span></div>
       <div class="amount">+${num(total)}</div>${result.uncertain ? `<small>${t('previewLuckShort')}</small>` : ''}`;
   }
-  function move(act, key, icon, disabled = false, main = false) {
-    return `<button class="move${main ? ' main' : ''}" data-act="${act}" ${disabled ? 'disabled' : ''}>${icon || ''} ${t(key)}</button>`;
+  function privateRow() {
+    const n = S.hand.length;
+    return `<div class="holds private" style="--count:${n};--overlap:${n > 6 ? -(17 * (n - 6)) / (2 * n) : 0}%">${S.hand.map((c, i) => face(c, 'private', (i - (n - 1) / 2) * 1.6)).join('')}</div>`;
   }
   function draw() {
     ui.boardBuilt = false;
     const picked = privateSelection(S), preview = picked && previewScore(picked, S);
-    const market = marketAt(S.round), boss = market.boss, n = S.hand.length;
+    const canPlay = picked && S.handsLeft > 0;
+    const canDrop = picked && S.discardsLeft > 0 && canReplace(S,picked.length);
+    const sortLabel = t('deckPile',{ n:S.deck.length, by:t(S.sort === 'suit' ? 'byRank' : 'bySuit') });
+    const selection = picked ? `<button data-act="duelClear">${picked.length}/3 · ${t('duelClear')} ×</button>` : `${t('duelPrivate')} · 0/3`;
+    const market = marketAt(S.round), boss = market.boss;
     const label = `${S.round > MAX_ROUND ? '∞ ' : ''}${S.round} · ${market.short} · ${LEVELS[S.stage].name}`;
     const commons = S.shared.map((c, i) => `<div class="common">${face(c, 'shared')}<small>${IC(i ? 'tick' : 'clock')} ${t(i ? 'duelStays' : 'duelLeaves')}</small></div>`).join('');
     $('#app').innerHTML = headerHTML() + `<section class="duel" aria-label="${esc(t('table'))}">
@@ -3686,18 +3719,43 @@ const battle = (() => {
         <section class="green">
           <div class="holds" id="opponent" style="--count:${R.hand.length}">${R.hand.map((_, i) => back(i - (R.hand.length - 1) / 2)).join('')}</div>
           <div class="leadbox" aria-live="polite">${turn(false, S.exchange, S.score - R.score)}</div>
-          <div class="middle"><small>${t('duelShared')}</small><div class="pair">${commons}</div></div>
-          <div class="estimate" aria-live="polite">${numbers(`${t('duelPrivate')} · ${S.sel.size}/3`, preview)}</div>
-          <div class="holds private" style="--count:${n};--overlap:${n > 6 ? -(17 * (n - 6)) / (2 * n) : 0}%">${S.hand.map((c, i) => face(c, 'private', (i - (n - 1) / 2) * 1.6)).join('')}</div>
+          <div class="middle">
+            <small>${canPlay ? `${S.feast ? FOOD_ICON('mumu') : IC('play')} ${t('duelPlay')}` : t('duelShared')}</small>
+            <div class="pair">${commons}</div>
+            <button data-act="play" aria-label="${esc(t(S.feast ? 'playFeast' : 'playPicked'))}" ${canPlay ? '' : 'disabled'}></button>
+          </div>
+          <div class="estimate" aria-live="polite">${numbers(selection, preview)}</div>
+          ${privateRow()}
           <div class="pack top bin" id="awayBin"></div><div class="pack top draw" id="awayDraw"></div>
-          <div class="pack bin" id="homeBin"></div><div class="pack draw" id="homeDraw"></div>
+          <button class="pack bin" id="homeBin" data-act="discard" aria-label="${esc(t('discPile',{n:S.discardsLeft}))}" ${canDrop ? '' : 'disabled'}></button>
+          <button class="pack draw" id="homeDraw" data-act="sortnext" aria-label="${esc(sortLabel)}" title="${esc(sortLabel)}"></button>
         </section>
         <section class="bench active" id="home">${team(S, preview)}</section>
       </div>
-      <div class="duel-actions">${move('duelClear','duelClear','',!picked)}${move('discard','duelDrop',IC('disc'),!picked || !S.discardsLeft || !canReplace(S,picked.length))}${move('play','duelPlay',S.feast ? FOOD_ICON('mumu') : IC('play'),!picked || !S.handsLeft,true)}${move('sortnext','duelSort',IC('shuffle'))}</div>
       <div class="note-line" role="status">${esc(S.twist ? `${boss.name}: ${boss.text}` : t('duelHint'))}</div>
     </section>`;
     piles(S); piles(R);
+  }
+  // Keep the selection by card ID and slide the hand from its previous positions.
+  function slideHand(redraw) {
+    const cards = () => [...document.querySelectorAll('.private .card')];
+    const positions = !REDUCED && new Map(cards().map(card => [card.dataset.id, card.getBoundingClientRect()]));
+    redraw();
+    const slides = [];
+    if (REDUCED) return slides;
+    for (const card of cards()) {
+      const from = positions.get(card.dataset.id), to = card.getBoundingClientRect();
+      if (!from || (from.left === to.left && from.top === to.top)) continue;
+      const frames = [{ translate:`${from.left-to.left}px ${from.top-to.top}px` }, { translate:'0 0' }];
+      if (running) slides.push(animate(card,frames,260));
+      else card.animate(frames, { duration:180, easing:'ease-out' });
+    }
+    return slides;
+  }
+  function updateHand(change, focus) {
+    slideHand(() => { change(); render(); });
+    $(focus)?.focus({ preventScroll:true });
+    sfx.tick();
   }
   function info() {
     const { who, id } = detail, w = WANTOK[id], boss = curBoss();
@@ -3718,13 +3776,13 @@ const battle = (() => {
     if (act === 'sell' && ui.overlay === 'duelInfo') { ui.overlay = null; return false; }
     if (ui.overlay) return false;
     if (act === 'eat' && S.food[+el.dataset.i] === 'kulau') { exchange('kulau', +el.dataset.i); return true; }
-    if (act === 'duelClear') { S.sel.clear(); render(); return true; }
+    if (act === 'duelClear') { updateHand(() => S.sel.clear(), '.private .card'); return true; }
+    if (act === 'sortnext') { updateHand(toggleSort, '#homeDraw'); return true; }
     if (act !== 'duelCard') return false;
-    const id = +el.dataset.id;
-    if (S.sel.has(id)) S.sel.delete(id);
-    else if (S.sel.size < selectionLimit(S)) S.sel.add(id);
-    else { $('.duel .note-line').textContent = t('duelMax'); return true; }
-    render(); $(`.private [data-id="${id}"]`)?.focus({ preventScroll:true }); return true;
+    const id = +el.dataset.id, picked = S.sel.has(id);
+    if (!picked && S.sel.size >= selectionLimit(S)) { $('.duel .note-line').textContent = t('duelMax'); return true; }
+    updateHand(() => picked ? S.sel.delete(id) : S.sel.add(id), `.private [data-id="${id}"]`);
+    return true;
   }
 
   // Every transient node and animation is scoped to this exchange. The Skip button
@@ -3750,7 +3808,7 @@ const battle = (() => {
     run.effects.add(a);
     try { await a.finished; } finally { run.effects.delete(a); a.cancel(); }
   }
-  const pulse = el => animate(el, [{ scale:'1' }, { scale:'1.13' }, { scale:'1' }], 220);
+  const pulse = el => animate(el, [{ scale:'1' }, { scale:'1.09', offset:.4 }, { scale:'1' }], 270);
   function line(message) { $('.duel .reading').innerHTML = tuskify(esc(message)); }
   async function pop(el, txt) {
     const r = el.getBoundingClientRect(), node = document.createElement('div');
@@ -3760,31 +3818,49 @@ const battle = (() => {
     try { await animate(node, [{ opacity:0 }, { opacity:1, offset:.2 }, { opacity:1, transform:'translateY(-9px)', offset:.8 }, { opacity:0, transform:'translateY(-18px)' }], 320); }
     finally { node.remove(); }
   }
+  // A tilted card's bounding rectangle is larger than the card itself. Use its
+  // centre for the path but keep the actual face size and fan angle at each end.
+  function flightBox(el) {
+    const r = el.getBoundingClientRect();
+    const angle = el.matches?.('.back, .private .card[aria-pressed=false]') ? parseFloat(el.style.getPropertyValue('--a')) : 0;
+    return { x:r.left+r.width/2, y:r.top+r.height/2, angle,
+      width:angle ? el.offsetWidth : r.width, height:angle ? el.offsetHeight : r.height };
+  }
   async function fly(from, to, card, kind, index = 0, quick = false) {
-    const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
-    const wrap = document.createElement('div'); wrap.innerHTML = card ? face(card) : back(0);
-    const clone = wrap.firstChild, bin = kind === 'bin';
-    clone.classList.add('deal-flight'); clone.setAttribute('aria-hidden','true');
-    const x = a.left+a.width/2-b.left-b.width/2, y = a.top+a.height/2-b.top-b.height/2, s = a.width/b.width;
-    clone.style.cssText = `left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`;
+    const a = flightBox(from), b = flightBox(to), bin = kind === 'bin';
+    const reveal = kind === 'play' && from.classList.contains('back');
+    const clone = document.createElement('div');
+    clone.className = 'deal-flight'; clone.setAttribute('aria-hidden','true');
+    clone.innerHTML = (card ? face(card) : '') + (!card || reveal ? back(0) : '');
+    clone.style.cssText = `left:${b.x-b.width/2}px;top:${b.y-b.height/2}px;width:${b.width}px;height:${b.height}px`;
+    const dx = a.x-b.x, dy = a.y-b.y, endAngle = bin && card ? -5 : b.angle;
+    const lift = Math.min(Math.hypot(dx,dy)*.18, quick ? 24 : 52);
+    // One eased arc, including the flip, so cards never stop halfway through.
+    const frames = Array.from({ length:9 }, (_, i) => {
+      const p = i/8, q = 1-p, arc = 4*p*q;
+      const sx = p+q*a.width/b.width, sy = p+q*a.height/b.height;
+      return { transform:`translate(${dx*q}px,${dy*q-lift*arc}px) rotate(${a.angle*q+endAngle*p}deg) rotateY(${reveal ? 180*q : 0}deg) scale(${sx},${sy})` };
+    });
     document.body.append(clone);
-    const lift = bin && Math.abs(y) < 50 ? Math.min(innerHeight*.09,80) : 16;
     try {
-      await animate(clone, [
-        { transform:`translate(${x}px,${y}px) scale(${s}) rotate(${bin ? 14 : -8}deg)` },
-        { transform:`translate(${x*.47}px,${y*.48-lift}px) scale(${(s+1)*.55})` },
-        { transform:`rotate(${bin ? -5 : 0}deg)` }
-      ], quick ? 155 : bin ? 360 : 290, index * (quick ? 24 : 52));
+      await animate(clone, frames, quick ? 220 : reveal ? 400 : 350, index * (quick ? 34 : 48));
+      // Cue on arrival, not a second clock: Skip cancels the flight before this runs.
+      if (bin && !index) sfx.clunk();
+      else if (!quick) sfx.tick();
     } finally { clone.remove(); }
   }
   async function countUp(theirs, before, res) {
     const side = $(theirs ? '#away' : '#home'), label = side.querySelector('.totals b'), bar = side.querySelector('.track');
-    const start = performance.now(), run = running;
+    const start = performance.now(), run = running, target = targetOf(theirs ? R : S);
+    const fill = bar.firstElementChild;
+    fill.style.transformOrigin = 'left';
+    fill.style.transform = `scaleX(${Math.min(1,before/target)})`;
+    fill.style.width = '100%';
     await new Promise((done, fail) => {
       function tick(time) {
         if (run.signal.aborted) return fail(run.signal.reason);
         const p = Math.min(1, Math.max(0,(time-start)/510)), value = before + Math.round(res.total*(1-(1-p)**3));
-        label.textContent = num(value); bar.firstElementChild.style.width = `${Math.min(100,value*100/targetOf(S))}%`;
+        label.textContent = num(value); fill.style.transform = `scaleX(${Math.min(1,value/target)})`;
         if (p < 1) requestAnimationFrame(tick); else done();
       }
       requestAnimationFrame(tick);
@@ -3802,11 +3878,15 @@ const battle = (() => {
     piles(owner, counts.discard, counts.deck, leaving?.at(-1) || null);
     if (!hiddenSwap && draws.length) line(t('duelDeal'));
     const deck = $(prefix+'Draw .stack');
-    await Promise.all(draws.map(async (card,i) => {
-      await fly(deck,slots[i],theirs ? null : card,'deal',i,hiddenSwap);
-      if (theirs) slots[i].style.removeProperty('visibility');
-      else slots[i].outerHTML = face(card);
-    }));
+    // Deal into the sorted slots, so the hand doesn't jump when the rival finishes.
+    const slides = theirs ? [] : slideHand(() => { $('.private').outerHTML = privateRow(); });
+    const deals = draws.map(async (card,i) => {
+      const slot = theirs ? slots[i] : $(`.private [data-id="${card.id}"]`);
+      slot.style.visibility = 'hidden';
+      await fly(deck,slot,theirs ? null : card,'deal',i,hiddenSwap);
+      slot.style.removeProperty('visibility');
+    });
+    await Promise.all([...slides,...deals]);
   }
   function bonus(step) {
     if (step.debuffed) return t('blocked');
@@ -3825,6 +3905,7 @@ const battle = (() => {
     [...sources,...plays].forEach(el => el.style.visibility = 'hidden');
     await Promise.all(plays.map(async(el,i) => { await fly(sources[i],el,played[i],'play',i); el.style.visibility = 'visible'; }));
     played.forEach((c,i) => { if (!res.scoring.includes(c)) plays[i].classList.add('spent'); });
+    let cardN = 0;
     for (const step of res.steps) {
       const note = bonus(step), at = played.findIndex(c => c.id === step.id);
       line(step.k === 'wantok' ? `${WANTOK[step.id].name} · ${note}` : stepText(step,res,played));
@@ -3833,6 +3914,8 @@ const battle = (() => {
         : step.k === 'wantok' || step.k === 'again' ? [side.querySelector(`[data-id="${step.by || step.id}"]`)] : [plays[at]];
       const targets = focus.filter(Boolean);
       targets.forEach(el => { el.classList.add('now'); if (el.classList.contains('bubu')) el.classList.add('lit'); });
+      sfx.step(step,cardN);
+      if (step.k === 'card') cardN++;
       await Promise.all([pause(step.k === 'card' ? 330 : 410),...targets.map(pulse),pulse($('.duel .amount')), ...(note && targets.length ? [pop(targets[0],note)] : [])]);
       targets.forEach(el => el.classList.remove('now'));
     }
@@ -3841,15 +3924,17 @@ const battle = (() => {
       : `${num(res.chips)} × ${num(res.mult)} = ${num(res.total)}`);
     $('.duel .estimate').innerHTML = numbers(title,res,res);
     const owner = theirs ? R : S;
+    sfx.total(before.score + res.total >= targetOf(owner));
     await Promise.all([countUp(theirs,before.score,res),pop(side.querySelector('.totals b'),'+'+num(res.total))]);
     side.innerHTML = team(owner,res);
     $('.duel .leadbox').innerHTML = turn(theirs,before.exchange,S.score-(theirs ? R.score : before.opponent));
     await pause(180);
     const draws = theirs ? Array(before.deck - R.deck.length).fill(null) : S.hand.filter(c => !before.hand.includes(c));
     await cycle(theirs,plays.slice(0,-2),slots,privateCards,draws,before);
-    await Promise.all(common.map((el,i) => {
+    await Promise.all(common.map(async (el,i) => {
       const src = plays[privateCards.length+i]; src.style.visibility = 'hidden';
-      return fly(src,el,before.shared[i],'return',i);
+      await fly(src,el,before.shared[i],'return',i);
+      el.style.visibility = 'visible';
     }));
     row.remove(); green.classList.remove('scoring'); common.forEach(el => el.style.removeProperty('visibility'));
   }
@@ -3858,7 +3943,7 @@ const battle = (() => {
     const [left,right] = document.querySelectorAll('.duel .common .card');
     const a = left.getBoundingClientRect(), b = right.getBoundingClientRect();
     await animate(left,[{opacity:1},{opacity:0,transform:'translate(-80%,-30%) rotate(-20deg) scale(.65)'}],290);
-    left.style.visibility = 'hidden';
+    left.style.visibility = 'hidden'; sfx.tick();
     await animate(right,[{transform:'none'},{transform:`translateX(${a.left-b.left}px)`}],290);
     left.innerHTML = right.innerHTML; left.className = right.className; left.style.removeProperty('visibility'); right.style.visibility='hidden';
     const edge = { getBoundingClientRect:() => ({left:b.right+30,top:b.top-15,width:b.width*.55,height:b.height*.55}) };
@@ -3888,9 +3973,17 @@ const battle = (() => {
     ui.busy = true; ui.picked = null; ui.toast = ''; $('#layer').innerHTML = '';
     const run = running = new AbortController(); run.effects = new Set();
     try {
-      if (REDUCED) return;
+      if (REDUCED) {
+        if (!manual && out === 'continue') sfx.total(false);
+        else if (kind === 'discard') sfx.clunk();
+        return;
+      }
       $('.bar').inert = $('.arena').inert = $('.match').inert = true;
-      $('.duel-actions').innerHTML = `<div class="reading" role="status"></div>${move('duelSkip','duelSkip',IC('arrow'))}`;
+      $('.middle > button').disabled = $('#homeBin').disabled = true;
+      $('.middle > small').textContent = t('duelShared');
+      $('#homeDraw small').textContent = t('duelDeck');
+      if (manual) $('.duel .estimate').innerHTML = `<strong>${t('duelDeal')}</strong>`;
+      $('.duel .note-line').outerHTML = `<div class="replay"><div class="reading" role="status"></div><button data-act="duelSkip">${t('duelSkip')} ${IC('arrow')}</button></div>`;
       $('[data-act=duelSkip]').focus({preventScroll:true});
       if (manual) {
         const slots = selected.map(c => $(`.private [data-id="${c.id}"]`));
@@ -3901,9 +3994,10 @@ const battle = (() => {
       if (reply) {
         ui.turn = 'rival'; $('.duel').classList.add('reply'); $('#home').classList.remove('active'); $('#away').classList.add('active');
         $('.leadbox').innerHTML = turn(true,before.exchange,S.score-opponent.score);
-        $('.note-line').textContent = t('theirTurn',{name:R.name});
+        sfx.rival();
+        await animate($('.leadbox'), [{ opacity:.25, translate:'0 -6px' }, { opacity:1, translate:'0 0' }], 280);
         if (reply.ate.length) {
-          line(t('rivalEats',{name:R.name,foods:reply.ate.map(f => KAIKAI[f].name).join(t('and'))})); await pause(480);
+          sfx.eat(); line(t('rivalEats',{name:R.name,foods:reply.ate.map(f => KAIKAI[f].name).join(t('and'))})); await pause(480);
         }
         for (const n of reply.swaps) {
           const slots = [...$('#opponent').children].slice(0,n);
@@ -4287,7 +4381,7 @@ function titleHTML() {
         <div><h2 id="tutorial-title">${t('howToPlay')}</h2><small>${t('tutorialInfo')}</small></div>
         <button class="btn small go" autofocus>${t('close')}</button>
       </form>
-      <img width="1080" height="744" alt="${esc(t('tutorialAlt'))}">
+      <img width="540" height="873" alt="${esc(t('tutorialAlt'))}">
     </dialog>
     ${routeHTML(0, false, true)}
     <div class="rivalpick" role="group" aria-label="${t('raceKazens')}"><span class="rf">${chiefArt('rival', 'f', '')}</span><span>${t('raceKazens')}</span>${Object.keys(RIVAL_MODES).map(m => `<button class="${ui.rivalMode === m ? 'on' : ''}" data-act="rival" data-m="${m}" aria-pressed="${ui.rivalMode === m}">${m === 'off' ? t('off') : RIVAL_MODES[m].label}</button>`).join('')}</div>
@@ -4401,7 +4495,11 @@ function announceBoss() {
   else if (!S.stage) setTimeout(() => say(t('bossLater', { market: m.name, name: curBoss().name })), 500);
 }
 function rivalSync() { ui.turn = 'you'; ui.lostTo = null; ui.rivalBought = []; if (R) rivalStart(R, S); }
-// the middle of the table and the red pile are the Play and Discard buttons now
+function toggleSort() {
+  S.sort = S.sort === 'suit' ? 'rank' : 'suit';
+  sortHand(S);
+}
+// The middle of the table and the red pile are the Play and Discard targets.
 function tablePlay() {
   if (ui.busy || ui.screen !== 'play') return;
   if (!S.sel.size) return say(t('pickToPlay'));
@@ -4512,7 +4610,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (act === 'sort') { S.sort = el.dataset.by; sortHand(S); return render(); }
-  if (act === 'sortnext') { if (ui.busy || ui.screen !== 'play') return; S.sort = S.sort === 'suit' ? 'rank' : 'suit'; sortHand(S); sfx.unlock(); return render(); }
+  if (act === 'sortnext') { if (ui.screen !== 'play') return; toggleSort(); sfx.unlock(); return render(); }
   if (act === 'play') return tablePlay();
   if (act === 'discard') return doDiscard();
   if (act === 'pickw') { ui.picked = ui.picked === el.dataset.id ? null : el.dataset.id; ui.shoutN = (ui.shoutN || 0) + 1; if (ui.picked) chiefTalks(S, ui.picked); else { sfx.hush(); ui.talking = null; } return render(); }
@@ -4545,7 +4643,8 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (ui.screen === 'play' && R && ui.busy) return battle.skip();
-  if (ui.overlay) { ui.overlay = null; render(); }
+  if (ui.overlay) { ui.overlay = null; return render(); }
+  if (ui.screen === 'play' && R && S.sel.size) battle.handle('duelClear');
 });
 document.addEventListener('keydown', e => {
   const t = e.target;

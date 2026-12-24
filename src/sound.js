@@ -31,7 +31,7 @@ const sfx = (() => {
   }
   function noise(dur, { vol = 0.25, at = 0, freq = 1200, q = 0.8, type = 'bandpass' } = {}) {
     const t = ctx.currentTime + at, n = Math.floor(ctx.sampleRate * dur), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    for (let i = 0; i < n; i++) d[i] = soundRandom() * 2 - 1;
     const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     src.buffer = buf; f.type = type; f.frequency.value = freq; f.Q.value = q;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -47,6 +47,8 @@ const sfx = (() => {
   const VOWELS = [[730, 1090], [530, 1840], [290, 2250], [570, 840], [320, 900], [650, 1700]];   // a e i o u ae
   const hashOf = str => { let h = 7; for (const c of String(str)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
   const seeded = seed => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  // Muting or skipping an animation must not advance the game's random stream.
+  const soundRandom = seeded(Date.now());
   let talking = null;                                         // the line being spoken now, so a new click cuts it off
   function bus(vol) {
     if (talking) { const old = talking; old.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.03); setTimeout(() => old.disconnect(), 400); }
@@ -54,7 +56,7 @@ const sfx = (() => {
   }
   function hiss(out, t, dur, freq, vol) {
     const n = Math.floor(ctx.sampleRate * dur), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    for (let i = 0; i < n; i++) d[i] = soundRandom() * 2 - 1;
     const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     src.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.4;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -88,7 +90,7 @@ const sfx = (() => {
   function market(dest, rnd, dur = 2.4) {
     const out = ctx.createGain(); out.gain.value = 0.55; out.connect(dest);   // sits behind the Chief's voice
     const t0 = ctx.currentTime, n = Math.floor(ctx.sampleRate * dur), buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
-    let last = 0; for (let i = 0; i < n; i++) { last = last * 0.97 + (Math.random() * 2 - 1) * 0.3; d[i] = last; }   // soft, brown-ish noise
+    let last = 0; for (let i = 0; i < n; i++) { last = last * 0.97 + (soundRandom() * 2 - 1) * 0.3; d[i] = last; }   // soft, brown-ish noise
     const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     src.buffer = buf; f.type = 'bandpass'; f.frequency.value = 520; f.Q.value = 0.7;
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.35);
@@ -139,7 +141,7 @@ const sfx = (() => {
     rival() { if (!ready()) return; kundu(230, 0, 0.35); kundu(180, 0.12, 0.3); knock(hz(9), 0.22, 0.18); },
     // the Kina Masin: pull the lever, the reels tick, each line lands, then the jackpot
     lever() { if (!ready()) return; noise(0.12, { vol: 0.28, freq: 500, q: 0.7, type: 'lowpass' }); tone(160, 0.2, { type: 'square', vol: 0.08, to: 70 }); knock(hz(-5), 0.16, 0.25); },
-    tick() { if (!ready()) return; tone(hz(24) + Math.random() * 80, 0.025, { type: 'square', vol: 0.025 }); },
+    tick() { if (!ready()) return; tone(hz(24) + soundRandom() * 80, 0.025, { type: 'square', vol: 0.025 }); },
     clunk(n = 1) { if (!ready()) return; knock(hz(n * 2), 0, 0.3); tone(hz(n * 2 + 12), 0.12, { type: 'triangle', vol: 0.1, at: 0.03 }); },
     jackpot(amount = 10) {
       if (!ready()) return;

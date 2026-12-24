@@ -34,8 +34,9 @@ const battle = (() => {
   }
   function piles(who, count = who.discard.length, deck = who.deck.length, top = who.discard.at(-1)) {
     const prefix = who === R ? '#away' : '#home';
-    $(prefix + 'Bin').innerHTML = `<div class="stack">${top ? face(top) : IC('disc')}<b>${count}</b></div><small>${t('duelDrop')}</small>`;
-    $(prefix + 'Draw').innerHTML = `<div class="stack"><b>${deck}</b></div><small>${t('duelDeck')}</small>`;
+    const discard = top ? `<span class="card static s${top.suit}">${cardFace(top)}</span>` : IC('disc');
+    $(prefix + 'Bin').innerHTML = `<span class="stack">${discard}<b>${count}</b></span><small>${t('duelDrop')}</small>`;
+    $(prefix + 'Draw').innerHTML = `<span class="stack"><b>${deck}</b></span><small>${who === S && !ui.busy ? t('duelSort') : t('duelDeck')}</small>`;
   }
   function turn(theirs, exchange, gap) {
     const lead = t(gap > 0 ? 'gapAhead' : gap < 0 ? 'gapBehind' : 'gapLevel', { name: R.name });
@@ -49,13 +50,18 @@ const battle = (() => {
       <div class="math"><span>${num(stage.chips)}</span>×<span>${num(stage.mult)}</span></div>
       <div class="amount">+${num(total)}</div>${result.uncertain ? `<small>${t('previewLuckShort')}</small>` : ''}`;
   }
-  function move(act, key, icon, disabled = false, main = false) {
-    return `<button class="move${main ? ' main' : ''}" data-act="${act}" ${disabled ? 'disabled' : ''}>${icon || ''} ${t(key)}</button>`;
+  function privateRow() {
+    const n = S.hand.length;
+    return `<div class="holds private" style="--count:${n};--overlap:${n > 6 ? -(17 * (n - 6)) / (2 * n) : 0}%">${S.hand.map((c, i) => face(c, 'private', (i - (n - 1) / 2) * 1.6)).join('')}</div>`;
   }
   function draw() {
     ui.boardBuilt = false;
     const picked = privateSelection(S), preview = picked && previewScore(picked, S);
-    const market = marketAt(S.round), boss = market.boss, n = S.hand.length;
+    const canPlay = picked && S.handsLeft > 0;
+    const canDrop = picked && S.discardsLeft > 0 && canReplace(S,picked.length);
+    const sortLabel = t('deckPile',{ n:S.deck.length, by:t(S.sort === 'suit' ? 'byRank' : 'bySuit') });
+    const selection = picked ? `<button data-act="duelClear">${picked.length}/3 · ${t('duelClear')} ×</button>` : `${t('duelPrivate')} · 0/3`;
+    const market = marketAt(S.round), boss = market.boss;
     const label = `${S.round > MAX_ROUND ? '∞ ' : ''}${S.round} · ${market.short} · ${LEVELS[S.stage].name}`;
     const commons = S.shared.map((c, i) => `<div class="common">${face(c, 'shared')}<small>${IC(i ? 'tick' : 'clock')} ${t(i ? 'duelStays' : 'duelLeaves')}</small></div>`).join('');
     $('#app').innerHTML = headerHTML() + `<section class="duel" aria-label="${esc(t('table'))}">
@@ -66,18 +72,43 @@ const battle = (() => {
         <section class="green">
           <div class="holds" id="opponent" style="--count:${R.hand.length}">${R.hand.map((_, i) => back(i - (R.hand.length - 1) / 2)).join('')}</div>
           <div class="leadbox" aria-live="polite">${turn(false, S.exchange, S.score - R.score)}</div>
-          <div class="middle"><small>${t('duelShared')}</small><div class="pair">${commons}</div></div>
-          <div class="estimate" aria-live="polite">${numbers(`${t('duelPrivate')} · ${S.sel.size}/3`, preview)}</div>
-          <div class="holds private" style="--count:${n};--overlap:${n > 6 ? -(17 * (n - 6)) / (2 * n) : 0}%">${S.hand.map((c, i) => face(c, 'private', (i - (n - 1) / 2) * 1.6)).join('')}</div>
+          <div class="middle">
+            <small>${canPlay ? `${S.feast ? FOOD_ICON('mumu') : IC('play')} ${t('duelPlay')}` : t('duelShared')}</small>
+            <div class="pair">${commons}</div>
+            <button data-act="play" aria-label="${esc(t(S.feast ? 'playFeast' : 'playPicked'))}" ${canPlay ? '' : 'disabled'}></button>
+          </div>
+          <div class="estimate" aria-live="polite">${numbers(selection, preview)}</div>
+          ${privateRow()}
           <div class="pack top bin" id="awayBin"></div><div class="pack top draw" id="awayDraw"></div>
-          <div class="pack bin" id="homeBin"></div><div class="pack draw" id="homeDraw"></div>
+          <button class="pack bin" id="homeBin" data-act="discard" aria-label="${esc(t('discPile',{n:S.discardsLeft}))}" ${canDrop ? '' : 'disabled'}></button>
+          <button class="pack draw" id="homeDraw" data-act="sortnext" aria-label="${esc(sortLabel)}" title="${esc(sortLabel)}"></button>
         </section>
         <section class="bench active" id="home">${team(S, preview)}</section>
       </div>
-      <div class="duel-actions">${move('duelClear','duelClear','',!picked)}${move('discard','duelDrop',IC('disc'),!picked || !S.discardsLeft || !canReplace(S,picked.length))}${move('play','duelPlay',S.feast ? FOOD_ICON('mumu') : IC('play'),!picked || !S.handsLeft,true)}${move('sortnext','duelSort',IC('shuffle'))}</div>
       <div class="note-line" role="status">${esc(S.twist ? `${boss.name}: ${boss.text}` : t('duelHint'))}</div>
     </section>`;
     piles(S); piles(R);
+  }
+  // Keep the selection by card ID and slide the hand from its previous positions.
+  function slideHand(redraw) {
+    const cards = () => [...document.querySelectorAll('.private .card')];
+    const positions = !REDUCED && new Map(cards().map(card => [card.dataset.id, card.getBoundingClientRect()]));
+    redraw();
+    const slides = [];
+    if (REDUCED) return slides;
+    for (const card of cards()) {
+      const from = positions.get(card.dataset.id), to = card.getBoundingClientRect();
+      if (!from || (from.left === to.left && from.top === to.top)) continue;
+      const frames = [{ translate:`${from.left-to.left}px ${from.top-to.top}px` }, { translate:'0 0' }];
+      if (running) slides.push(animate(card,frames,260));
+      else card.animate(frames, { duration:180, easing:'ease-out' });
+    }
+    return slides;
+  }
+  function updateHand(change, focus) {
+    slideHand(() => { change(); render(); });
+    $(focus)?.focus({ preventScroll:true });
+    sfx.tick();
   }
   function info() {
     const { who, id } = detail, w = WANTOK[id], boss = curBoss();
@@ -98,13 +129,13 @@ const battle = (() => {
     if (act === 'sell' && ui.overlay === 'duelInfo') { ui.overlay = null; return false; }
     if (ui.overlay) return false;
     if (act === 'eat' && S.food[+el.dataset.i] === 'kulau') { exchange('kulau', +el.dataset.i); return true; }
-    if (act === 'duelClear') { S.sel.clear(); render(); return true; }
+    if (act === 'duelClear') { updateHand(() => S.sel.clear(), '.private .card'); return true; }
+    if (act === 'sortnext') { updateHand(toggleSort, '#homeDraw'); return true; }
     if (act !== 'duelCard') return false;
-    const id = +el.dataset.id;
-    if (S.sel.has(id)) S.sel.delete(id);
-    else if (S.sel.size < selectionLimit(S)) S.sel.add(id);
-    else { $('.duel .note-line').textContent = t('duelMax'); return true; }
-    render(); $(`.private [data-id="${id}"]`)?.focus({ preventScroll:true }); return true;
+    const id = +el.dataset.id, picked = S.sel.has(id);
+    if (!picked && S.sel.size >= selectionLimit(S)) { $('.duel .note-line').textContent = t('duelMax'); return true; }
+    updateHand(() => picked ? S.sel.delete(id) : S.sel.add(id), `.private [data-id="${id}"]`);
+    return true;
   }
 
   // Every transient node and animation is scoped to this exchange. The Skip button
@@ -130,7 +161,7 @@ const battle = (() => {
     run.effects.add(a);
     try { await a.finished; } finally { run.effects.delete(a); a.cancel(); }
   }
-  const pulse = el => animate(el, [{ scale:'1' }, { scale:'1.13' }, { scale:'1' }], 220);
+  const pulse = el => animate(el, [{ scale:'1' }, { scale:'1.09', offset:.4 }, { scale:'1' }], 270);
   function line(message) { $('.duel .reading').innerHTML = tuskify(esc(message)); }
   async function pop(el, txt) {
     const r = el.getBoundingClientRect(), node = document.createElement('div');
@@ -140,31 +171,49 @@ const battle = (() => {
     try { await animate(node, [{ opacity:0 }, { opacity:1, offset:.2 }, { opacity:1, transform:'translateY(-9px)', offset:.8 }, { opacity:0, transform:'translateY(-18px)' }], 320); }
     finally { node.remove(); }
   }
+  // A tilted card's bounding rectangle is larger than the card itself. Use its
+  // centre for the path but keep the actual face size and fan angle at each end.
+  function flightBox(el) {
+    const r = el.getBoundingClientRect();
+    const angle = el.matches?.('.back, .private .card[aria-pressed=false]') ? parseFloat(el.style.getPropertyValue('--a')) : 0;
+    return { x:r.left+r.width/2, y:r.top+r.height/2, angle,
+      width:angle ? el.offsetWidth : r.width, height:angle ? el.offsetHeight : r.height };
+  }
   async function fly(from, to, card, kind, index = 0, quick = false) {
-    const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
-    const wrap = document.createElement('div'); wrap.innerHTML = card ? face(card) : back(0);
-    const clone = wrap.firstChild, bin = kind === 'bin';
-    clone.classList.add('deal-flight'); clone.setAttribute('aria-hidden','true');
-    const x = a.left+a.width/2-b.left-b.width/2, y = a.top+a.height/2-b.top-b.height/2, s = a.width/b.width;
-    clone.style.cssText = `left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`;
+    const a = flightBox(from), b = flightBox(to), bin = kind === 'bin';
+    const reveal = kind === 'play' && from.classList.contains('back');
+    const clone = document.createElement('div');
+    clone.className = 'deal-flight'; clone.setAttribute('aria-hidden','true');
+    clone.innerHTML = (card ? face(card) : '') + (!card || reveal ? back(0) : '');
+    clone.style.cssText = `left:${b.x-b.width/2}px;top:${b.y-b.height/2}px;width:${b.width}px;height:${b.height}px`;
+    const dx = a.x-b.x, dy = a.y-b.y, endAngle = bin && card ? -5 : b.angle;
+    const lift = Math.min(Math.hypot(dx,dy)*.18, quick ? 24 : 52);
+    // One eased arc, including the flip, so cards never stop halfway through.
+    const frames = Array.from({ length:9 }, (_, i) => {
+      const p = i/8, q = 1-p, arc = 4*p*q;
+      const sx = p+q*a.width/b.width, sy = p+q*a.height/b.height;
+      return { transform:`translate(${dx*q}px,${dy*q-lift*arc}px) rotate(${a.angle*q+endAngle*p}deg) rotateY(${reveal ? 180*q : 0}deg) scale(${sx},${sy})` };
+    });
     document.body.append(clone);
-    const lift = bin && Math.abs(y) < 50 ? Math.min(innerHeight*.09,80) : 16;
     try {
-      await animate(clone, [
-        { transform:`translate(${x}px,${y}px) scale(${s}) rotate(${bin ? 14 : -8}deg)` },
-        { transform:`translate(${x*.47}px,${y*.48-lift}px) scale(${(s+1)*.55})` },
-        { transform:`rotate(${bin ? -5 : 0}deg)` }
-      ], quick ? 155 : bin ? 360 : 290, index * (quick ? 24 : 52));
+      await animate(clone, frames, quick ? 220 : reveal ? 400 : 350, index * (quick ? 34 : 48));
+      // Cue on arrival, not a second clock: Skip cancels the flight before this runs.
+      if (bin && !index) sfx.clunk();
+      else if (!quick) sfx.tick();
     } finally { clone.remove(); }
   }
   async function countUp(theirs, before, res) {
     const side = $(theirs ? '#away' : '#home'), label = side.querySelector('.totals b'), bar = side.querySelector('.track');
-    const start = performance.now(), run = running;
+    const start = performance.now(), run = running, target = targetOf(theirs ? R : S);
+    const fill = bar.firstElementChild;
+    fill.style.transformOrigin = 'left';
+    fill.style.transform = `scaleX(${Math.min(1,before/target)})`;
+    fill.style.width = '100%';
     await new Promise((done, fail) => {
       function tick(time) {
         if (run.signal.aborted) return fail(run.signal.reason);
         const p = Math.min(1, Math.max(0,(time-start)/510)), value = before + Math.round(res.total*(1-(1-p)**3));
-        label.textContent = num(value); bar.firstElementChild.style.width = `${Math.min(100,value*100/targetOf(S))}%`;
+        label.textContent = num(value); fill.style.transform = `scaleX(${Math.min(1,value/target)})`;
         if (p < 1) requestAnimationFrame(tick); else done();
       }
       requestAnimationFrame(tick);
@@ -182,11 +231,15 @@ const battle = (() => {
     piles(owner, counts.discard, counts.deck, leaving?.at(-1) || null);
     if (!hiddenSwap && draws.length) line(t('duelDeal'));
     const deck = $(prefix+'Draw .stack');
-    await Promise.all(draws.map(async (card,i) => {
-      await fly(deck,slots[i],theirs ? null : card,'deal',i,hiddenSwap);
-      if (theirs) slots[i].style.removeProperty('visibility');
-      else slots[i].outerHTML = face(card);
-    }));
+    // Deal into the sorted slots, so the hand doesn't jump when the rival finishes.
+    const slides = theirs ? [] : slideHand(() => { $('.private').outerHTML = privateRow(); });
+    const deals = draws.map(async (card,i) => {
+      const slot = theirs ? slots[i] : $(`.private [data-id="${card.id}"]`);
+      slot.style.visibility = 'hidden';
+      await fly(deck,slot,theirs ? null : card,'deal',i,hiddenSwap);
+      slot.style.removeProperty('visibility');
+    });
+    await Promise.all([...slides,...deals]);
   }
   function bonus(step) {
     if (step.debuffed) return t('blocked');
@@ -205,6 +258,7 @@ const battle = (() => {
     [...sources,...plays].forEach(el => el.style.visibility = 'hidden');
     await Promise.all(plays.map(async(el,i) => { await fly(sources[i],el,played[i],'play',i); el.style.visibility = 'visible'; }));
     played.forEach((c,i) => { if (!res.scoring.includes(c)) plays[i].classList.add('spent'); });
+    let cardN = 0;
     for (const step of res.steps) {
       const note = bonus(step), at = played.findIndex(c => c.id === step.id);
       line(step.k === 'wantok' ? `${WANTOK[step.id].name} · ${note}` : stepText(step,res,played));
@@ -213,6 +267,8 @@ const battle = (() => {
         : step.k === 'wantok' || step.k === 'again' ? [side.querySelector(`[data-id="${step.by || step.id}"]`)] : [plays[at]];
       const targets = focus.filter(Boolean);
       targets.forEach(el => { el.classList.add('now'); if (el.classList.contains('bubu')) el.classList.add('lit'); });
+      sfx.step(step,cardN);
+      if (step.k === 'card') cardN++;
       await Promise.all([pause(step.k === 'card' ? 330 : 410),...targets.map(pulse),pulse($('.duel .amount')), ...(note && targets.length ? [pop(targets[0],note)] : [])]);
       targets.forEach(el => el.classList.remove('now'));
     }
@@ -221,15 +277,17 @@ const battle = (() => {
       : `${num(res.chips)} × ${num(res.mult)} = ${num(res.total)}`);
     $('.duel .estimate').innerHTML = numbers(title,res,res);
     const owner = theirs ? R : S;
+    sfx.total(before.score + res.total >= targetOf(owner));
     await Promise.all([countUp(theirs,before.score,res),pop(side.querySelector('.totals b'),'+'+num(res.total))]);
     side.innerHTML = team(owner,res);
     $('.duel .leadbox').innerHTML = turn(theirs,before.exchange,S.score-(theirs ? R.score : before.opponent));
     await pause(180);
     const draws = theirs ? Array(before.deck - R.deck.length).fill(null) : S.hand.filter(c => !before.hand.includes(c));
     await cycle(theirs,plays.slice(0,-2),slots,privateCards,draws,before);
-    await Promise.all(common.map((el,i) => {
+    await Promise.all(common.map(async (el,i) => {
       const src = plays[privateCards.length+i]; src.style.visibility = 'hidden';
-      return fly(src,el,before.shared[i],'return',i);
+      await fly(src,el,before.shared[i],'return',i);
+      el.style.visibility = 'visible';
     }));
     row.remove(); green.classList.remove('scoring'); common.forEach(el => el.style.removeProperty('visibility'));
   }
@@ -238,7 +296,7 @@ const battle = (() => {
     const [left,right] = document.querySelectorAll('.duel .common .card');
     const a = left.getBoundingClientRect(), b = right.getBoundingClientRect();
     await animate(left,[{opacity:1},{opacity:0,transform:'translate(-80%,-30%) rotate(-20deg) scale(.65)'}],290);
-    left.style.visibility = 'hidden';
+    left.style.visibility = 'hidden'; sfx.tick();
     await animate(right,[{transform:'none'},{transform:`translateX(${a.left-b.left}px)`}],290);
     left.innerHTML = right.innerHTML; left.className = right.className; left.style.removeProperty('visibility'); right.style.visibility='hidden';
     const edge = { getBoundingClientRect:() => ({left:b.right+30,top:b.top-15,width:b.width*.55,height:b.height*.55}) };
@@ -268,9 +326,17 @@ const battle = (() => {
     ui.busy = true; ui.picked = null; ui.toast = ''; $('#layer').innerHTML = '';
     const run = running = new AbortController(); run.effects = new Set();
     try {
-      if (REDUCED) return;
+      if (REDUCED) {
+        if (!manual && out === 'continue') sfx.total(false);
+        else if (kind === 'discard') sfx.clunk();
+        return;
+      }
       $('.bar').inert = $('.arena').inert = $('.match').inert = true;
-      $('.duel-actions').innerHTML = `<div class="reading" role="status"></div>${move('duelSkip','duelSkip',IC('arrow'))}`;
+      $('.middle > button').disabled = $('#homeBin').disabled = true;
+      $('.middle > small').textContent = t('duelShared');
+      $('#homeDraw small').textContent = t('duelDeck');
+      if (manual) $('.duel .estimate').innerHTML = `<strong>${t('duelDeal')}</strong>`;
+      $('.duel .note-line').outerHTML = `<div class="replay"><div class="reading" role="status"></div><button data-act="duelSkip">${t('duelSkip')} ${IC('arrow')}</button></div>`;
       $('[data-act=duelSkip]').focus({preventScroll:true});
       if (manual) {
         const slots = selected.map(c => $(`.private [data-id="${c.id}"]`));
@@ -281,9 +347,10 @@ const battle = (() => {
       if (reply) {
         ui.turn = 'rival'; $('.duel').classList.add('reply'); $('#home').classList.remove('active'); $('#away').classList.add('active');
         $('.leadbox').innerHTML = turn(true,before.exchange,S.score-opponent.score);
-        $('.note-line').textContent = t('theirTurn',{name:R.name});
+        sfx.rival();
+        await animate($('.leadbox'), [{ opacity:.25, translate:'0 -6px' }, { opacity:1, translate:'0 0' }], 280);
         if (reply.ate.length) {
-          line(t('rivalEats',{name:R.name,foods:reply.ate.map(f => KAIKAI[f].name).join(t('and'))})); await pause(480);
+          sfx.eat(); line(t('rivalEats',{name:R.name,foods:reply.ate.map(f => KAIKAI[f].name).join(t('and'))})); await pause(480);
         }
         for (const n of reply.swaps) {
           const slots = [...$('#opponent').children].slice(0,n);
