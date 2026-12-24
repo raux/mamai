@@ -15,6 +15,12 @@ let LANG = (() => {
 
 const STR = {};
 STR.en = {
+  duelYou: 'You', duelTurn: 'Turn {n}', duelTarget: 'Target', duelHands: 'Hands', duelDrops: 'Discards',
+  duelShared: 'Shared · locked', duelLeaves: 'Leaves', duelStays: 'Stays', duelPrivate: 'Private', duelPick: 'Pick 1–3 cards',
+  duelClear: 'Clear', duelPlay: 'Play hand', duelDrop: 'Discard', duelSort: 'Sort', duelSkip: 'Skip', duelDeck: 'Deck',
+  duelHint: 'Both shared cards are required. Pick 1–3 private cards.', duelMax: 'Deselect a private card to swap it. Three maximum.',
+  duelDeal: 'Dealing replacements', duelRotate: 'Rotating shared cards', duelRate: '{mode} rival · {score} × {rate}% = {total}',
+  duelRules: 'Both players use both shared cards plus 1–3 private cards. Only cards in the scoring combination earn card points. After both plays, the left shared card leaves and a new one arrives on the right. Discarding replaces only private cards and does not end your turn.',
   specialRare: 'Special Rare', previewLuck: 'Laki chance not included', previewLuckShort: '+ possible Laki',
   // top bar
   moneyTip: 'Pig tusks: your money', soundOn: 'Sound on', soundOff: 'Sound off', soundFx: 'Sound effects',
@@ -68,10 +74,10 @@ STR.en = {
   tutorialAlt: 'Discard two cards, play three 10s and two 5s for a Full House, then collect tusks and buy a Bubu at the Stoa.',
   how: [
     'Each <b>market</b> is a day of three rounds: <b>Moning</b>, <b>Apinun</b> (afternoon), then the <b>boss vendor</b>. Each round has a sales target, and you get a few <b>hands</b> and <b>discards</b> to reach it.',
-    'Your hand is drawn from the bilum. Pick up to 5 cards and play them as a poker hand. Score is <b>Chips x Mult</b>.',
+    'In Solo, pick up to 5 cards from your bilum. In a race, add 1–3 private cards to both shared cards. Score is <b>Chips x Mult</b>.',
     'After every round, collect <b>pig tusks</b> (your money) and spend them at the <b>Stoa</b> (trade store) on Bubus to guide you, hand upgrades and a wider circle for more guides.',
     'You start with <b>Lepei</b>, a sleepy guide who does nothing and sells for nothing. Lepei just keeps a seat warm.',
-    'Racing the <b>Kazens</b>: your cousin Kazen Kev or Kazen Kat sets up at the same markets. You take turns, one hand each. If your cousin reaches the target first, you lose the round. They get tougher market by market.',
+    'Racing the <b>Kazens</b>: your cousin Kazen Kev or Kazen Kat sets up at the same markets. You take turns, one hand each. After both plays the left shared card leaves and a new one arrives on the right. If your cousin reaches the target first, you lose the round. They get tougher market by market.',
     'Buy <b>kaikai</b> (food) at the Stoa and eat it mid-round for an extra hand, an extra discard, a fresh hand, or a mumu feast that doubles your next hand. Pair Bubus from the same <b>region</b> for a Wantok bonus. Between markets, something always happens on the <b>PMV</b>.',
     'At the Stoa you can also buy a <b>mark</b> to paint onto up to 3 cards in your bilum for the rest of the run: <b>Bilas</b> +30 Chips, <b>Paia</b> +4 Mult, <b>Kina</b> earns a tusk, <b>Olkala</b> counts as every suit, <b>Laki</b> is a lucky roll. Marked cards wear a tattoo. You can also sell kaikai back at the Stoa: tap it in your pocket.',
     'The boss round has a bigger target and the boss’s house rule. Beat all {max} bosses, ending at Gordons, to win.',
@@ -111,6 +117,12 @@ STR.en = {
 };
 
 STR.ja = {
+  duelYou: 'あなた', duelTurn: 'ターン {n}', duelTarget: '目標', duelHands: '残りハンド', duelDrops: '捨て札',
+  duelShared: '共有・固定', duelLeaves: '交代', duelStays: '残る', duelPrivate: '手札', duelPick: '1〜3枚選択',
+  duelClear: '解除', duelPlay: '出す', duelDrop: '捨てる', duelSort: '並べ替え', duelSkip: 'スキップ', duelDeck: '山札',
+  duelHint: '共有カードは両方必須。手札を1〜3枚選びます。', duelMax: '手札は最大3枚。1枚解除して入れ替えましょう。',
+  duelDeal: '手札を補充', duelRotate: '共有カードを交代', duelRate: '相手（{mode}）・{score} × {rate}% = {total}',
+  duelRules: '両者とも共有カード2枚と自分の手札1〜3枚を使います。役を作るカードだけが加点対象です。両者が出したら左の共有カードが消え、右に新しいカードが加わります。捨てられるのは手札だけで、捨てても自分の番は続きます。',
   specialRare: 'スペシャルレア', previewLuck: 'Lakiの抽選結果は含まれません', previewLuckShort: '＋Laki抽選',
   moneyTip: '豚の牙：お金', soundOn: '音：オン', soundOff: '音：オフ', soundFx: '効果音',
   handsTip: 'ポーカーの役', newGame: '新しいゲーム', toLight: '明るい背景', toDark: '暗い背景', language: '言語',
@@ -154,7 +166,7 @@ STR.ja = {
   tutorialAlt: '2枚捨てて、10を3枚と5を2枚出してフルハウスを作ります。豚の牙を受け取り、StoaでBubuを買います。',
   how: [
     '<b>市場</b>は1日3ラウンド：<b>Moning</b>（朝）、<b>Apinun</b>（午後）、そして<b>ボスの売り手</b>。ラウンドごとに売上目標があり、決まった数の<b>ハンド</b>と<b>捨て札</b>で達成します。',
-    '手札はビルムから配られます。最大5枚を選んでポーカーの役として出します。得点は<b>チップ×倍率</b>です。',
+    'ソロでは手札から最大5枚を選びます。対戦では共有カード2枚と手札1〜3枚を使います。両者が出すと左の共有カードが消え、右に新しいカードが加わります。得点は<b>チップ×倍率</b>です。',
     'ラウンドが終わるたびに<b>豚の牙</b>（お金）がもらえます。<b>Stoa</b>（売店）で、ガイドのBubu、役の強化、ガイド席の追加に使いましょう。',
     '最初のガイドは<b>Lepei</b>。何もしない、売っても0の眠たいガイドです。席を温めているだけ。',
     '<b>いとこ（Kazen）</b>と競争：Kazen Kev か Kazen Kat が同じ市場に店を出します。1ハンドずつ交代。いとこが先に目標に届いたら、そのラウンドは負け。市場を進むほど強くなります。',
@@ -193,6 +205,12 @@ STR.ja = {
 };
 
 STR.zh = {
+  duelYou: '你', duelTurn: '回合 {n}', duelTarget: '目标', duelHands: '出牌次数', duelDrops: '弃牌次数',
+  duelShared: '共享 · 锁定', duelLeaves: '即将离开', duelStays: '保留', duelPrivate: '手牌', duelPick: '选 1–3 张',
+  duelClear: '清空', duelPlay: '出牌', duelDrop: '弃牌', duelSort: '排序', duelSkip: '跳过', duelDeck: '牌堆',
+  duelHint: '两张共享牌已锁定。再选 1–3 张手牌。', duelMax: '最多选 3 张手牌。取消一张再换牌。',
+  duelDeal: '补充手牌', duelRotate: '更换共享牌', duelRate: '对手（{mode}）· {score} × {rate}% = {total}',
+  duelRules: '双方都要使用两张共享牌和 1–3 张手牌。只有组成牌型的牌才会贡献牌点。双方出牌后，左边的共享牌离开，右边补入一张新牌。弃牌只更换手牌，不会结束你的回合。',
   specialRare: '特别稀有', previewLuck: '不含 Laki 随机效果', previewLuckShort: '＋Laki随机',
   moneyTip: '猪牙：你的钱', soundOn: '声音：开', soundOff: '声音：关', soundFx: '音效',
   handsTip: '扑克牌型', newGame: '新游戏', toLight: '浅色背景', toDark: '深色背景', language: '语言',
@@ -236,7 +254,7 @@ STR.zh = {
   tutorialAlt: '弃掉两张牌，打出三张 10 和两张 5 组成葫芦，然后领取猪牙，在 Stoa 购买 Bubu。',
   how: [
     '每个<b>市场</b>是一天，分三个回合：<b>Moning</b>（早上）、<b>Apinun</b>（下午），最后是<b>摊主老板</b>。每回合都有销售目标，你有几次<b>出牌</b>和<b>弃牌</b>机会来达成。',
-    '手牌从布袋里抽。最多选 5 张，按扑克牌型打出。得分 = <b>筹码 × 倍率</b>。',
+    '单人模式最多出 5 张手牌。对战时必须用两张共享牌和 1–3 张手牌。双方出牌后，左边的共享牌离开，右边补入一张新牌。得分 = <b>筹码 × 倍率</b>。',
     '每回合结束后，你会得到<b>猪牙</b>（你的钱），可以在 <b>Stoa</b>（小卖店）买 Bubu 向导、升级牌型，或者买更多向导座位。',
     '一开始你只有 <b>Lepei</b>，一个爱睡觉的向导，什么都不做，卖也卖不出钱，只是占个座位。',
     '和<b>表亲（Kazen）</b>比赛：表亲 Kazen Kev 或 Kazen Kat 会在同一个市场摆摊。你们轮流出牌，一人一次。如果表亲先达到目标，这回合你就输了。市场越往后，表亲越厉害。',

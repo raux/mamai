@@ -96,52 +96,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* the race against the Kazens */
 .rf { display: inline-block; width: 26px; height: 26px; border-radius: 50%; overflow: hidden; background: #1e6b74; flex: 0 0 auto; }
 .rf svg { width: 100%; height: 100%; display: block; }
-.rivalbox { display: grid; gap: 5px; }
-.rchiefs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.rchiefs .rl { font-size: 10.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--teal-text); opacity: .8; margin-right: 2px; }
-.rchiefs .rnone { font-size: 11px; color: var(--muted); }
-@media (min-width: 761px) { .rchiefs .rl { flex-basis: 100%; } }
 /* shorter desktop screens: drop the market's one-line description so the side panel fits */
 @media (min-width: 761px) and (max-height: 820px) { #aside .round-sub { display: none; } #aside.panel { gap: 10px; } }
-.rc { width: 30px; height: 30px; padding: 0; border-radius: 8px; border: 2px solid #1e6b74; background: var(--tint, #555); overflow: hidden; }
-.rc svg { width: 100%; height: 100%; display: block; }
-.rc:hover { border-color: #8fd8e0; }
-.rivalrow { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 800; color: var(--teal-text); }
-.rivalrow .rn { white-space: nowrap; }
-.rivalrow .rbar { flex: 1 1 auto; height: 9px; border-radius: 6px; background: var(--ground); border: 1px solid var(--line); overflow: hidden; min-width: 30px; }
-.rivalrow .rbar i { display: block; height: 100%; background: linear-gradient(90deg, #1e6b74, #8fd8e0); transition: width .6s ease; }
 .mkn { display: inline-flex; align-items: baseline; margin-right: 7px; padding: 1px 7px 0; border-radius: 8px; background: var(--ink); color: var(--ground); font-family: var(--f-big); font-size: .72em; line-height: 1.25; vertical-align: 3px; }
 .mkn small { font-size: .7em; opacity: .7; }
 .mkn.endless { background: var(--gold); color: #241604; }
 .endless-choice { display: grid; gap: 10px; text-align: center; padding-top: 10px; border-top: 1px solid var(--line); }
 .endless-choice p { margin: 0; line-height: 1.4; }
-.rgap { display: flex; align-items: center; gap: 8px; padding: 4px 9px; border-radius: 10px; font-size: 12px; font-weight: 800; border: 1px solid var(--line); background: var(--ground); }
-.rgap .gn { font-family: var(--f-big); font-weight: 400; font-size: 17px; min-width: 42px; }
-.rgap.ahead { border-color: var(--leaf); } .rgap.ahead .gn { color: var(--leaf); }
-.rgap.behind { border-color: #1e6b74; background: rgba(30,107,116,.12); } .rgap.behind .gn, .rgap.behind .gt { color: var(--teal-text); }
-.rgap.level .gn { color: var(--muted); }
-.rivalrow b { font-family: var(--f-big); font-weight: 400; font-size: 15px; color: var(--teal-text); min-width: 34px; text-align: right; }
-.turnb { position: absolute; left: 50%; top: 2px; transform: translate(-50%, -50%) translateY(4px); z-index: 260; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
-  display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 999px; font-family: var(--f-display); font-size: 14px; letter-spacing: .03em; white-space: nowrap; }
-.turnb.on { opacity: 1; transform: translate(-50%, -50%); }
-.turnb.you { background: var(--gold); color: #2a1f00; }
-.turnb.them { background: #1e6b74; color: #fff; box-shadow: 0 0 0 3px rgba(143,216,224,.25); }
-.turnb .tf { width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,.2); margin-left: -6px; }
-.rtally { position: absolute; left: 50%; z-index: 300; transform: translate(-50%, -6px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
-  display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 14px; background: rgba(12,30,33,.95); border: 2px solid #1e6b74; color: var(--ink); font-size: 15px; white-space: nowrap; box-shadow: 0 10px 24px -8px rgba(0,0,0,.8); }
-.rtally.on { opacity: 1; transform: translate(-50%, 0); }
-.rtally .rf { width: 34px; height: 34px; }
-.rtally b { color: var(--teal-text); }
-.rtally .rs { font-family: var(--f-big); font-size: 28px; color: var(--teal-text); text-shadow: 0 2px 0 rgba(0,0,0,.5); }
-.bc.rival { pointer-events: none; }
-.bc.rival .card { box-shadow: 0 0 0 2px #1e6b74, 0 10px 14px -8px rgba(0,0,0,.75); }
 .rivalnote { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); background: rgba(30,107,116,.15); border: 1px solid rgba(30,107,116,.6); border-radius: 12px; padding: 8px 10px; }
 .rivalnote .rf { width: 34px; height: 34px; }
 .rivalnote b { color: var(--teal-text); }
 .rivalpick { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; font-weight: 800; font-size: 14px; }
 .rivalpick button { background: var(--ground-2); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-weight: 800; font-size: 13px; color: var(--muted); }
 .rivalpick button.on { background: #1e6b74; border-color: #8fd8e0; color: #fff; }
-@media (max-width: 760px) { #aside .rivalbox { grid-column: 1 / -1; gap: 3px; } #aside .rc { width: 22px; height: 22px; border-radius: 6px; border-width: 1.5px; } #aside .rchiefs .rl { font-size: 9px; } #aside .rivalrow { grid-column: 1 / -1; font-size: 11px; } #aside .rgap { padding: 2px 8px; font-size: 11px; } #aside .rgap .gn { font-size: 14px; min-width: 34px; } #aside .rivalrow .rf { width: 20px; height: 20px; } .rtally { font-size: 13px; padding: 6px 10px; gap: 8px; } .rtally .rs { font-size: 22px; } .turnb { font-size: 12px; padding: 2px 10px; } }
 /* the Kina Masin */
 .masin { position: relative; border-radius: 22px 22px 16px 16px; padding: 14px 54px 14px 14px; cursor: pointer; user-select: none;
   background: linear-gradient(180deg, #8a1424, #5a0c17); border: 4px solid #c99a0a; box-shadow: inset 0 0 0 3px #3a0a10, 0 12px 26px -12px rgba(0,0,0,.9); display: grid; gap: 8px; }
@@ -224,9 +191,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn.choice small { font-family: var(--f-body); font-weight: 700; font-size: 12px; letter-spacing: 0; opacity: .85; }
 @media (max-width: 760px) { .food { width: 34px; height: 34px; border-radius: 8px; padding: 2px; } .pocket { gap: 4px; padding: 3px; } .trayrow { gap: 6px; } .wt .rg { width: 13px; height: 13px; left: 2px; top: 2px; } .wt .rg .ic { width: 9px; height: 9px; } .choices { grid-template-columns: 1fr; } .pmv .bus { width: min(240px, 70%); } }
 /* a Chief nattering away */
-.talking .art, .rc.talking svg { animation: jabber .16s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+.talking .art { animation: jabber .16s ease-in-out infinite alternate; transform-origin: 50% 90%; }
 @keyframes jabber { from { transform: rotate(-4deg) translateY(0); } to { transform: rotate(4deg) translateY(-2px); } }
-@media (prefers-reduced-motion: reduce) { .talking .art, .rc.talking svg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .talking .art { animation: none; } }
 /* the boss card is a row of market stalls: empty in Moning and Apinun, the boss behind the table in the boss round */
 .boss { position: relative; overflow: hidden; isolation: isolate; }
 .boss::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .3;
@@ -838,7 +805,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   --gold-text: #8a6100; --pink-text: #b0142c; --teal-text: #136670; color-scheme: light;
 }
 :root[data-theme="light"] body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 32'%3E%3Cpath d='M0 8l6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6' fill='none' stroke='%236e461e' stroke-opacity='.09' stroke-width='1.300'/%3E%3Cpath d='M0 24l6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6' fill='none' stroke='%236e461e' stroke-opacity='.09' stroke-width='1.300'/%3E%3Ccircle cx='12' cy='16' r='1.600' fill='%236e461e' fill-opacity='.09'/%3E%3Ccircle cx='36' cy='16' r='1.600' fill='%236e461e' fill-opacity='.09'/%3E%3Cpath d='M21 16h6' stroke='%236e461e' stroke-opacity='.09' stroke-width='1.300'/%3E%3C/svg%3E"); }
-[data-theme="light"] :is(.felt, .tally, .rtally, .masin, .boss.empty .stg, .toast, .food, .scard.reroll, .taunt .speech, #fx) { --gold-text: var(--gold); --pink-text: #ff8a97; --teal-text: #8fd8e0; }
+[data-theme="light"] :is(.felt, .tally, .masin, .boss.empty .stg, .toast, .food, .scard.reroll, .taunt .speech, #fx) { --gold-text: var(--gold); --pink-text: #ff8a97; --teal-text: #8fd8e0; }
 [data-theme="light"] .boss.empty::after { background: linear-gradient(90deg, rgba(255,250,241,.94) 0, rgba(255,250,241,.5) 45%, rgba(255,250,241,0)); }
 [data-theme="light"] .boss.empty .bn { text-shadow: none; }
 [data-theme="light"] .taunt .speech .ghost { color: rgba(255,255,255,.8); border-color: rgba(255,255,255,.35); }
@@ -944,6 +911,108 @@ body:has(.tutorial[open]) { overflow: hidden; }
   .bar:has(.money) .brand { font-size: clamp(14px, 4.5vw, 18px); }
 }
 @media (max-width: 760px) { .langpick { display: none; } }   /* phones: the EN / 日 / 中 button in the top bar does the job */
+
+/* Kazen duel: two mirrored stalls, one market row. Solo keeps its free-drag felt. */
+body:has(.duel) { padding-block: 7px; }
+.app:has(.duel) { gap: 6px; }
+.duel { --cream:#fff1d3; --amber:#ffcf57; --mint:#78f2dc; --rose:#ff8777; --scale:clamp(6px,1svh,10px); --tile:min(8.4svh,80px); --stack:min(4.8svh,48px); --show:min(8vw,9.6svh,96px); font-weight:800; }
+.duel :where(button:not(.food,.card)) { appearance:none; padding:0; background:none; border:0; font:inherit; color:inherit; touch-action:manipulation; }
+.duel button:disabled { cursor:default; }
+.duel button:enabled:hover { filter:brightness(1.13); }
+.duel .match, .duel .bench, .duel .totals, .duel .counts, .duel .crew, .duel .holds, .duel .pair, .duel .duel-actions, .duel .math, .duel .show-row { display:flex; align-items:center; justify-content:center; gap:8px; }
+.duel .match { justify-content:space-between; font:clamp(16px,2.4svh,25px) var(--f-big); margin:0 6px 6px; }
+.duel .match strong { color:var(--gold-text); font-weight:400; white-space:nowrap; }
+.duel .match button { display:flex; align-items:center; gap:6px; font:800 14px var(--f-body); }
+.duel .boss-icon { width:32px; height:32px; background:#6d3727; border-radius:50%; }
+.duel .arena { overflow:hidden; border-radius:24px; border:2px solid #976d46; box-shadow:0 7px 22px #0005; background:#092723; color:var(--cream); }
+.duel .bench { position:relative; padding:calc(var(--scale)*1.15) 3%; gap:4%; --team:var(--rose); background:linear-gradient(110deg,#82272d,#481519 50%,#29161b); isolation:isolate; }
+.duel #home { --team:var(--mint); background:linear-gradient(110deg,#076467,#05363a 50%,#0e232c); }
+.duel .bench::before,.duel .green::before { content:''; position:absolute; inset:0; z-index:-1; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'%3E%3Cpath d='M0 15 15 0 30 15 45 0 60 15 45 30 30 15 15 30Z' fill='none' stroke='%23ffcb82' stroke-width='2'/%3E%3Cpath d='m7 15 8-8 8 8-8 8zm30 0 8-8 8 8-8 8z' fill='%23ffcb82'/%3E%3C/svg%3E") center/57px 28.5px; opacity:.065; }
+.duel .bench.active { box-shadow:inset 0 0 22px #ffed9f25; }
+.duel .seat { flex:1; display:flex; gap:clamp(10px,1.5vw,20px); align-items:center; min-width:0; }
+.duel .avatar { width:clamp(64px,9.8svh,104px); border:3px solid var(--team); border-radius:50%; background:linear-gradient(#ffcb68,#943735); box-shadow:0 0 0 3px #180b0baf,0 6px 12px #1008; }
+.duel #home .avatar { background:linear-gradient(#ecf89a,#168481); }
+.duel .ledger { flex:1; display:grid; gap:5px; min-width:0; }
+.duel .totals,.duel .counts { justify-content:space-between; }
+.duel .totals { font:clamp(20px,min(3svh,2.6vw),34px)/1 var(--f-big); }
+.duel .totals b,.duel .counts svg { color:var(--team); font-weight:400; }
+.duel .counts { font-size:13px; }
+.duel .track { height:12px; background:#100d0dc9; border-radius:20px; padding:2px; }
+.duel .track i { display:block; background:linear-gradient(90deg,var(--team),#fff4be); height:100%; border-radius:inherit; }
+.duel .crew { width:46%; justify-content:flex-end; gap:2%; }
+.duel .bubu,.duel .vacant { display:grid; position:relative; align-content:end; justify-items:center; width:min(var(--tile),calc((100% - 12%) / var(--slots))); aspect-ratio:1/1.14; overflow:hidden; border-radius:12px; border:2px solid #ffeab149; background:linear-gradient(#fff1,transparent 62%,#0003),var(--tint); box-shadow:0 3px 0 #160e0eb0; }
+.duel .vacant { background:#140d102d; border:1px dashed #ffeab14d; box-shadow:none; align-content:center; color:#ffefcc39; }
+.duel .art { width:85%; filter:drop-shadow(0 2px 1px #0005); }
+.duel .bubu span { font:clamp(10px,1.55svh,16px)/1.35 var(--f-big); background:#1b0d0f99; text-align:center; width:100%; white-space:nowrap; }
+.duel .bubu.lit { border-color:var(--amber); box-shadow:0 0 12px #ffdb5450; }
+.duel .green { position:relative; isolation:isolate; display:grid; grid-template-columns:24% 52% 24%; grid-template-rows:calc(var(--scale)*10.5) calc(var(--scale)*24) calc(var(--scale)*17); place-items:center; background:radial-gradient(ellipse,#226653,#11493e 52%,#082d29); box-shadow:inset 0 0 50px #05161599; border-block:5px solid; border-image:repeating-linear-gradient(125deg,#ad793e 0 3px,#fbd08c 3px 7px,#7a4524 7px 8px) 5; }
+.duel .green::before { mask:linear-gradient(to right,black,transparent 25%,transparent 75%,black); opacity:.14; }
+.duel .holds { grid-area:1/1/2/4; gap:0; }
+.duel .back,.duel .stack,.deal-flight.back { width:var(--stack); aspect-ratio:5/7; border-radius:6px; background:var(--cardback); box-shadow:inset 0 0 0 2px #f6e2b7,inset 0 0 0 3px #331a0d,0 4px 6px #03141199; position:relative; }
+.duel .back { margin-inline:-2px; transform:rotate(var(--a)); }
+.duel .back::after { content:'◆'; position:absolute; inset:27% 19%; background:#521c15; display:grid; place-items:center; color:#f3c37a; border:1px solid #f4ddad; border-radius:50%; font-size:11px; }
+.duel .pack { display:grid; justify-items:center; align-content:center; gap:4px; grid-row:3; --accent:var(--mint); }
+.duel .pack.top { grid-row:1; --accent:var(--rose); }
+.duel .bin { grid-column:1; }.duel .draw { grid-column:3; }
+.duel .stack { display:grid; place-items:center; }
+.duel .stack b { position:absolute; right:-8px; bottom:0; z-index:1; background:#0d1918; color:var(--accent); font:14px/1.3 var(--f-big); border:1px solid; border-radius:12px; padding:0 5px; }
+.duel .bin .stack { background:#051a1666; border:1px dashed #afd2b080; color:#c0d4c4; box-shadow:none; }
+.duel small { color:#c0d4c4; font:800 11px/1.2 var(--f-body); text-transform:uppercase; letter-spacing:1px; }
+.duel .middle { grid-area:2/2; display:grid; justify-items:center; gap:9px; }
+.duel .pair { gap:15px; }.duel .common { display:grid; justify-items:center; gap:8px; }.duel .common:first-child small { color:var(--amber); }
+.duel .card,.deal-flight.card { flex:none; padding:0; max-width:none; box-shadow:0 3px 0 #b49271,0 7px 12px #05161088; border-radius:8px; }
+.duel .card:disabled { opacity:1; transform:none; }
+.duel .common .card { width:min(11svh,11vw,110px); }
+.duel .card.fixed,.duel .card[aria-pressed=true] { box-shadow:0 0 0 3px var(--amber),0 0 20px #ffda603d,0 8px 12px #061a18ac; }
+.duel .check { position:absolute; width:clamp(17px,2.6svh,25px); aspect-ratio:1; background:var(--amber); color:#281c10; top:-7px; right:-6px; border-radius:50%; display:grid; place-items:center; box-shadow:0 1px 3px #0005; }
+.duel .check svg { width:80%; height:80%; }
+.duel .stack .card { width:100%; border-radius:5px; transform:rotate(-5deg); }
+.duel .private { grid-area:3/1/4/4; width:69%; gap:1.4%; margin-top:8px; }
+.duel .private .card { width:min(9.4svh,100px,calc((100% - 13%) / var(--count))); transform:rotate(var(--a)); }
+.duel .private .card[aria-pressed=true] { transform:translateY(-9px); }.duel .private .card:enabled:hover { transform:translateY(-11px); }
+.duel .leadbox,.duel .estimate { grid-row:2; display:grid; justify-items:center; gap:7px; text-align:center; max-width:100%; }
+.duel .leadbox { grid-column:1; }.duel .estimate { grid-column:3; }
+.duel .green strong { font:clamp(20px,min(3.4svh,2.9vw),36px)/1 var(--f-big); }
+.duel .leadbox strong { color:var(--mint); }.duel.reply .leadbox strong { color:var(--rose); }
+.duel .leadbox b { color:#ffe29b; }.duel .amount { font:clamp(24px,min(4.2svh,4vw),46px)/1 var(--f-big); color:var(--amber); text-shadow:0 2px 0 #0006; }
+.duel .math { font:18px var(--f-big); gap:5px; }.duel .math span { background:#2657a4; border-radius:6px; padding:2px 6px; }.duel .math span:last-child { background:#af3343; }
+.duel .duel-actions { gap:12px; padding:12px 0 5px; }
+.duel .move { min-height:clamp(42px,5.8svh,60px); padding:0 20px; border-radius:14px; background:linear-gradient(#443b33,#292522); color:var(--cream); border:1px solid #ffeabc39; box-shadow:0 4px 0 #080606; font:clamp(16px,2.2svh,23px) var(--f-big); min-width:100px; }
+.duel .move.main { background:linear-gradient(#ffdf72,#ffbc3b); color:#2c1d09; box-shadow:0 4px 0 #ab641e; min-width:215px; }
+.duel .move:disabled { opacity:.48; }.duel .move .fi { width:24px; height:24px; vertical-align:middle; }
+.duel .note-line { font-size:13px; text-align:center; color:var(--muted); margin-top:4px; }
+.duel .reading { text-align:center; max-width:650px; flex:1; font:clamp(16px,2.2svh,23px) var(--f-big); }
+.duel .show-row { grid-area:2/1/3/4; gap:10px; }.duel .show-row .card { width:var(--show); }
+.duel .green.scoring .middle { visibility:hidden; }.duel .card.spent { opacity:.5; }
+.duel .card.now,.duel .bubu.now { filter:brightness(1.16); z-index:2; box-shadow:0 0 0 3px #fff6bd,0 0 25px #ffc047cc; opacity:1; }
+.deal-flight,.deal-bonus { position:fixed; z-index:50; margin:0; pointer-events:none; transition:none; }
+.deal-bonus { font:clamp(15px,2.3svh,26px) var(--f-big); background:#141d1c; border:1px solid #ffdb84; color:#ffdf79; border-radius:10px; padding:3px 8px; white-space:nowrap; box-shadow:0 3px 12px #0005; }
+@media(max-width:760px) {
+  body:has(.duel) { padding-inline:max(5px,env(safe-area-inset-left),env(safe-area-inset-right)); padding-block:4px; }
+  .app:has(.duel) { max-width:540px; gap:4px; }
+  .duel { --h:clamp(5.7px,1svh,9.4px); --tile:min(15vw,6.6svh,62px); --stack:min(7vw,3.8svh,34px); --show:min(15.8vw,8.8svh,74px); }
+  .duel .target-label { display:none; }
+  .duel .arena { border-radius:16px; border-width:1px; }.duel .match { margin:0 4px 4px; font-size:16px; gap:4px; }.duel .match button { gap:3px; font-size:11px; }.duel .boss-icon { width:23px; height:23px; }
+  .duel .bench { flex-direction:column; gap:calc(var(--h)*.7); padding:calc(var(--h)*.8) 3%; }.duel #home { flex-direction:column-reverse; }
+  .duel .seat,.duel .crew { width:100%; }.duel .crew { justify-content:center; gap:2%; }.duel .avatar { width:calc(var(--h)*6); border-width:2px; }
+  .duel .bubu,.duel .vacant { aspect-ratio:1/1.1; border-radius:8px; border-width:1px; }.duel .bubu span { font-size:clamp(8px,min(2.5vw,1.32svh),11px); }.duel .art { width:76%; }
+  .duel .ledger { grid-template-columns:1fr auto; gap:4px 9px; }.duel .counts { grid-area:1/2/3/3; display:grid; gap:1px; font-size:10px; }.duel .totals { font-size:clamp(17px,2.7svh,25px); }.duel .track { height:9px; }
+  .duel .green { grid-template-columns:29% 42% 29%; grid-template-rows:calc(var(--h)*9) calc(var(--h)*19.5) calc(var(--h)*12); border-width:3px; }
+  .duel .pack { grid-column:1/-1; justify-self:start; margin-inline:1.5%; gap:3px; }.duel .pack.top { margin-inline:5%; }.duel .pack.draw { justify-self:end; }
+  .duel .pack small { font-size:8px; }.duel .stack b { font-size:10px; padding:0 3px; right:-4px; }
+  .duel .back { width:min(calc(var(--h)*4.6),calc(70vw / var(--count))); }.duel .back::after { font-size:9px; }
+  .duel .private { width:76%; gap:1.9%; margin-top:5px; }.duel .private .card { width:min(8.8svh,calc((100% - 10%) / min(6,var(--count)))); margin-inline:var(--overlap); border-radius:5px; }
+  .duel .private .card[aria-pressed=true] { transform:translateY(-6px); }.duel .card .check { width:14px; right:-4px; top:-5px; }
+  .duel .card.fixed,.duel .card[aria-pressed=true] { box-shadow:0 0 0 2px var(--amber),0 3px 6px #081c15aa; }
+  .duel .pair { gap:9px; }.duel .common { gap:6px; }.duel .common .card { width:min(17vw,8.8svh,82px); }.duel .middle { gap:7px; }
+  .duel .leadbox,.duel .estimate { gap:5px; font-size:11px; }.duel .leadbox b { display:block; font:18px var(--f-big); }.duel .green strong { font-size:clamp(14px,4.5vw,21px); }
+  .duel .math { gap:2px; font-size:13px; }.duel .math span { padding:1px 3px; }.duel .amount { font-size:clamp(16px,5.6vw,27px); }.duel small { font-size:9px; letter-spacing:.25px; }
+  .duel .duel-actions { gap:6px; padding:9px 2px 4px; }.duel .move { min-width:0; min-height:clamp(36px,5.6svh,48px); font-size:clamp(13px,3.8vw,17px); padding:0 8px; border-radius:10px; }.duel .move.main { flex:1; min-width:0; }
+  .duel .note-line { font-size:11px; line-height:1.2; }.duel .reading { font-size:14px; }
+  .duel .scoring .show-row { margin-bottom:calc(var(--h)*5); gap:8px; }.duel .scoring .leadbox { display:none; }.duel .scoring .estimate { grid-column:1/-1; display:flex; align-items:center; align-self:end; height:29%; gap:6px; }.duel .scoring .amount { font-size:17px; }
+  .duel .pocket { gap:2px; padding:1px; }.duel .pocket .food { width:26px; height:26px; }.duel .pocket .empty { display:none; }
+}
+@media(max-width:380px){.duel .counts svg,.duel .move .ic { display:none; }.duel .move { padding-inline:5px; }.duel .match { font-size:14px; }.duel .scoring .estimate small { display:none; }}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1045,7 +1114,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 let S = null;
 let R = null;          // the rival Kazen, when racing
-const ui = { screen: 'title', overlay: null, picked: null, anim: null, busy: false, toast: '', best: 0, rerolls: 0, turn: 'you', lostTo: null, rShown: 0, rivalBought: [], rivalMode: 'easy' };
+const ui = { screen: 'title', overlay: null, picked: null, anim: null, busy: false, toast: '', best: 0, rerolls: 0, turn: 'you', lostTo: null, rivalBought: [], rivalMode: 'easy' };
 try { const m = localStorage.getItem('mamai-rival'); if (m && m in RIVAL_MODES) ui.rivalMode = m; } catch (e) {}
 try { ui.best = +localStorage.getItem('mamai-best') || 0; } catch (e) {}
 function saveBest(r) { if (r > ui.best) { ui.best = r; try { localStorage.setItem('mamai-best', String(r)); } catch (e) {} } }
@@ -1213,23 +1282,10 @@ function asideHTML() {
       <div class="stat disc" title="${t('discLeftTip')}" aria-label="${t('discLeftAria', { n: S.discardsLeft })}">${IC('disc')}<div class="n">${S.discardsLeft}</div></div>
       <div class="stat deck" title="${t('deckTip')}" aria-label="${t('deckAria', { n: S.deck.length })}">${IC('bag')}<div class="n">${S.deck.length}</div></div>
     </div>
-    ${R ? rivalRowHTML() : ''}
     ${readoutHTML()}`;
 }
 
-function rivalRowHTML() {
-  const tg = targetOf(R), shown = Math.min(ui.rShown, tg), pct = Math.min(100, Math.round(100 * shown / tg));
-  const chiefs = R.wantok.map(id => { const w = WANTOK[id]; return `<button class="rc${ui.talking === id ? ' talking' : ''}" style="--tint:${w.tint}" data-act="rchief" data-id="${id}" title="${esc(bubuName(R, id))}: ${esc(w.text)}" aria-label="${esc(t('rivalBubu', { name: R.name, bubu: bubuName(R, id) }))}">${chiefArt(w.art, genderOf(R, id), '')}</button>`; }).join('');
-  return `<div class="rivalbox">${chiefs ? `<div class="rchiefs" aria-label="${esc(t('rivalBubus', { name: R.name }))}">${chiefs}</div>` : ''}
-    <div class="rivalrow" title="${esc(t('rivalRacing', { name: R.name }))}" aria-label="${esc(R.name)}: ${shown}"><span class="rf">${chiefArt('rival', R.g, '')}</span><div class="rbar"><i style="width:${pct}%"></i></div><b>${shown}</b></div>
-    ${rivalGapHTML(shown)}</div>`;
-}
-/* how far you are ahead of or behind your cousin: same target, so it is just the two scores */
-function rivalGapHTML(shown) {
-  const d = S.score - shown, cls = d > 0 ? 'ahead' : d < 0 ? 'behind' : 'level';
-  const txt = d > 0 ? t('gapAhead', { n: d }) : d < 0 ? t('gapBehind', { n: -d, name: R.name }) : t('gapLevel');
-  return `<div class="rgap ${cls}" title="${esc(t('gapTip', { name: R.name }))}"><span class="gn">${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d)}</span><span class="gt">${esc(txt)}</span></div>`;
-}
+/*__BATTLE__*/
 // The button row is gone: the table is the controls (tap the middle to play, the red pile to discard,
 // the draw pile to sort). Kept as a function so the layout code still has an #actions box to measure.
 function actionsHTML() {
@@ -1249,14 +1305,13 @@ function playSkeleton() {
       <div class="pile" id="discpile" data-act="discard" role="button" tabindex="0"></div><div class="pile" id="deckpile" data-act="sortnext" role="button" tabindex="0"></div>
       <div class="cards" id="cards"></div>
       <div class="tally" id="tally" aria-live="polite"></div>
-      <div class="turnb" id="turnb" aria-live="polite"></div>
-      <div class="rtally" id="rtally" aria-live="polite"></div>
     </div>
     <div class="actions" id="actions"></div>
   </section></div>`;
 }
 /* the play screen keeps its board between renders, so cards can move instead of being redrawn */
 function renderPlay() {
+  if (R) return battle.render();
   if (!ui.boardBuilt || !$('#felt')) {
     $('#app').innerHTML = headerHTML() + playSkeleton();
     ui.boardBuilt = true;
@@ -1646,6 +1701,7 @@ function endHTML(won) {
 function overlayHTML() {
   if (ui.overlay === 'getapp') return appSheetHTML();
   if (ui.overlay === 'mark') return markPickHTML();
+  if (ui.overlay === 'duelInfo') return battle.info();
   if (ui.overlay !== 'hands') return '';
   const rows = HAND_ORDER.map(ty => {
     const lv = (S && S.levels[ty]) || 1, st = handStats(ty, lv);
@@ -1660,6 +1716,8 @@ function overlayHTML() {
 function render() {
   const scr = ui.screen;
   let body;
+  if (scr === 'play' && R && ui.busy) return; // the exchange owns the DOM until it settles
+  $('#app').inert = ui.overlay === 'duelInfo' || ui.overlay === 'mark';
   if (scr === 'play') { renderPlay(); $('#layer').innerHTML = overlayHTML() + (ui.toast ? `<div class="toast" role="status">${tuskify(esc(ui.toast))}</div>` : ''); return; }
   ui.boardBuilt = false;
   if (scr === 'title') body = titleHTML();
@@ -1670,7 +1728,6 @@ function render() {
   else body = endHTML(true);
   $('#app').innerHTML = headerHTML() + body;
   $('#layer').innerHTML = overlayHTML() + (ui.toast ? `<div class="toast" role="status">${tuskify(esc(ui.toast))}</div>` : '');
-  $('#app').inert = ui.overlay === 'mark';
 }
 // tap a Chief and they mutter at you; every third time you hear the whole market around them
 function chiefTalks(who, id) {
@@ -1691,38 +1748,21 @@ function startGame() {
   S = newGame();
   R = newRival(ui.rivalMode);
   ui.screen = 'play'; ui.picked = null; ui.anim = null; ui.busy = false; ui.overlay = null; ui.boardBuilt = false;
-  startRound(S);
+  startRound(S, !!R);
   rivalSync();
   render();
   announceBoss();
   // the first game: say once how the table works now that there are no Play / Discard buttons
-  try { if (!localStorage.getItem('mamai-tip-table')) { localStorage.setItem('mamai-tip-table', '1');
-    setTimeout(() => { if (ui.screen === 'play' && !ui.busy) say(t('tipTable')); }, 2600); } } catch (e) {}
+  try { if (!R && !localStorage.getItem('mamai-tip-table')) { localStorage.setItem('mamai-tip-table', '1');
+    setTimeout(() => { if (!R && ui.screen === 'play' && !ui.busy) say(t('tipTable')); }, 2600); } } catch (e) {}
 }
 function announceBoss() {
+  if (R) return; // the duel keeps the boss visible on the market strip
   const b = S.twist, m = marketAt(S.round);
   if (b) setTimeout(() => say(t('bossRound', { name: b.name, says: b.says })), 500);
   else if (!S.stage) setTimeout(() => say(t('bossLater', { market: m.name, name: curBoss().name })), 500);
 }
-function rivalSync() { ui.turn = 'you'; ui.lostTo = null; ui.rivalBought = []; if (R) { rivalStart(R, S); ui.rShown = 0; } }
-/* the rival's turn, shown on the table: they may swap cards, then play one hand */
-async function rivalMove() {
-  await sleep(REDUCED ? 100 : 650);                 // let your cards leave and the new ones land
-  const before = R.score, tn = rivalTurn(R);
-  if (!tn) return null;                             // out of hands: your cousin just watches
-  ui.turn = 'rival'; ui.rShown = before; render();
-  if (tn.ate && tn.ate.length) { say(t('rivalEats', { name: R.name, foods: tn.ate.map(f => KAIKAI[f].name).join(t('and')) })); await sleep(REDUCED ? 100 : 750); }
-  if (tn.tossed.length) { say(t('rivalSwaps', { name: R.name, n: tn.tossed.length })); await sleep(REDUCED ? 100 : 750); }
-  sfx.rival();
-  await showRivalPlay(tn, R);
-  ui.rShown = R.score; ui.turn = 'you';
-  if (tn.out === 'won') {
-    ui.busy = false; ui.lostTo = 'rival'; sfx.lose();
-    ui.screen = 'lost'; ui.tauntI = null; pickTaunt(); saveBest(S.round - 1); setTimeout(() => sfx.laugh(), 900);
-    render(); return 'won';
-  }
-  render(); return tn.out;
-}
+function rivalSync() { ui.turn = 'you'; ui.lostTo = null; ui.rivalBought = []; if (R) rivalStart(R, S); }
 // the middle of the table and the red pile are the Play and Discard buttons now
 function tablePlay() {
   if (ui.busy || ui.screen !== 'play') return;
@@ -1734,10 +1774,12 @@ function doDiscard() {
   if (ui.busy || ui.screen !== 'play') return;
   if (S.discardsLeft < 1) return say(t('noDiscards'));
   if (!S.sel.size) return say(t('pickToSwap'));
+  if (R) return battle.exchange('discard');
   if (discardSel(S)) { if (S.lastDiscardPay) say(t('discardPay', { n: S.lastDiscardPay })); else render(); }
 }
 async function doPlay() {
   if (ui.busy) return;
+  if (R) return battle.exchange('play');
   const p = playHand(S);
   if (!p) return;
   ui.busy = true; ui.picked = null;
@@ -1758,12 +1800,14 @@ async function doPlay() {
   ui.anim = null;
   if (out === 'continue') {                     // played cards fly to the discard pile, new ones are dealt
     render();
-    if (R && (await rivalMove()) === 'won') return;
     ui.busy = false; render(); return;
   }
   render();
   await sleep(REDUCED ? 60 : 800);
   ui.busy = false;
+  finishRound(out);
+}
+function finishRound(out) {
   if (out === 'won') sfx.win(); else sfx.lose();
   if (out === 'won') {
     if (R) ui.rivalBought = rivalBetween(R);       // your cousin gets paid and shops too
@@ -1778,7 +1822,7 @@ function beginPayout() {
   S.payout = roundPayout(S); ui.screen = 'payout'; runSlot();
 }
 function advanceRound() {
-  nextRound(S);
+  nextRound(S, !!R);
   // Campaign records count markets cleared; Endless records the highest market entered.
   if (!S.stage && S.round > MAX_ROUND) saveBest(S.round);
   rivalSync(); ui.screen = 'play'; ui.picked = null; render(); announceBoss();
@@ -1789,6 +1833,7 @@ document.addEventListener('click', e => {
   if (!el) return;
   if (el.classList.contains('veil') && e.target.closest('[data-keep]')) return;
   const act = el.dataset.act;
+  if (R && ui.screen === 'play' && battle.handle(act, el)) return;
   if (act === 'tutorial') {
     const dialog = $('#tutorial'), image = dialog.querySelector('img');
     image.src = './mamai-quick-start.gif';
@@ -1834,7 +1879,6 @@ document.addEventListener('click', e => {
   if (act === 'discard') return doDiscard();
   if (act === 'pickw') { ui.picked = ui.picked === el.dataset.id ? null : el.dataset.id; ui.shoutN = (ui.shoutN || 0) + 1; if (ui.picked) chiefTalks(S, ui.picked); else { sfx.hush(); ui.talking = null; } return render(); }
   if (act === 'sell') { const id = el.dataset.id; S.kina += sellPrice(id); S.wantok = S.wantok.filter(w => w !== id); delete S.gender[id]; ui.picked = null; say(t('soldFor', { name: WANTOK[id].name, n: sellPrice(id) })); return; }
-  if (act === 'rchief') { const w = WANTOK[el.dataset.id]; chiefTalks(R, el.dataset.id); return say(t('rchief', { who: R ? t('rivalOwner', { name: R.name }) : '', bubu: bubuName(R, el.dataset.id), text: w.text })); }
   if (act === 'stallinfo') { const l = LEVELS[S.stage || 0]; return say(t('stallInfo', { lvl: l.name, en: l.en })); }
   if (act === 'bossinfo') { const b = curBoss(); return say(t('bossInfo', { later: S.twist ? '' : t('laterToday'), name: b.name, text: b.text })); }
   if (act === 'endless' && ui.screen === 'won' && isLastRound(S)) { beginPayout(); return render(); }
@@ -1860,7 +1904,11 @@ document.addEventListener('click', e => {
     ui.event = pickEvent(); ui.screen = 'pmv'; sfx.lever(); return render();
   }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.overlay) { ui.overlay = null; render(); } });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (ui.screen === 'play' && R && ui.busy) return battle.skip();
+  if (ui.overlay) { ui.overlay = null; render(); }
+});
 document.addEventListener('keydown', e => {
   const t = e.target;
   if ((e.key === 'Enter' || e.key === ' ') && t && t.matches && t.matches('[role=button][data-act]')) { e.preventDefault(); t.click(); }

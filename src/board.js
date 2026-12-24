@@ -157,7 +157,6 @@ function layoutBoard() {
     if (el._tag && el._tag.innerHTML !== html) { el._tag.innerHTML = html; el._tag.classList.toggle('on', !!html); if (html) { el._tag.classList.remove('bump'); void el._tag.offsetWidth; el._tag.classList.add('bump'); } }
   }
   layoutTally();
-  turnBanner();
   for (const c of S.hand) {
     const el = board.els.get(c.id); if (!el) continue;
     const off = isDebuffed(S, c); el._card.classList.toggle('soaked', off); if (off) el._card.dataset.why = (tw && tw.why) || 'no score';
@@ -200,40 +199,6 @@ function boardNope(id) {
   setTimeout(() => el.classList.remove('nope'), 420);
 }
 
-/* ---- the rival's turn: their cards slide in from their side, face up, then leave ---- */
-function showRivalPlay(t, R) {
-  return new Promise(done => {
-    if (!board.felt || !document.body.contains(board.felt)) return done();
-    const zs = zoneSlots(t.played.length), offX = board.W + board.cw, els = [];
-    t.played.forEach((c, j) => {
-      const el = makeCardEl(c);
-      el.classList.add('rival'); el.dataset.id = 'r' + c.id; el.tabIndex = -1; el.setAttribute('aria-hidden', 'true');
-      el.style.transition = 'none'; pose(el, offX, board.zoneY - board.ch * 0.3, 24, 0.9, 200 + j);
-      board.cards.appendChild(el); void el.offsetWidth; el.style.transition = '';
-      els.push(el);
-      setTimeout(() => { pose(el, zs[j].x, zs[j].y, zs[j].r, 1.04, 200 + j); }, REDUCED ? 0 : 60 + j * 90);
-      setTimeout(() => el.classList.remove('fd'), REDUCED ? 0 : 260 + j * 90);
-    });
-    const rt = $('#rtally');
-    if (rt) {
-      rt.innerHTML = `<span class="rf">${chiefArt('rival', R.g, '')}</span><span>${tr('rivalPlayed', { name: esc(R.name), hand: HANDS[t.res.type].name })}</span><span class="rs">+${t.res.total}</span>`;
-      rt.style.top = (board.zoneY + board.ch / 2 + 22) + 'px';
-      setTimeout(() => rt.classList.add('on'), REDUCED ? 0 : 420);
-    }
-    setTimeout(() => {
-      if (rt) rt.classList.remove('on');
-      els.forEach((el, j) => { el.classList.add('exiting'); pose(el, offX, board.zoneY - board.ch * 0.4, -18, 0.85, 200 + j); });
-      setTimeout(() => { els.forEach(el => el.remove()); done(); }, REDUCED ? 0 : 520);
-    }, REDUCED ? 500 : 1900);
-  });
-}
-function turnBanner() {
-  const tb = $('#turnb'); if (!tb) return;
-  if (!R || ui.screen !== 'play') { tb.className = 'turnb'; return; }
-  tb.style.top = (12 + board.ch + 16) + 'px';      // sits on the bottom edge of the play zone
-  tb.className = 'turnb on ' + (ui.turn === 'rival' ? 'them' : 'you');
-  tb.innerHTML = ui.turn === 'rival' ? `${chiefArt('rival', R.g, 'tf')}${esc(t('theirTurn', { name: R.name }))}` : t('yourTurn');
-}
 
 /* ---- the scoreboard: hand, Chips x Mult, running total and what just happened ---- */
 function layoutTally() {
@@ -514,7 +479,7 @@ function boardInit() {
   f.addEventListener('keydown', onBoardKey);
   f.classList.toggle('rm', !!REDUCED);
   if (window.ResizeObserver) {
-    board.ro = new ResizeObserver(() => { if (board.felt === f && S && ui.screen === 'play') { boardMeasure(); layoutBoard(); } });
+    board.ro = new ResizeObserver(() => { if (board.felt === f && S && !R && ui.screen === 'play') { boardMeasure(); layoutBoard(); } });
     board.ro.observe(f);
   }
 }

@@ -8,13 +8,13 @@ if (process.env.EFF) { const [e, h] = JSON.parse(process.env.EFF); L.RIVAL_MODES
 
 // one round; the player bot moves first each turn, then the rival (if any)
 function playRound(S, R, care) {
-  L.startRound(S);
+  L.startRound(S, !!R);
   if (R) L.rivalStart(R, S);
   for (;;) {
     const me = L.botTurn(S, care);
     if (me.out === 'won') return 'won';
     if (me.out === 'lost') return 'lost';
-    if (R) { const t = L.rivalTurn(R); if (t && t.out === 'won') return 'rival'; }
+    if (R && L.finishExchange(S, R)?.out === 'won') return 'rival';
   }
 }
 

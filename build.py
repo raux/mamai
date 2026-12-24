@@ -11,6 +11,8 @@ logic = logic.split("if (typeof module !== 'undefined')")[0]
 src = SRC('bilum.src.html')
 assert '/*__LOGIC__*/' in src
 page = src.replace('/*__LOGIC__*/', logic).replace('/*__CHIEFS__*/', SRC('chiefs.js')).replace('/*__BOARD__*/', SRC('board.js')).replace('/*__SOUND__*/', SRC('sound.js')).replace('/*__I18N__*/', SRC('i18n.js') + '\n' + SRC('i18n-data.js'))
+assert '/*__BATTLE__*/' in page
+page = page.replace('/*__BATTLE__*/', SRC('battle.js'))
 # Keep the standalone game self-contained, but let the preview and site load the GIF separately.
 tutorial = 'mamai-quick-start.gif'
 asset = os.path.join(HERE, 'pwa', tutorial)

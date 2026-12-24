@@ -156,12 +156,13 @@ t('the Kazens: off means no rival; easy and hard race on the same round and targ
   assert.equal(L.newRival('off'), null);
   const S = L.newGame(); S.round = 2; S.stage = 1; L.startRound(S);
   const R = L.newRival('easy', 'f'); assert.equal(R.name, 'Kazen Kat'); L.rivalStart(R, S);
-  assert.equal(R.round, 2); assert.equal(R.stage, 1); assert.equal(L.targetOf(R), L.targetOf(S)); assert.equal(R.hand.length, 8);
+  assert.equal(R.round, 2); assert.equal(R.stage, 1); assert.equal(L.targetOf(R), L.targetOf(S)); assert.equal(R.hand.length, 6); assert.equal(S.hand.length, 6);
+  assert.strictEqual(S.shared, R.shared); assert.equal(S.shared.length, 2);
   assert.notStrictEqual(R.deck, S.deck);
 });
 t('a rival turn plays exactly one hand and can win the race', () => {
   const S = L.newGame(); L.startRound(S); const R = L.newRival('hard', 'm'); L.rivalStart(R, S);
-  const t0 = L.rivalTurn(R); assert.ok(t0.played.length >= 1 && t0.played.length <= 5); assert.equal(R.handsLeft, 3); assert.ok(R.score > 0);
+  const t0 = L.rivalTurn(R); assert.ok(t0.played.length >= 3 && t0.played.length <= 5); assert.deepEqual(t0.played.slice(-2), S.shared); assert.equal(R.handsLeft, 3); assert.ok(R.score > 0);
   R.score = L.targetOf(R) - 1; const t1 = L.rivalTurn(R); assert.equal(t1.out, 'won');
   assert.equal(L.rivalTurn(R), null);   // done once they have sold out
 });
@@ -252,6 +253,70 @@ t('Laki: +20 mult on a 1-in-4 roll, $10 on a 1-in-12 roll, nothing otherwise', (
   L.setLuck(old);
 });
 t('the bot never counts on luck when it picks a hand', () => { const S = L.newGame(); L.startRound(S); S.hand.forEach(c => { c.mod = 'laki'; }); const old = L.setLuck(() => 0); const b = L.botBest(S); L.setLuck(old); assert.ok(!b.res.steps.some(s => s.lucky)); });
+console.log('Kazen battle');
+function duel(round = 1, stage = 0) {
+  const S = L.newGame(), R = L.newRival('hard', 'm');
+  S.round = round; S.stage = stage; L.startRound(S, true); L.rivalStart(R, S);
+  return [S, R];
+}
+t('battle rejects empty, oversized, shared and stale selections without consuming a turn', () => {
+  const [S] = duel(); const ids = S.hand.map(c => c.id);
+  for (const selection of [[], ids.slice(0, 4), [S.shared[0].id], [ids[0], -1]]) {
+    S.sel = new Set(selection); assert.strictEqual(L.playHand(S), null); assert.ok(!L.discardSel(S));
+  }
+  assert.deepEqual([S.handsLeft, S.discardsLeft, S.exchange, S.discard.length], [4, 5, 1, 0]);
+  assert.deepEqual(S.hand.map(c => c.id), ids);
+});
+t('all legal sizes include both shared cards; only the scoring combination earns card points', () => {
+  const [S] = duel(); S.wantok = []; S.shared = hand([9,0],[13,2]); S.hand = [M(9,1,'bilas'), C(9,2), C(13,3)];
+  for (let n = 1; n <= 3; n++) {
+    const cards = S.hand.slice(0,n); S.sel = new Set(cards.map(c => c.id));
+    const { played, res } = L.playHand(S);
+    assert.deepEqual(played, cards.concat(S.shared)); assert.equal(res.type, ['pair','three','fh'][n-1]);
+    assert.equal(res.scoring.length, [2,3,5][n-1]); assert.equal(L.previewScore(cards,S).total, res.total);
+    assert.ok(res.steps.some(step => step.k === 'mark' && step.id === cards[0].id));
+  }
+  S.twist = L.TWISTS[3]; S.shared = hand([9,1],[13,2]); S.hand[0] = C(9,0); S.sel = new Set([9]);
+  const { res } = L.playHand(S);
+  assert.ok(res.steps.some(s => s.id === 29 && s.debuffed)); assert.equal(res.total, L.previewScore([S.hand[0]],S).total);
+});
+t('discards and Kulau replace only private cards, even with a marked shared twin on top of the deck', () => {
+  const [S,R] = duel(), pair = S.shared;
+  const index = S.deck.findIndex(c => c.id === pair[0].id), twin = S.deck.splice(index,1)[0];
+  twin.mod = 'laki'; S.deck.push(twin); S.sel = new Set(S.hand.slice(0,3).map(c => c.id));
+  assert.ok(L.discardSel(S)); S.food = ['kulau']; assert.equal(L.eatFood(S,0), 'kulau');
+  assert.strictEqual(S.shared, pair); assert.strictEqual(R.shared, pair); assert.equal(pair[0].mod, undefined);
+  assert.ok(S.deck.includes(twin)); assert.equal(S.hand.length, 6); assert.equal(S.discard.length, 9);
+  assert.deepEqual([S.discardsLeft, S.exchange, S.handsLeft, R.handsLeft], [4,1,4,4]);
+  S.deck = [twin]; S.food = ['kulau']; S.sel.add(S.hand[0].id);
+  assert.ok(!L.discardSel(S)); assert.ok(!L.canEat(S,0));
+});
+t('both bots use the same pair, rotate once and preserve every private deck card', () => {
+  const [S,R] = duel(7);
+  for (let i = 1; i <= 3; i++) {
+    const old = S.shared, me = L.botTurn(S), reply = L.finishExchange(S,R);
+    for (const turn of [me, reply]) {
+      assert.deepEqual(turn.played.slice(-2), old); assert.ok(turn.played.length >= 3 && turn.played.length <= 5);
+      assert.ok(turn.swaps.every(n => n <= 3));
+    }
+    assert.strictEqual(S.shared, R.shared); assert.strictEqual(S.shared[0], old[1]); assert.equal(S.exchange, i+1);
+    assert.ok(!old.some(c => c.id === S.shared[1].id));
+    for (const p of [S,R]) {
+      assert.equal(new Set([...p.hand, ...p.deck, ...p.discard].map(c => c.id)).size, 52);
+      assert.equal(new Set([...p.hand, ...p.shared].map(c => c.id)).size, p.hand.length+2);
+    }
+  }
+});
+t('passives and bosses change private capacity and discards, never the shared pair', () => {
+  const [S,R] = duel(5,1); S.wantok = ['trikangaru_f']; L.nextRound(S); L.rivalStart(R,S);
+  assert.deepEqual([S.hand.length, R.hand.length, S.shared.length, S.discardsLeft], [7,5,2,4]);
+  R.handsLeft = 0; const kept = S.shared[1]; assert.strictEqual(L.finishExchange(S,R),null); assert.strictEqual(S.shared[0],kept);
+  const [Q] = duel(8,2); assert.equal(Q.discardsLeft,0);
+});
+t('a winning rival ends the exchange without rotating or replaying', () => {
+  const [S,R] = duel(), pair = S.shared; R.score = L.targetOf(R)-1;
+  assert.equal(L.finishExchange(S,R).out,'won'); assert.strictEqual(S.shared,pair); assert.equal(R.stats.handsPlayed,1);
+});
 console.log('score preview');
 t('preview matches deterministic scoring with upgrades, marks, retriggers, held cards, regions and feast', () => {
   const S = S0(); S.wantok = ['kundu_f', 'kaukau_f', 'famili_f', 'mumu_f']; S.levels.pair = 3; S.feast = true;

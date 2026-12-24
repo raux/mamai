@@ -301,7 +301,7 @@ const KAIKAI = {
 const FOOD_IDS = Object.keys(KAIKAI);
 function canEat(S, i) {
   const f = S.food && S.food[i]; if (!f) return false;
-  if (f === 'kulau') return S.hand.length > 0 && S.deck.length > 0;
+  if (f === 'kulau') return S.hand.length > 0 && canReplace(S, S.hand.length);
   if (f === 'mumu') return !S.feast;
   return true;
 }
@@ -387,7 +387,8 @@ const TWISTS = Object.fromEntries(MARKETS.map((m, i) => [i + 1, m.boss]));
 const isDebuffed = (S, c) => { const tw = S && S.twist; return !!(tw && ((tw.debuff !== undefined && c.suit === tw.debuff) || (tw.debuffFace && c.rank >= 11 && c.rank <= 13))); };
 
 function derived(S) {
-  let handSize = 8, hands = 4, discards = 3;
+  // Each mode can swap up to 15 cards per round: 5 × 3 in battle, 3 × 5 in Solo.
+  let handSize = S.shared ? 6 : 8, hands = 4, discards = S.shared ? 5 : 3;
   for (const id of S.wantok) {
     const p = WANTOK[id].passive;
     if (p) { handSize += p.handSize || 0; hands += p.hands || 0; discards += p.discards || 0; }
@@ -452,10 +453,10 @@ function computeScore(played, S, { ignoreLuck = false } = {}) {
 }
 
 /* Use the real scoring path without rolling Laki: previews must not consume or predict luck. */
-function previewScore(played, S) {
-  const result = computeScore(played, S, { ignoreLuck: true });
+function previewScore(privateCards, S) {
+  const result = computeScore(playedCards(S, privateCards), S, { ignoreLuck: true });
   const uncertain = result.scoring.some(c => c.mod === 'laki' && !isDebuffed(S, c));
-  return { type: result.type, chips: result.chips, mult: result.mult, total: result.total, uncertain };
+  return { ...result, uncertain };
 }
 
 /* ---- game flow ---- */
@@ -470,12 +471,24 @@ function sortHand(S) {
   if (S.sort === 'manual') return;
   S.hand.sort(S.sort === 'suit' ? (a, b) => a.suit - b.suit || b.rank - a.rank : (a, b) => b.rank - a.rank || a.suit - b.suit);
 }
+function canReplace(S, count) {
+  if (!S.shared) return S.deck.length > 0;
+  return S.deck.filter(c => !S.shared.some(s => s.id === c.id)).length >= count;
+}
 function drawUp(S) {
   const d = derived(S);
-  while (S.hand.length < d.handSize && S.deck.length) S.hand.push(S.deck.pop());
+  // Market cards have no owner. Leave any matching personal card (including its mark)
+  // in the deck until that market card rotates out.
+  let i = S.deck.length - 1;
+  while (S.hand.length < d.handSize && i >= 0) {
+    if (!S.shared) S.hand.push(S.deck.pop());
+    else if (!S.shared.some(c => c.id === S.deck[i].id)) S.hand.push(S.deck.splice(i, 1)[0]);
+    i--;
+  }
   sortHand(S);
 }
-function startRound(S) {
+function startRound(S, battle = false) {
+  S.shared = battle ? [] : null;
   S.twist = (S.stage || 0) === BOSS_STAGE ? marketAt(S.round).boss : null;   // the boss rule only in the boss round
   const d = derived(S);
   S.deck = shuffle(makeDeck().map(c => (S.mods && S.mods[c.id] ? { ...c, mod: S.mods[c.id] } : c)));
@@ -485,15 +498,23 @@ function startRound(S) {
   S.phase = 'play';
   drawUp(S);
 }
+const selectionLimit = S => S.shared ? 3 : 5;
+const playedCards = (S, cards) => S.shared ? cards.concat(S.shared) : cards;
+function privateSelection(S) {
+  if (!S.sel.size || S.sel.size > selectionLimit(S)) return null;
+  const cards = S.hand.filter(c => S.sel.has(c.id));
+  return cards.length === S.sel.size ? cards : null;
+}
 function playHand(S) {
-  const played = S.hand.filter(c => S.sel.has(c.id));
-  if (!played.length || played.length > 5 || S.handsLeft < 1) return null;
+  const cards = privateSelection(S);
+  if (!cards || S.handsLeft < 1 || (S.shared && S.shared.length !== 2)) return null;
+  const played = playedCards(S, cards);
   const res = computeScore(played, S);
   return { played, res };
 }
 function commitHand(S, played, res) {
   S.hand = S.hand.filter(c => !S.sel.has(c.id));
-  S.discard.push(...played);
+  S.discard.push(...played.filter(c => S.sel.has(c.id)));
   S.sel = new Set();
   S.score += res.total;
   S.kina += res.earn || 0;
@@ -508,8 +529,9 @@ function commitHand(S, played, res) {
   return 'continue';
 }
 function discardSel(S) {
-  if (S.discardsLeft < 1 || !S.sel.size) return false;
-  S.discard.push(...S.hand.filter(c => S.sel.has(c.id)));
+  const cards = privateSelection(S);
+  if (S.discardsLeft < 1 || !cards || (S.shared && !canReplace(S, cards.length))) return false;
+  S.discard.push(...cards);
   S.hand = S.hand.filter(c => !S.sel.has(c.id));
   S.sel = new Set();
   S.discardsLeft -= 1;
@@ -519,10 +541,10 @@ function discardSel(S) {
   return true;
 }
 /* after a round is won: next round in the same market, or on to the next market after the boss */
-function nextRound(S) {
+function nextRound(S, battle = !!S.shared) {
   if ((S.stage || 0) < BOSS_STAGE) S.stage = (S.stage || 0) + 1;
   else { S.round += 1; S.stage = 0; }
-  startRound(S);
+  startRound(S, battle);
 }
 // Offer the choice to continue only at the campaign finale, never on later laps.
 const isLastRound = S => S.round === MAX_ROUND && S.stage === BOSS_STAGE;
@@ -641,7 +663,7 @@ function botEat(S, eff = 1) {
 
 /* ---- the AI vendor ----------------------------------------------------------------
    One bot plays every AI seat: the rival cousin in the race, and the balance tests.
-   It tries every set of up to 5 cards, discards toward a better hand when its best
+   It tries every legal private selection with any mandatory shared cards, discards when its best
    play is too weak for the hands it has left, and shops for Chiefs it likes. */
 const AI_CHIEFS = ['famili_m', 'panpaip_f', 'kundu_m', 'wev_m', 'karkar_m', 'sakkol_f', 'kanu_m', 'tackle_m', 'kina_m', 'famili_f', 'kopi_m', 'mumu_f', 'saksak_f',
   'tapa_m', 'karkar_f', 'kundu_f', 'saksak_m', 'mumu_m', 'riif_m', 'muruk_m', 'kanu_f', 'singsing_f', 'tackle_f', 'kaukau_m', 'toksave_m', 'wev_f', 'panpaip_m',
@@ -654,8 +676,8 @@ function botBest(S) {
   try {
   for (let m = 1; m < (1 << n); m++) {
     let bits = 0; for (let i = 0; i < n; i++) if (m & (1 << i)) bits++;
-    if (bits > 5) continue;
-    const cards = h.filter((_, i) => m & (1 << i)), res = computeScore(cards, S);
+    if (bits > selectionLimit(S)) continue;
+    const cards = h.filter((_, i) => m & (1 << i)), res = computeScore(playedCards(S, cards), S);
     if (!best || res.total > best.res.total) best = { cards, res };
   }
   } finally { setLuck(old); }
@@ -664,21 +686,27 @@ function botBest(S) {
 /* one turn: discard as needed (care = how picky: 0 never discards), then play one hand.
    eff scales the score, which sets how strong a rival is. Returns what happened, for the screen. */
 function botTurn(S, care = 1.15, eff = 1) {
-  const target = targetOf(S), tossed = [], ate = [];
-  for (let f; (f = botEat(S, eff)); ) ate.push(f);
+  const target = targetOf(S), tossed = [], ate = [], swaps = [];
+  for (let f; (f = botEat(S, eff)); ) {
+    ate.push(f);
+    if (f === 'kulau') swaps.push(S.hand.length);
+  }
   for (;;) {
     const best = botBest(S);
     const need = (target - S.score) / Math.max(1, S.handsLeft);
-    if (care > 0 && S.discardsLeft > 0 && best.res.total * eff < need * care) {
+    if (care > 0 && S.discardsLeft > 0 && S.deck.length && best.res.total * eff < need * care) {
       const keep = new Set(best.res.scoring.map(c => c.id));
-      const toss = S.hand.filter(c => !keep.has(c.id)).sort((a, b) => a.rank - b.rank).slice(0, 5);
-      if (toss.length) { tossed.push(...toss); S.sel = new Set(toss.map(c => c.id)); discardSel(S); continue; }
+      const toss = S.hand.filter(c => !keep.has(c.id)).sort((a, b) => a.rank - b.rank).slice(0, selectionLimit(S));
+      if (toss.length) {
+        S.sel = new Set(toss.map(c => c.id));
+        if (discardSel(S)) { tossed.push(...toss); swaps.push(toss.length); continue; }
+      }
     }
     S.sel = new Set(best.cards.map(c => c.id));
     const p = playHand(S);
-    if (eff !== 1) p.res = { ...p.res, total: Math.floor(p.res.total * eff) };
+    if (eff !== 1) p.res = { ...p.res, efficiency: eff, total: Math.floor(p.res.total * eff) };
     const out = commitHand(S, p.played, p.res);
-    return { tossed, ate, played: p.played, res: p.res, out };
+    return { tossed, swaps, ate, played: p.played, res: p.res, out };
   }
 }
 function botShop(S, markLimit = 1) { // simulations may opt into bundles; rivals still buy singles
@@ -703,7 +731,7 @@ function botShop(S, markLimit = 1) { // simulations may opt into bundles; rivals
 /* ---- the rival: one of the Kazens (your cousins) runs a stall at the same markets, one hand per turn ---- */
 const RIVAL_MODES = {
   off:  null,
-  easy: { label: 'Easy', care: 0.8,  eff: [0.22, 0.5] },    // strength at the first market, and at Gordons
+  easy: { label: 'Easy', care: 0.8,  eff: [0.18, 0.36] },    // strength at the first market, and at Gordons
   hard: { label: 'Hard', care: 1.15, eff: [0.28, 0.9] },
 };
 const RIVALS = { m: { name: 'Kazen Kev', he: 'he' }, f: { name: 'Kazen Kat', he: 'she' } };
@@ -713,18 +741,45 @@ function newRival(mode, g = rollGender()) {
   Object.assign(R, { mode, care: m.care, effRange: m.eff, g, name: RIVALS[g].name, id: 'rival' });
   return R;
 }
-/* start the rival's round to match yours */
-function rivalStart(R, S) { R.round = S.round; R.stage = S.stage || 0; startRound(R); R.sort = 'rank'; }
+/* Both seats see the same two unmarked market cards. Only rotate after an exchange,
+   never after a discard. Exclude both private hands and the departing market card. */
+function rotateShared(S, R) {
+  const blocked = new Set([...S.hand, ...R.hand, ...S.shared].map(c => c.id));
+  const available = shuffle(makeDeck().filter(c => !blocked.has(c.id)));
+  const pair = S.shared.length ? [S.shared[1], available[0]] : available.slice(0, 2);
+  S.exchange = S.shared.length ? S.exchange + 1 : 1;
+  S.shared = R.shared = pair;
+}
+function rivalStart(R, S) {
+  R.round = S.round; R.stage = S.stage || 0; R.sort = 'rank';
+  startRound(R, true);
+  // Also support callers attaching a rival to an already dealt solo round.
+  if (!S.shared) {
+    const soloDiscards = derived(S).discards;
+    S.shared = [];
+    S.discardsLeft += derived(S).discards - soloDiscards;
+    S.deck.push(...shuffle(S.hand).splice(derived(S).handSize));
+    shuffle(S.deck); sortHand(S);
+  }
+  S.shared = [];
+  rotateShared(S, R);
+}
 /* the rival's turn; out is 'won' when they reach the target first */
 function rivalTurn(R) {
   if (R.handsLeft < 1 || R.score >= targetOf(R) || !R.hand.length) return null;
   const [e0, e1] = R.effRange, eff = e0 + (e1 - e0) * (Math.min(R.round, MAX_ROUND) - 1) / (MAX_ROUND - 1);   // keep final-market skill in Endless
   return botTurn(R, R.care, eff);
 }
+// Called only if the player did not already finish the round. A spent rival watches.
+function finishExchange(S, R) {
+  const turn = rivalTurn(R);
+  if (turn?.out !== 'won') rotateShared(S, R);
+  return turn;
+}
 /* between rounds the rival is paid and shops too */
 function rivalBetween(R) { R.kina += roundPayout(R).total; return botShop(R); }
 
 if (typeof module !== 'undefined') {
   module.exports = { evaluate, computeScore, previewScore, newGame, startRound, playHand, commitHand, discardSel,
-    roundPayout, genShop, nextRound, setLuck, foodSellPrice, sellFood, MARKS, MARK_IDS, MARK_LIMIT, markPrice, markChoices, cardById, foodSlots, hasSuit, PROVINCE_BUBU, BUBU_POWERS, REGIONS, REGION_OF, wantokSets, wantokEffect, KAIKAI, FOOD_IDS, FOOD_SLOTS, canEat, eatFood, PMV_EVENTS, pickEvent, applyChoice, botEat, botChoose, botBest, botTurn, botShop, newRival, rivalStart, rivalTurn, rivalBetween, RIVAL_MODES, RIVALS, isLastRound, marketAt, targetOf, LEVELS, BOSS_STAGE, MARKETS, BOSSES, isDebuffed, buy, canBuy, sellPrice, derived, WANTOK, WANTOK_IDS, quipFor, genderOf, rollGender, TARGETS, HANDS, HAND_ORDER, makeDeck, chipVal, TWISTS };
+    roundPayout, genShop, nextRound, setLuck, foodSellPrice, sellFood, MARKS, MARK_IDS, MARK_LIMIT, markPrice, markChoices, cardById, foodSlots, hasSuit, PROVINCE_BUBU, BUBU_POWERS, REGIONS, REGION_OF, wantokSets, wantokEffect, KAIKAI, FOOD_IDS, FOOD_SLOTS, canEat, eatFood, PMV_EVENTS, pickEvent, applyChoice, botEat, botChoose, botBest, botTurn, botShop, newRival, rivalStart, rivalTurn, rivalBetween, rotateShared, finishExchange, selectionLimit, privateSelection, RIVAL_MODES, RIVALS, isLastRound, marketAt, targetOf, LEVELS, BOSS_STAGE, MARKETS, BOSSES, isDebuffed, buy, canBuy, sellPrice, derived, WANTOK, WANTOK_IDS, quipFor, genderOf, rollGender, TARGETS, HANDS, HAND_ORDER, makeDeck, chipVal, TWISTS };
 }
