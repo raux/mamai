@@ -15,6 +15,12 @@ async def main():
             # nothing picked: tapping the middle just explains
             h0 = await pg.evaluate("S.handsLeft"); await tap('#zone'); await pg.wait_for_timeout(150)
             print(name, 'tap middle with nothing picked -> no play', await pg.evaluate("S.handsLeft") == h0, '|', (await pg.evaluate("ui.toast"))[:45])
+            assert await pg.evaluate('''() => {
+                const rect = s => document.querySelector(s).getBoundingClientRect();
+                const drop = s => dropTarget(rect(s).left + rect(s).width / 2, rect(s).top + rect(s).height / 2, true);
+                return rect('#deckpile').right < rect('#zone').left && rect('#zone').right < rect('#discpile').left &&
+                    drop('#deckpile') === null && drop('#discpile') === 'discard';
+            }''')
             # sort by tapping the bilum
             s0 = await pg.evaluate("S.sort"); await tap('#deckpile'); await pg.wait_for_timeout(200)
             print(name, 'tap bilum sorts:', s0, '->', await pg.evaluate("S.sort"))

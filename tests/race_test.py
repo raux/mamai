@@ -41,6 +41,11 @@ async def main():
 
         await page.evaluate('S.round=8; S.stage=2; startRound(S,true); rivalSync(); S.score=targetOf(S)-1; render()')
         assert await page.locator('.match .ri').count() == 2
+        assert await page.locator('.target .goal').inner_text() == '45,000'
+        assert await page.evaluate('''() => {
+            const r = document.querySelector('.target').getBoundingClientRect();
+            return Math.abs(r.left + r.width / 2 - innerWidth / 2) < 1;
+        }''')
         assert await page.evaluate('[S,R].every(p => p.hand.length === 5 && !p.discardsLeft)')
         await click('duelCard')
         assert await page.is_disabled('#homeBin')
@@ -67,7 +72,10 @@ async def main():
                     S.round = round; S.stage = stage; startRound(S); S.score = targetOf(S) - 1; render();
                     surfaces.add(getComputedStyle(document.querySelector('.felt')).backgroundImage);
                     const rect = s => document.querySelector(s).getBoundingClientRect();
-                    if (rect('.target .goal').right > rect('.stats').left) return false;
+                    const target = rect('.target');
+                    if (Math.abs(target.left + target.width / 2 - innerWidth / 2) >= 1 ||
+                        target.right > rect('.solo-sales').left || target.left < rect('.day').right ||
+                        document.querySelector('.goal').textContent !== targetOf(S).toLocaleString('en-US')) return false;
                 }
                 return surfaces.size === 24;
             }''')

@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------
-   THE BOARD. A real card table: a deck on the right, a discard pile on the left,
+   THE BOARD. A real card table: a deck on the left, a discard pile on the right,
    a play zone in the middle and your hand fanned along the bottom.
    Cards are real elements that glide between places, so you see them deal,
    sort, rise when picked, fly to the play zone and then to the discard pile.
@@ -29,8 +29,8 @@ function boardMeasure() {
   board.zoneY = 20 + ch / 2;
   board.handY = 20 + ch + (narrow ? 30 : 44) + ch * 0.34 + ch / 2;
   board.H = Math.round(board.handY + ch / 2 + ch * 0.1 + (narrow ? 12 : 18));
-  board.deck = { x: W - pw / 2 - gap, y: 20 + ph / 2 };
-  board.disc = { x: pw / 2 + gap, y: 20 + ph / 2 };
+  board.deck = { x: pw / 2 + gap, y: 20 + ph / 2 };
+  board.disc = { x: W - pw / 2 - gap, y: 20 + ph / 2 };
   board.zoneW = Math.max(120, W - 2 * (pw + gap + (narrow ? 8 : 16)));
   f.style.height = board.H + 'px';
   f.style.setProperty('--cw', cw + 'px'); f.style.setProperty('--pw', pw + 'px');
@@ -328,7 +328,11 @@ function onTouchMove(e) {
 function dropTarget(clientX, clientY, strict) {
   const r = board.felt.getBoundingClientRect(), x = clientX - r.left, y = clientY - r.top;
   const d = board.disc, w = board.pw / 2 + 22, h = board.pw * 0.7 + 22;
-  if (S.discardsLeft > 0 && Math.abs(x - d.x) < w && Math.abs(y - d.y) < h) return 'discard';
+  // A drop on the sort deck or a disabled discard pile must not play a hand.
+  if (Math.abs(y - d.y) < h) {
+    if (Math.abs(x - d.x) < w) return S.discardsLeft > 0 ? 'discard' : null;
+    if (Math.abs(x - board.deck.x) < w) return null;
+  }
   if (y < board.zoneY + board.ch * (strict ? 0.25 : 0.5)) return 'play';
   return null;
 }

@@ -63,8 +63,10 @@ async def exchange(browser, mode, width, height, lang):
     assert await page.evaluate('S.sel.size') == 3
     assert await page.evaluate('''() => {
         const rect = s => document.querySelector(s).getBoundingClientRect();
-        return rect('#homeBin').right <= rect('.private .card').left &&
-            rect('.private .card:last-child').right <= rect('#homeDraw').left;
+        return rect('#homeDraw').right <= rect('.private .card').left &&
+            rect('.private .card:last-child').right <= rect('#homeBin').left &&
+            rect('#awayDraw').right <= rect('#opponent').left &&
+            rect('#opponent').right <= rect('#awayBin').left;
     }''')
     pair = await page.evaluate('S.shared.map(c => c.id)')
     await page.click('[data-act=discard]')

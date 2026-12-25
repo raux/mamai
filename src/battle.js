@@ -61,12 +61,13 @@ const battle = (() => {
     const canDrop = picked && S.discardsLeft > 0 && canReplace(S,picked.length);
     const sortLabel = t('deckPile',{ n:S.deck.length, by:t(S.sort === 'suit' ? 'byRank' : 'bySuit') });
     const selection = picked ? `<button data-act="duelClear">${picked.length}/3 · ${t('duelClear')} ×</button>` : `${t('duelPrivate')} · 0/3`;
-    const market = marketAt(S.round), boss = market.boss;
-    const label = `${S.round > MAX_ROUND ? '∞ ' : ''}${S.round} · ${market.short} · ${LEVELS[S.stage].name}`;
+    const boss = curBoss();
     const commons = S.shared.map((c, i) => `<div class="common">${face(c, 'shared')}<small>${IC(i ? 'tick' : 'clock')} ${t(i ? 'duelStays' : 'duelLeaves')}</small></div>`).join('');
     $('#app').innerHTML = headerHTML() + `<section class="duel" aria-label="${esc(t('table'))}">
-      <div class="match"><button data-act="duelInfo" aria-label="${esc(roundLabel())}">${chiefArt(boss.id, boss.g, 'boss-icon')}${esc(label)} ${S.twist ? ruleIcon(boss) : ''}</button>
-      <strong title="${t('salesTarget')}"><span class="target-label">${t('duelTarget')} </span>${IC('target')} ${num(targetOf(S))}</strong>${S.food.length ? pocketHTML() : ''}</div>
+      <div class="match round-strip"><button data-act="duelInfo" aria-label="${esc(roundLabel())}">
+        ${chiefArt(boss.id, boss.g, 'boss-icon')}<span class="mkn${S.round > MAX_ROUND ? ' endless' : ''}">${S.round > MAX_ROUND ? `∞ ${S.round}` : `${S.round}/${MAX_ROUND}`}</span>
+        <span class="vendor">${esc(boss.name)}</span>${S.twist ? `<span class="rules">${ruleIcon(boss)}</span>` : ''}</button>
+        ${targetHTML()}${S.food.length ? pocketHTML() : ''}</div>
       <div class="arena">
         <section class="bench" id="away">${team(R)}</section>
         <section class="green">
@@ -79,9 +80,9 @@ const battle = (() => {
           </div>
           <div class="estimate" aria-live="polite">${numbers(selection, preview)}</div>
           ${privateRow()}
-          <div class="pack top bin" id="awayBin"></div><div class="pack top draw" id="awayDraw"></div>
-          <button class="pack bin" id="homeBin" data-act="discard" aria-label="${esc(t('discPile',{n:S.discardsLeft}))}" ${canDrop ? '' : 'disabled'}></button>
+          <div class="pack top draw" id="awayDraw"></div><div class="pack top bin" id="awayBin"></div>
           <button class="pack draw" id="homeDraw" data-act="sortnext" aria-label="${esc(sortLabel)}" title="${esc(sortLabel)}"></button>
+          <button class="pack bin" id="homeBin" data-act="discard" aria-label="${esc(t('discPile',{n:S.discardsLeft}))}" ${canDrop ? '' : 'disabled'}></button>
         </section>
         <section class="bench active" id="home">${team(S, preview)}</section>
       </div>
@@ -206,6 +207,7 @@ const battle = (() => {
     const side = $(theirs ? '#away' : '#home'), label = side.querySelector('.totals b'), bar = side.querySelector('.track');
     const start = performance.now(), run = running, target = targetOf(theirs ? R : S);
     const fill = bar.firstElementChild;
+    let awaitingGoal = !theirs && before < target;
     fill.style.transformOrigin = 'left';
     fill.style.transform = `scaleX(${Math.min(1,before/target)})`;
     fill.style.width = '100%';
@@ -214,6 +216,7 @@ const battle = (() => {
         if (run.signal.aborted) return fail(run.signal.reason);
         const p = Math.min(1, Math.max(0,(time-start)/510)), value = before + Math.round(res.total*(1-(1-p)**3));
         label.textContent = num(value); fill.style.transform = `scaleX(${Math.min(1,value/target)})`;
+        if (awaitingGoal && value >= target) { celebrateTarget(); awaitingGoal = false; }
         if (p < 1) requestAnimationFrame(tick); else done();
       }
       requestAnimationFrame(tick);
